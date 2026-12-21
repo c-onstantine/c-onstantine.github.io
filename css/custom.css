@@ -2341,6 +2341,11 @@ body:has(.kk-404) #board {
   ) !important;
 }
 
+/* 浅色模式下面包屑区是浅底，底部别再压一层深色 */
+html[data-user-color-scheme="light"] #banner .mask {
+  background-image: none !important;
+}
+
 #banner .banner-text .h2,
 #banner .banner-text h1 {
   text-shadow: 0 2px 26px rgba(4, 8, 20, 0.55);
