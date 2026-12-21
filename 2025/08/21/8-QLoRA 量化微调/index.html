@@ -15,19 +15,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
-  <meta name="theme-color" content="#2f4154">
+  <meta name="theme-color" content="#0f1626">
   <meta name="author" content="kk">
-  <meta name="keywords" content="">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
   
     <meta name="description" content="08-QLoRA 量化微调QLoRA（Quantized LoRA）在 LoRA 基础上引入 4-bit 量化技术，将大模型微调的显存需求降低到消费级 GPU 可承受的范围。 8.1 QLoRA 的创新点核心技术QLoRA 引入了三项关键技术：    技术 作用 效果    4-bit NormalFloat 新的量化数据类型 更精确的量化   双重量化 对量化参数再量化 额外节省显存   分页优">
 <meta property="og:type" content="article">
-<meta property="og:title" content="6-全参数微调">
-<meta property="og:url" content="http://example.com/2025/08/21/8-QLoRA%20%E9%87%8F%E5%8C%96%E5%BE%AE%E8%B0%83/index.html">
+<meta property="og:title" content="8-QLoRA 量化微调">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/21/8-QLoRA%20%E9%87%8F%E5%8C%96%E5%BE%AE%E8%B0%83/index.html">
 <meta property="og:site_name" content="康康的博客">
 <meta property="og:description" content="08-QLoRA 量化微调QLoRA（Quantized LoRA）在 LoRA 基础上引入 4-bit 量化技术，将大模型微调的显存需求降低到消费级 GPU 可承受的范围。 8.1 QLoRA 的创新点核心技术QLoRA 引入了三项关键技术：    技术 作用 效果    4-bit NormalFloat 新的量化数据类型 更精确的量化   双重量化 对量化参数再量化 额外节省显存   分页优">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2025-08-21T08:21:23.000Z">
-<meta property="article:modified_time" content="2026-06-13T11:26:46.879Z">
+<meta property="article:modified_time" content="2026-12-21T02:15:58.245Z">
 <meta property="article:author" content="kk">
 <meta property="article:tag" content="AI">
 <meta property="article:tag" content="模型微调">
@@ -35,7 +35,7 @@
   
   
   
-  <title>6-全参数微调 - 康康的博客</title>
+  <title>8-QLoRA 量化微调 - 康康的博客</title>
 
   <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
 
@@ -69,11 +69,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -95,7 +99,7 @@
   <header>
     
 
-<div class="header-inner" style="height: 70vh;">
+<div class="header-inner" style="height: 55vh;">
   <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
   <div class="container">
     <a class="navbar-brand" href="/">
@@ -298,13 +302,13 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
         <div class="h2">
           
-            <span id="subtitle" data-typed-text="6-全参数微调"></span>
+            <span id="subtitle">8-QLoRA 量化微调</span>
           
         </div>
 
@@ -338,7 +342,7 @@
         
         
         
-          44 分钟
+          14 分钟
         
       </span>
     
@@ -377,7 +381,7 @@
       <div class="container nopadding-x-md" id="board-ctn">
         <div id="board">
           <article class="post-content mx-auto">
-            <h1 id="seo-header">6-全参数微调</h1>
+            <h1 id="seo-header">8-QLoRA 量化微调</h1>
             
             
               <div class="markdown-body">
@@ -660,8 +664,8 @@
 
   <div class="license-box my-3">
     <div class="license-title">
-      <div>6-全参数微调</div>
-      <div>http://example.com/2025/08/21/8-QLoRA 量化微调/</div>
+      <div>8-QLoRA 量化微调</div>
+      <div>https://c-onstantine.github.io/2025/08/21/8-QLoRA 量化微调/</div>
     </div>
     <div class="license-meta">
       
@@ -709,8 +713,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2025/08/20/7-LoRA%20%E5%8E%9F%E7%90%86%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC/" title="7-LLoRA 原理与数学推导">
-                        <span class="hidden-mobile">7-LLoRA 原理与数学推导</span>
+                      <a href="/2025/08/20/7-LoRA%20%E5%8E%9F%E7%90%86%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC/" title="7-LoRA 原理与数学推导">
+                        <span class="hidden-mobile">7-LoRA 原理与数学推导</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>
@@ -770,6 +774,21 @@
 
 
 
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
 
 
 
@@ -813,7 +832,7 @@
     <div class="footer-inner">
   
     <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
     </div>
   
   
@@ -841,21 +860,6 @@
 <script  src="/js/events.js" ></script>
 <script  src="/js/plugins.js" ></script>
 
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
 
 
 
@@ -1027,6 +1031,10 @@
   <script  src="/js/local-search.js" ></script>
 
 
+
+
+  
+<script src="/js/custom.js"></script>
 
 
 

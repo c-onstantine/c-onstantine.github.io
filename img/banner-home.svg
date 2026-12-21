@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="a" cx="18%" cy="12%" r="62%">
+      <stop offset="0%" stop-color="#4257c9" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#243080" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b" cx="88%" cy="82%" r="58%">
+      <stop offset="0%" stop-color="#0e7490" stop-opacity="0.75"/>
+      <stop offset="60%" stop-color="#0b3f57" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="c" cx="72%" cy="8%" r="52%">
+      <stop offset="0%" stop-color="#6d3bbf" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="d" cx="42%" cy="96%" r="46%">
+      <stop offset="0%" stop-color="#1c3f8f" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0b1020" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#9fb4ff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0a0e1a" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#0b1020"/>
+  <rect width="1920" height="1080" fill="url(#a)"/>
+  <rect width="1920" height="1080" fill="url(#b)"/>
+  <rect width="1920" height="1080" fill="url(#c)"/>
+  <rect width="1920" height="1080" fill="url(#d)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <g fill="none" stroke="#7f9cff" stroke-opacity="0.16">
+    <circle cx="1530" cy="250" r="180"/>
+    <circle cx="1530" cy="250" r="270"/>
+    <circle cx="1530" cy="250" r="360"/>
+  </g>
+  <rect width="1920" height="1080" fill="url(#fade)"/>
+</svg>

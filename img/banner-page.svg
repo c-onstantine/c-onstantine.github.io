@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="pa" cx="12%" cy="18%" r="68%">
+      <stop offset="0%" stop-color="#35459f" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#1a2260" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0d1120" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pb" cx="86%" cy="74%" r="62%">
+      <stop offset="0%" stop-color="#0f6b7d" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0d1120" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10162b"/>
+      <stop offset="100%" stop-color="#151a33"/>
+    </linearGradient>
+    <pattern id="pgrid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#93a6ff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1920" height="720" fill="url(#pl)"/>
+  <rect width="1920" height="720" fill="url(#pa)"/>
+  <rect width="1920" height="720" fill="url(#pb)"/>
+  <rect width="1920" height="720" fill="url(#pgrid)"/>
+  <g fill="none" stroke="#8aa0ff" stroke-opacity="0.12">
+    <circle cx="220" cy="620" r="200"/>
+    <circle cx="220" cy="620" r="290"/>
+  </g>
+</svg>

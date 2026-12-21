@@ -15,16 +15,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   
-  <meta name="theme-color" content="#2f4154">
+  <meta name="theme-color" content="#0f1626">
   <meta name="author" content="kk">
-  <meta name="keywords" content="">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
   
-    <meta property="og:type" content="website">
+    <meta name="description" content="康康的技术博客：Java 后端、AI Agent 与大模型微调的实践记录。">
+<meta property="og:type" content="website">
 <meta property="og:title" content="康康的博客">
-<meta property="og:url" content="http://example.com/index.html">
+<meta property="og:url" content="https://c-onstantine.github.io/index.html">
 <meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="康康的技术博客：Java 后端、AI Agent 与大模型微调的实践记录。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:author" content="kk">
+<meta property="article:tag" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
 <meta name="twitter:card" content="summary_large_image">
   
   
@@ -57,11 +60,15 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
     Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
 
     if (CONFIG.web_analytics.follow_dnt) {
       var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
@@ -286,7 +293,7 @@
   
 
 <div id="banner" class="banner" parallax=true
-     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+     style="background: url('/img/banner-home.svg') no-repeat center center; background-size: cover;">
   <div class="full-bg-img">
     <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
       <div class="banner-text text-center fade-in-up">
@@ -334,7 +341,7 @@
       <h2 class="index-header">
         
         <a href="/2025/08/21/8-QLoRA%20%E9%87%8F%E5%8C%96%E5%BE%AE%E8%B0%83/" target="_self">
-          6-全参数微调
+          8-QLoRA 量化微调
         </a>
       </h2>
 
@@ -404,7 +411,7 @@
       <h2 class="index-header">
         
         <a href="/2025/08/20/7-LoRA%20%E5%8E%9F%E7%90%86%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC/" target="_self">
-          7-LLoRA 原理与数学推导
+          7-LoRA 原理与数学推导
         </a>
       </h2>
 
@@ -543,15 +550,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h2 class="index-header">
         
-        <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
-          6-全参数微调
+        <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
+          5-预训练与微调范式
         </a>
       </h2>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
         <div>
-          06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&#x27; = W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW = -η × ∂L/∂W（对每个参数）  对比   方法 更新参
+          05-预训练与微调范式现代大语言模型的训练遵循”预训练 + 微调”的两阶段范式。理解这一范式对于掌握微调技术至关重要。 5.1 预训练：构建通用知识什么是预训练预训练是在海量无标注文本上，让模型学习语言的通用规律和知识。 12345678预训练数据示例：- 互联网文本（网页、博客、论坛）- 书籍（小说、教材、专业书籍）- 代码仓库（GitHub）- 维基百科- 新闻文章数据规模：TB 级别（万亿
         </div>
       </a>
 
@@ -613,15 +620,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h2 class="index-header">
         
-        <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
-          5-预训练与微调范式
+        <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
+          6-全参数微调
         </a>
       </h2>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
         <div>
-          05-预训练与微调范式现代大语言模型的训练遵循”预训练 + 微调”的两阶段范式。理解这一范式对于掌握微调技术至关重要。 5.1 预训练：构建通用知识什么是预训练预训练是在海量无标注文本上，让模型学习语言的通用规律和知识。 12345678预训练数据示例：- 互联网文本（网页、博客、论坛）- 书籍（小说、教材、专业书籍）- 代码仓库（GitHub）- 维基百科- 新闻文章数据规模：TB 级别（万亿
+          06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&#x27; = W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW = -η × ∂L/∂W（对每个参数）  对比   方法 更新参
         </div>
       </a>
 
@@ -935,7 +942,7 @@
     <div class="footer-inner">
   
     <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
     </div>
   
   
@@ -992,6 +999,10 @@
   <script  src="/js/local-search.js" ></script>
 
 
+
+
+  
+<script src="/js/custom.js"></script>
 
 
 
