@@ -1938,3 +1938,376 @@ figure.highlight.kk-folded .kk-code-scroll::after {
     padding: 0.55rem 0.7rem;
   }
 }
+
+/* ---------- 16 阅读与分发增强（C 套餐） ---------- */
+/* 阅读进度条 */
+#kk-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1040;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+  background-color: transparent;
+}
+
+#kk-progress-bar {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--kk-accent), var(--kk-accent-2));
+  box-shadow: 0 0 10px rgba(64, 89, 224, 0.45);
+  transition: width 0.08s linear;
+}
+
+/* 专注模式 */
+.kk-focus-btn {
+  position: fixed;
+  top: 96px;
+  right: 24px;
+  z-index: 1010;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--sec-text-color);
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: 999px;
+  box-shadow: var(--kk-shadow);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: color 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.kk-focus-btn.is-visible,
+body.kk-focus .kk-focus-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.kk-focus-btn:hover {
+  color: var(--kk-accent);
+  border-color: var(--kk-accent-line);
+}
+
+body.kk-focus #navbar,
+body.kk-focus header,
+body.kk-focus footer,
+body.kk-focus .side-col,
+body.kk-focus #scroll-top-button,
+body.kk-focus .post-prevnext,
+body.kk-focus .kk-related,
+body.kk-focus .kk-series-list,
+body.kk-focus .kk-toc-mobile,
+body.kk-focus .kk-crumb,
+body.kk-focus #kk-progress {
+  display: none !important;
+}
+
+body.kk-focus main {
+  padding-top: 2rem;
+}
+
+body.kk-focus main > .container-fluid > .row > .col-lg-8 {
+  flex: 0 0 auto;
+  width: min(960px, 100% - 2rem);
+  max-width: 960px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body.kk-focus #board {
+  width: 100% !important;
+  max-width: 960px;
+  margin: 2rem auto 3rem !important;
+}
+
+body.kk-focus .post-content {
+  max-width: 900px !important;
+  margin: 1.5rem auto 3rem !important;
+  padding-top: 2rem;
+}
+
+body.kk-focus .post-content .markdown-body {
+  max-width: 100%;
+}
+
+body.kk-focus .kk-focus-btn {
+  color: #fff;
+  background-color: var(--kk-accent);
+  border-color: var(--kk-accent);
+}
+
+/* mermaid 全屏 */
+.kk-mermaid-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4vmin;
+  background-color: rgba(8, 12, 20, 0.86);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+}
+
+.kk-mermaid-stage {
+  overflow: auto;
+  max-width: 94vw;
+  max-height: 90vh;
+  padding: 1rem;
+  border-radius: var(--kk-radius);
+  background-color: #fff;
+}
+
+[data-user-color-scheme="dark"] .kk-mermaid-stage {
+  background-color: #0f1626;
+}
+
+.kk-mermaid-stage svg {
+  display: block;
+  width: 86vw !important;
+  max-width: 86vw !important;
+  height: auto !important;
+  transform-origin: top left;
+  transition: transform 0.18s ease;
+}
+
+.kk-mermaid-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 2.2rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.78rem;
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.mermaid,
+.markdown-body .mermaid {
+  cursor: zoom-in;
+}
+
+/* 代码块自动换行 */
+figure.highlight.kk-wrap td.code pre,
+figure.highlight.kk-wrap td.code pre code {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+figure.highlight.kk-wrap td.gutter {
+  display: none;
+}
+
+/* 分享 */
+.kk-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--kk-card-border);
+}
+
+.kk-share-label {
+  margin-right: 0.2rem;
+  font-size: 0.82rem;
+  color: var(--kk-muted);
+}
+
+.kk-share-btn {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--sec-text-color);
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.kk-share-btn:hover {
+  color: var(--kk-accent);
+  border-color: var(--kk-accent-line);
+}
+
+/* 搜索弹窗 */
+#modalSearch .modal-content {
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius);
+  box-shadow: 0 30px 70px -30px rgba(10, 16, 30, 0.5);
+}
+
+#modalSearch .modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--kk-card-border);
+}
+
+#modalSearch .modal-title {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--kk-ink);
+}
+
+#modalSearch .modal-body {
+  padding: 1.2rem 1.25rem 1.4rem;
+}
+
+#modalSearch .md-form {
+  margin-bottom: 1rem !important;
+}
+
+#modalSearch #local-search-input {
+  height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--kk-ink);
+  background-color: var(--kk-hover-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-sm);
+  box-shadow: none;
+}
+
+#modalSearch #local-search-input:focus {
+  border-color: var(--kk-accent-line);
+  box-shadow: 0 0 0 3px var(--kk-accent-soft);
+}
+
+#modalSearch label[for="local-search-input"] {
+  display: none;
+}
+
+#modalSearch .kk-search-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.78rem;
+  color: var(--kk-muted);
+}
+
+#modalSearch .kk-search-hint kbd {
+  padding: 0.05rem 0.35rem;
+  font-size: 0.72rem;
+}
+
+#modalSearch #local-search-result .list-group-item {
+  padding: 0.7rem 0.85rem;
+  color: var(--sec-text-color);
+  background-color: transparent;
+  border-color: var(--kk-card-border);
+  border-radius: var(--kk-radius-sm);
+}
+
+#modalSearch #local-search-result .list-group-item:hover {
+  color: var(--kk-accent);
+  background-color: var(--kk-accent-soft);
+}
+
+#modalSearch #local-search-result .local-search-hit {
+  color: var(--kk-accent);
+}
+
+/* 404 */
+body[data-kk-404-page] #banner,
+body:has(.kk-404) #banner {
+  height: 40vh !important;
+  min-height: 300px;
+  background-image: url("/img/banner-page.svg") !important;
+  background-position: center center;
+  background-size: cover;
+}
+
+body[data-kk-404-page] #banner .banner-text .h2,
+body:has(.kk-404) #banner .banner-text .h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+body:has(.kk-404) .header-inner {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+body[data-kk-404-page] #board,
+body:has(.kk-404) #board {
+  margin-top: 1.5rem;
+}
+
+.kk-404 {
+  padding: 1.2rem 0 2rem;
+  text-align: center;
+}
+
+.kk-404-code {
+  font-family: var(--kk-mono);
+  font-size: clamp(3.4rem, 9vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  background: linear-gradient(120deg, var(--kk-accent), var(--kk-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.kk-404 p {
+  margin: 1rem 0 0;
+  color: var(--kk-muted);
+}
+
+.kk-404-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.kk-404-actions .kk-share-btn {
+  padding: 0.45rem 1rem;
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+.kk-404-actions .is-primary {
+  color: #fff;
+  background-color: var(--kk-accent);
+  border-color: var(--kk-accent);
+}
+
+/* 首页 Banner 定位补充一行 */
+.kk-hero-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 767px) {
+  .kk-hero-note {
+    font-size: 0.82rem;
+  }
+
+  .kk-focus-btn {
+    top: auto;
+    right: 14px;
+    bottom: 88px;
+  }
+
+  .kk-share {
+    gap: 0.4rem;
+  }
+}

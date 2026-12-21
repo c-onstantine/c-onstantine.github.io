@@ -501,3 +501,395 @@
     enhanceDropdownHover();
   });
 })();
+
+/*!
+ * 阅读与分发增强（C 套餐）
+ * ---------------------------------------------
+ * 1. 阅读进度条
+ * 2. 专注模式
+ * 3. mermaid 全屏查看
+ * 4. 代码块自动换行
+ * 5. 文末分享
+ * 6. 搜索弹窗提示
+ * 7. 首页副标题
+ * 8. 控制台签名
+ * 9. 404 随机文章
+ */
+(function () {
+  function ready(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+
+  function isPostPage() {
+    return !!document.querySelector('.post-content');
+  }
+
+  function initProgress() {
+    var content = document.querySelector('.post-content .markdown-body') || document.querySelector('.markdown-body');
+    if (!content) {
+      return;
+    }
+
+    var wrap = document.createElement('div');
+    wrap.id = 'kk-progress';
+    var bar = document.createElement('div');
+    bar.id = 'kk-progress-bar';
+    wrap.appendChild(bar);
+    document.body.appendChild(wrap);
+
+    var ticking = false;
+
+    var update = function () {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      var total = document.documentElement.scrollHeight - window.innerHeight;
+      var percent = total > 120 ? Math.min(100, Math.max(0, (scrollTop / total) * 100)) : 0;
+      bar.style.width = percent + '%';
+      ticking = false;
+    };
+
+    var onScroll = function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
+  function initFocusMode() {
+    if (!isPostPage() || document.querySelector('.kk-focus-btn')) {
+      return;
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'kk-focus-btn';
+    btn.innerHTML = '<i class="iconfont icon-eye"></i><span>专注</span>';
+
+    var toggle = function (on) {
+      document.body.classList.toggle('kk-focus', on);
+      btn.querySelector('span').textContent = on ? '退出专注' : '专注';
+      if (on) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    btn.addEventListener('click', function () {
+      toggle(!document.body.classList.contains('kk-focus'));
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && document.body.classList.contains('kk-focus')) {
+        toggle(false);
+      }
+    });
+
+    document.body.appendChild(btn);
+
+    var syncVisible = function () {
+      var show = window.scrollY > 360 || document.body.classList.contains('kk-focus');
+      btn.classList.toggle('is-visible', show);
+    };
+    syncVisible();
+    window.addEventListener('scroll', syncVisible, { passive: true });
+  }
+
+  function initMermaidZoom() {
+    var mask = null;
+    var stage = null;
+    var scale = 1;
+
+    var close = function () {
+      if (mask) {
+        mask.remove();
+        mask = null;
+        stage = null;
+        scale = 1;
+      }
+    };
+
+    var applyScale = function () {
+      if (!stage) {
+        return;
+      }
+      var svg = stage.querySelector('svg');
+      if (svg) {
+        svg.style.transform = 'scale(' + scale + ')';
+      }
+    };
+
+    var open = function (svg) {
+      close();
+      scale = 1;
+
+      mask = document.createElement('div');
+      mask.className = 'kk-mermaid-mask';
+
+      stage = document.createElement('div');
+      stage.className = 'kk-mermaid-stage';
+      stage.innerHTML = svg.outerHTML;
+
+      var tip = document.createElement('div');
+      tip.className = 'kk-mermaid-tip';
+      tip.textContent = '滚轮缩放 · 点击空白处关闭';
+
+      mask.appendChild(stage);
+      mask.appendChild(tip);
+      document.body.appendChild(mask);
+
+      mask.addEventListener('click', function (e) {
+        if (e.target === mask) {
+          close();
+        }
+      });
+
+      mask.addEventListener(
+        'wheel',
+        function (e) {
+          e.preventDefault();
+          scale = Math.min(3, Math.max(0.6, scale + (e.deltaY > 0 ? -0.12 : 0.12)));
+          applyScale();
+        },
+        { passive: false }
+      );
+    };
+
+    document.addEventListener('click', function (e) {
+      var box = e.target.closest ? e.target.closest('.mermaid') : null;
+      if (!box) {
+        return;
+      }
+      var svg = box.querySelector('svg');
+      if (svg) {
+        e.preventDefault();
+        open(svg);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        close();
+      }
+    });
+  }
+
+  function initCodeWrap() {
+    var KEY = 'kk-code-wrap';
+    var enabled = false;
+    try {
+      enabled = window.localStorage.getItem(KEY) === '1';
+    } catch (e) {
+      enabled = false;
+    }
+
+    var apply = function (on) {
+      Array.prototype.forEach.call(document.querySelectorAll('figure.highlight'), function (fig) {
+        fig.classList.toggle('kk-wrap', on);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.kk-code-wrap-btn'), function (btn) {
+        btn.textContent = on ? '不换行' : '换行';
+        btn.classList.toggle('is-on', on);
+      });
+    };
+
+    Array.prototype.forEach.call(document.querySelectorAll('.kk-code-bar'), function (bar) {
+      if (bar.querySelector('.kk-code-wrap-btn')) {
+        return;
+      }
+      var actions = bar.querySelector('.kk-code-actions');
+      if (!actions) {
+        return;
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kk-code-btn kk-code-wrap-btn';
+      btn.textContent = enabled ? '不换行' : '换行';
+      btn.addEventListener('click', function () {
+        enabled = !enabled;
+        try {
+          window.localStorage.setItem(KEY, enabled ? '1' : '0');
+        } catch (e) {
+          /* ignore */
+        }
+        apply(enabled);
+      });
+      actions.insertBefore(btn, actions.firstChild);
+    });
+
+    apply(enabled);
+  }
+
+  function initShare() {
+    if (!isPostPage() || document.querySelector('.kk-share')) {
+      return;
+    }
+
+    var anchor = document.querySelector('.post-prevnext');
+    if (!anchor) {
+      return;
+    }
+
+    var box = document.createElement('div');
+    box.className = 'kk-share';
+
+    var label = document.createElement('span');
+    label.className = 'kk-share-label';
+    label.textContent = '这篇有用？';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'kk-share-btn';
+    copyBtn.textContent = '复制链接';
+    copyBtn.addEventListener('click', function () {
+      var url = window.location.href;
+      var done = function () {
+        copyBtn.textContent = '已复制';
+        setTimeout(function () {
+          copyBtn.textContent = '复制链接';
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, done);
+      } else {
+        var input = document.createElement('textarea');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {
+          /* ignore */
+        }
+        input.remove();
+        done();
+      }
+    });
+
+    var xBtn = document.createElement('button');
+    xBtn.type = 'button';
+    xBtn.className = 'kk-share-btn';
+    xBtn.textContent = '分享到 X';
+    xBtn.addEventListener('click', function () {
+      var text = document.title;
+      window.open(
+        'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(window.location.href),
+        '_blank',
+        'noopener'
+      );
+    });
+
+    box.appendChild(label);
+    box.appendChild(copyBtn);
+    box.appendChild(xBtn);
+    anchor.parentNode.insertBefore(box, anchor);
+  }
+
+  function initSearchModal() {
+    var modal = document.querySelector('#modalSearch');
+    if (!modal || modal.querySelector('.kk-search-hint')) {
+      return;
+    }
+
+    var input = modal.querySelector('#local-search-input');
+    if (input) {
+      input.setAttribute('placeholder', '搜标题、标签或正文关键词…');
+    }
+
+    var body = modal.querySelector('.modal-body');
+    if (!body) {
+      return;
+    }
+
+    var hint = document.createElement('p');
+    hint.className = 'kk-search-hint';
+    hint.innerHTML = '按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 随时呼出，<kbd>Esc</kbd> 关闭';
+    body.insertBefore(hint, body.firstChild);
+  }
+
+  function initHeroNote() {
+    if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') {
+      return;
+    }
+    var bannerText = document.querySelector('.banner-text');
+    if (!bannerText || bannerText.querySelector('.kk-hero-note')) {
+      return;
+    }
+    var note = document.createElement('p');
+    note.className = 'kk-hero-note';
+    note.textContent = '后端 · AI 应用 · 前端，想到就动手';
+    bannerText.appendChild(note);
+  }
+
+  function initFeedLink() {
+    var footer = document.querySelector('.footer-content');
+    if (!footer || footer.querySelector('.kk-feed-link')) {
+      return;
+    }
+    var dot = document.createElement('span');
+    dot.textContent = ' · ';
+    var link = document.createElement('a');
+    link.className = 'kk-feed-link';
+    link.href = '/atom.xml';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'RSS';
+    footer.appendChild(dot);
+    footer.appendChild(link);
+  }
+
+  function initConsoleSignature() {
+    try {
+      console.log(
+        '%c Without Limit ',
+        'background: linear-gradient(90deg,#4059e0,#7b61ff);color:#fff;padding:4px 10px;border-radius:6px;font-weight:700;'
+      );
+      console.log('%c康康的博客 · 后端 / AI 应用 / 前端', 'color:#8ea6ff;font-size:12px;');
+      console.log('%c想聊技术？关于页里有联系方式 → ' + window.location.origin + '/about/', 'color:#9aa3b2;font-size:12px;');
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function init404() {
+    var btn = document.querySelector('#kk-404-random');
+    if (!btn) {
+      return;
+    }
+    btn.addEventListener('click', function () {
+      fetch('/random.json')
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (list) {
+          if (list && list.length) {
+            window.location.href = list[Math.floor(Math.random() * list.length)].url;
+          } else {
+            window.location.href = '/archives/';
+          }
+        })
+        .catch(function () {
+          window.location.href = '/archives/';
+        });
+    });
+  }
+
+  ready(function () {
+    initProgress();
+    initFocusMode();
+    initMermaidZoom();
+    initCodeWrap();
+    initShare();
+    initSearchModal();
+    initHeroNote();
+    initFeedLink();
+    initConsoleSignature();
+    init404();
+  });
+})();
