@@ -2225,9 +2225,6 @@ body[data-kk-404-page] #banner,
 body:has(.kk-404) #banner {
   height: 40vh !important;
   min-height: 300px;
-  background-image: url("/img/banner-page.svg") !important;
-  background-position: center center;
-  background-size: cover;
 }
 
 body[data-kk-404-page] #banner .banner-text .h2,
@@ -2311,3 +2308,106 @@ body:has(.kk-404) #board {
     gap: 0.4rem;
   }
 }
+/* ==========================================================================
+   17. Banner 极光配色（每个页面类型 / 每个标签各自一套色相）
+   ========================================================================== */
+
+#banner {
+  background-color: #0a0f1c !important;
+  background-image:
+    linear-gradient(
+      calc(var(--kk-ba, 125) * 1deg),
+      hsla(var(--kk-b1, 222), 95%, 60%, 0.7) 0%,
+      hsla(var(--kk-b1, 222), 95%, 60%, 0.12) 42%,
+      transparent 66%
+    ),
+    linear-gradient(
+      calc((var(--kk-ba, 125) + 180) * 1deg),
+      hsla(var(--kk-b2, 282), 92%, 60%, 0.55) 0%,
+      hsla(var(--kk-b2, 282), 92%, 60%, 0.1) 45%,
+      transparent 68%
+    ),
+    linear-gradient(0deg, hsla(var(--kk-b3, 176), 90%, 56%, 0.3) 0%, transparent 46%),
+    linear-gradient(160deg, #0c1428 0%, #090e1b 60%, #070a12 100%) !important;
+}
+
+/* 底部往正文底色收一下，避免 banner 与内容之间出现硬边 */
+#banner .mask {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(10, 14, 26, 0) 90%,
+    rgba(10, 14, 26, 0.55) 98%,
+    #0a0e1a 100%
+  ) !important;
+}
+
+#banner .banner-text .h2,
+#banner .banner-text h1 {
+  text-shadow: 0 2px 26px rgba(4, 8, 20, 0.55);
+}
+
+/* 首页：色块更放松一点，副标题留白 */
+#banner .kk-hero-note {
+  color: rgba(233, 238, 255, 0.82) !important;
+}
+
+/* ==========================================================================
+   18. 列表分页（首页 / 分类 / 标签 / 归档共用）
+   ========================================================================== */
+
+#pagination.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 2.2rem 0 0.6rem;
+}
+
+#pagination .page-number,
+#pagination .extend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.15rem;
+  height: 2.15rem;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--sec-text-color);
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: 10px;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+#pagination .page-number:hover,
+#pagination .extend:hover {
+  color: var(--kk-accent);
+  border-color: var(--kk-accent-line);
+  background-color: var(--kk-accent-soft);
+  transform: translateY(-1px);
+}
+
+#pagination .current {
+  color: #fff;
+  background-color: var(--kk-accent);
+  border-color: var(--kk-accent);
+}
+
+#pagination .current:hover {
+  color: #fff;
+  background-color: var(--kk-accent);
+  border-color: var(--kk-accent);
+}
+
+#pagination .space {
+  padding: 0 0.15rem;
+  color: var(--kk-muted);
+}
+
+#pagination .extend i {
+  font-size: 0.8rem;
+}
+

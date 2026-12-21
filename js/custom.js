@@ -823,7 +823,7 @@
     }
     var note = document.createElement('p');
     note.className = 'kk-hero-note';
-    note.textContent = '后端 · AI 应用 · 前端，想到就动手';
+    note.textContent = '写后端，也写 AI 应用和前端，不给自己设上限。';
     bannerText.appendChild(note);
   }
 
