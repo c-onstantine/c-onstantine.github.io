@@ -1886,6 +1886,24 @@ figure.highlight.kk-folded .kk-code-scroll::after {
   box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35);
 }
 
+/* 主题用 .dropdown:hover 控制展开，卡片与导航之间的空隙会让 hover 中断，
+   这里用一块透明的“桥”把空隙盖住，鼠标可以顺利移进菜单 */
+#navbar .dropdown-menu::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 0;
+  right: 0;
+  height: 0.6rem;
+}
+
+/* JS 容错：鼠标短暂离开时保留展开状态（180ms） */
+@media (min-width: 992px) {
+  #navbar .nav-item.dropdown.kk-open > .dropdown-menu {
+    display: block;
+  }
+}
+
 #navbar .dropdown-item {
   padding: 0.45rem 0.6rem;
   font-size: 0.86rem;

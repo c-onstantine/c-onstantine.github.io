@@ -458,10 +458,46 @@
     });
   }
 
+  /* 二级菜单悬停容错：鼠标穿过导航与下拉卡片之间的空隙时不立刻收起 */
+  function enhanceDropdownHover() {
+    var items = document.querySelectorAll('#navbar .nav-item.dropdown');
+    if (!items.length) {
+      return;
+    }
+
+    Array.prototype.forEach.call(items, function (li) {
+      var timer = null;
+
+      var open = function () {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        li.classList.add('kk-open');
+      };
+
+      var close = function () {
+        if (timer) {
+          clearTimeout(timer);
+        }
+        timer = setTimeout(function () {
+          li.classList.remove('kk-open');
+          timer = null;
+        }, 180);
+      };
+
+      li.addEventListener('mouseenter', open);
+      li.addEventListener('mouseleave', close);
+      li.addEventListener('focusin', open);
+      li.addEventListener('focusout', close);
+    });
+  }
+
   ready(function () {
     addRandomEntry();
     enhanceHomeFilter();
     enhanceSearchShortcut();
     enhanceArchiveMonth();
+    enhanceDropdownHover();
   });
 })();
