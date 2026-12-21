@@ -1,0 +1,1106 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="Agent（智能体） 是一种能够感知环境、进行推理、做出决策并执行行动的 AI 系统。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 技术概览与基础概念">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/22/Agent-%E6%8A%80%E6%9C%AF%E6%A6%82%E8%A7%88%E4%B8%8E%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="Agent（智能体） 是一种能够感知环境、进行推理、做出决策并执行行动的 AI 系统。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-08-22T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T03:49:14.026Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="Spring AI">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>Agent 技术概览与基础概念 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">Agent 技术概览与基础概念</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-08-22 20:00" pubdate>
+          2025年8月22日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          20 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Agent 技术概览与基础概念</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <blockquote>
+<p>欢迎来到 Agent 应用开发的世界！本章将帮助你建立对 Agent 技术的整体认知。</p>
+</blockquote>
+<hr>
+<h2 id="1-1-什么是-Agent"><a href="#1-1-什么是-Agent" class="headerlink" title="1.1 什么是 Agent"></a>1.1 什么是 Agent</h2><h3 id="1-1-1-Agent-的定义"><a href="#1-1-1-Agent-的定义" class="headerlink" title="1.1.1 Agent 的定义"></a>1.1.1 Agent 的定义</h3><p><strong>Agent（智能体）</strong> 是一种能够感知环境、进行推理、做出决策并执行行动的 AI 系统。</p>
+<pre class="mermaid">graph LR
+    A[感知 Perceive] --> B[思考 Think]
+    B --> C[行动 Act]
+    A1[输入信息] --> A
+    A1 --> B1[推理决策]
+    B1 --> C1[输出行动]</pre>
+
+<h3 id="1-1-2-Agent-的核心特征"><a href="#1-1-2-Agent-的核心特征" class="headerlink" title="1.1.2 Agent 的核心特征"></a>1.1.2 Agent 的核心特征</h3><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>自主性</strong></td>
+<td>无需人工干预即可独立完成任务</td>
+<td>自动安排会议、发送邮件</td>
+</tr>
+<tr>
+<td><strong>感知能力</strong></td>
+<td>能够接收和理解输入信息</td>
+<td>读取邮件、解析文档</td>
+</tr>
+<tr>
+<td><strong>决策能力</strong></td>
+<td>基于目标做出合理判断</td>
+<td>选择最优路线、优先级排序</td>
+</tr>
+<tr>
+<td><strong>行动能力</strong></td>
+<td>能够执行具体操作</td>
+<td>调用 API、写入数据库</td>
+</tr>
+<tr>
+<td><strong>学习能力</strong></td>
+<td>从经验中改进表现</td>
+<td>记忆用户偏好、优化回复</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="1-2-Agent-与传统程序的区别"><a href="#1-2-Agent-与传统程序的区别" class="headerlink" title="1.2 Agent 与传统程序的区别"></a>1.2 Agent 与传统程序的区别</h2><h3 id="1-2-1-架构对比"><a href="#1-2-1-架构对比" class="headerlink" title="1.2.1 架构对比"></a>1.2.1 架构对比</h3><pre class="mermaid">graph TB
+    subgraph sg1["传统程序"]
+        T1[明确输入] --> T2[确定逻辑]
+        T2 --> T3[确定输出]
+    end
+    subgraph sg2["Agent"]
+        A1[模糊输入] --> A2[推理决策]
+        A2 --> A3[灵活输出]
+    end</pre>
+
+<h3 id="1-2-2-代码对比"><a href="#1-2-2-代码对比" class="headerlink" title="1.2.2 代码对比"></a>1.2.2 代码对比</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 传统程序：明确的规则</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TraditionalProgram</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String input)</span> &#123;<br>        <span class="hljs-keyword">if</span> (input.contains(<span class="hljs-string">&quot;你好&quot;</span>)) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;您好！有什么可以帮助您的？&quot;</span>;<br>        &#125; <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (input.contains(<span class="hljs-string">&quot;价格&quot;</span>)) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;产品价格为 99 元&quot;</span>;<br>        &#125;<br>        <span class="hljs-comment">// 需要穷举所有可能的情况</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;我不明白您的意思&quot;</span>;<br>    &#125;<br>&#125;<br><br><span class="hljs-comment">// Agent 程序：基于大模型的推理</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AgentProgram</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">AgentProgram</span><span class="hljs-params">(ChatLanguageModel model)</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = model;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String userRequest)</span> &#123;<br>        <span class="hljs-comment">// 将任务交给 AI 处理，Agent 自主决定如何回应</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位客服助手，请回复用户：&quot;</span> + userRequest;<br>        <span class="hljs-keyword">return</span> model.generate(prompt);<br>    &#125;<br>    <span class="hljs-comment">// 无需穷举规则，Agent 能理解并回复未见过的请求</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-2-3-能力对比表"><a href="#1-2-3-能力对比表" class="headerlink" title="1.2.3 能力对比表"></a>1.2.3 能力对比表</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>传统程序</th>
+<th>Agent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>处理未见过的问题</td>
+<td>❌ 无法处理</td>
+<td>✅ 可以推理</td>
+</tr>
+<tr>
+<td>理解自然语言</td>
+<td>❌ 需要解析规则</td>
+<td>✅ 原生支持</td>
+</tr>
+<tr>
+<td>处理模糊需求</td>
+<td>❌ 需要明确输入</td>
+<td>✅ 可以追问澄清</td>
+</tr>
+<tr>
+<td>多步骤任务规划</td>
+<td>❌ 需要硬编码</td>
+<td>✅ 自主分解</td>
+</tr>
+<tr>
+<td>从经验学习</td>
+<td>❌ 需要重新编程</td>
+<td>✅ 可以记忆优化</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="1-3-Agent-的核心能力"><a href="#1-3-Agent-的核心能力" class="headerlink" title="1.3 Agent 的核心能力"></a>1.3 Agent 的核心能力</h2><h3 id="1-3-1-能力架构图"><a href="#1-3-1-能力架构图" class="headerlink" title="1.3.1 能力架构图"></a>1.3.1 能力架构图</h3><pre class="mermaid">graph TD
+    A["感知能力 Perception<br/>理解自然语言 / 解析文档 / 识别意图"]
+    A --> B["规划能力 Planning<br/>任务分解 / 目标设定 / 策略选择 / 自我反思"]
+    B --> C["行动能力 Action<br/>工具调用 / API访问 / 文件操作 / 数据库交互"]
+    C --> D["记忆能力 Memory<br/>短期记忆 / 长期记忆 / 知识检索"]</pre>
+
+<h3 id="1-3-2-感知能力详解"><a href="#1-3-2-感知能力详解" class="headerlink" title="1.3.2 感知能力详解"></a>1.3.2 感知能力详解</h3><p>Agent 通过感知能力理解世界：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 感知示例：理解用户意图</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PerceptionDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">userInput</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;我想知道上个月的销售额，帮我整理成表格&quot;</span>;<br><br>        <span class="hljs-comment">// Agent 能理解：</span><br>        <span class="hljs-comment">// 1. 时间范围：上个月</span><br>        <span class="hljs-comment">// 2. 数据类型：销售额</span><br>        <span class="hljs-comment">// 3. 操作：查询 + 整理</span><br>        <span class="hljs-comment">// 4. 输出格式：表格</span><br><br>        <span class="hljs-comment">// 传统程序需要明确解析每个要素</span><br>        <span class="hljs-comment">// Agent 可以直接理解并执行</span><br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-3-3-规划能力详解"><a href="#1-3-3-规划能力详解" class="headerlink" title="1.3.3 规划能力详解"></a>1.3.3 规划能力详解</h3><p>规划是 Agent 的核心能力，包括任务分解和策略选择：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 规划示例：旅行计划</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PlanningDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">task</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;帮我规划一个 5 天的日本旅行&quot;</span>;<br><br>        <span class="hljs-comment">// Agent 自主分解任务：</span><br>        <span class="hljs-comment">// 1. 确定旅行时间 → 查询季节/天气</span><br>        <span class="hljs-comment">// 2. 选择目的地 → 东京/大阪/京都</span><br>        <span class="hljs-comment">// 3. 安排交通 → 航班预订</span><br>        <span class="hljs-comment">// 4. 预订住宿 → 酒店选择</span><br>        <span class="hljs-comment">// 5. 规划行程 → 景点安排</span><br>        <span class="hljs-comment">// 6. 预算估算 → 费用计算</span><br><br>        <span class="hljs-comment">// 每个子任务可以继续调用工具完成</span><br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-3-4-行动能力详解"><a href="#1-3-4-行动能力详解" class="headerlink" title="1.3.4 行动能力详解"></a>1.3.4 行动能力详解</h3><p>行动能力通过工具调用实现：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 行动示例：调用工具执行任务</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ActionDemo</span> &#123;<br><br>    <span class="hljs-comment">// 定义工具</span><br>    <span class="hljs-meta">@Tool(&quot;查询天气&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getWeather</span><span class="hljs-params">(String city)</span> &#123;<br>        <span class="hljs-comment">// 调用天气 API</span><br>        <span class="hljs-keyword">return</span> weatherService.getWeather(city);<br>    &#125;<br><br>    <span class="hljs-meta">@Tool(&quot;发送邮件&quot;)</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">sendEmail</span><span class="hljs-params">(String to, String subject, String content)</span> &#123;<br>        <span class="hljs-comment">// 调用邮件服务</span><br>        emailService.send(to, subject, content);<br>    &#125;<br><br>    <span class="hljs-meta">@Tool(&quot;查询数据库&quot;)</span><br>    <span class="hljs-keyword">public</span> List&lt;Record&gt; <span class="hljs-title function_">queryDatabase</span><span class="hljs-params">(String sql)</span> &#123;<br>        <span class="hljs-comment">// 执行 SQL 查询</span><br>        <span class="hljs-keyword">return</span> database.query(sql);<br>    &#125;<br><br>    <span class="hljs-comment">// Agent 根据需求自主选择调用哪个工具</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-3-5-记忆能力详解"><a href="#1-3-5-记忆能力详解" class="headerlink" title="1.3.5 记忆能力详解"></a>1.3.5 记忆能力详解</h3><p>记忆能力让 Agent 更智能：</p>
+<pre class="mermaid">graph LR
+    subgraph sg3["短期记忆"]
+        SM["对话历史<br/>上下文信息<br/>临时状态"]
+    end
+    subgraph sg4["长期记忆"]
+        LM["向量数据库<br/>知识库<br/>用户画像"]
+    end
+    SM <-->|同步| LM
+    SM --> SM2["存储在内存中<br/>快速访问"]
+    LM --> LM2["存储在向量数据库中<br/>语义检索"]</pre>
+
+<hr>
+<h2 id="1-4-Agent-应用场景与商业模式"><a href="#1-4-Agent-应用场景与商业模式" class="headerlink" title="1.4 Agent 应用场景与商业模式"></a>1.4 Agent 应用场景与商业模式</h2><h3 id="1-4-1-企业级应用场景"><a href="#1-4-1-企业级应用场景" class="headerlink" title="1.4.1 企业级应用场景"></a>1.4.1 企业级应用场景</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>描述</th>
+<th>商业价值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>智能客服</strong></td>
+<td>24&#x2F;7 自动回复，处理常见问题</td>
+<td>降低人力成本 80%+</td>
+</tr>
+<tr>
+<td><strong>销售助手</strong></td>
+<td>客户跟进、产品介绍、报价</td>
+<td>提升转化率 30%+</td>
+</tr>
+<tr>
+<td><strong>数据分析</strong></td>
+<td>自动报表、趋势分析、洞察</td>
+<td>决策效率提升 5 倍</td>
+</tr>
+<tr>
+<td><strong>内容创作</strong></td>
+<td>文案撰写、翻译、润色</td>
+<td>内容产出提升 10 倍</td>
+</tr>
+<tr>
+<td><strong>代码助手</strong></td>
+<td>代码生成、审查、调试</td>
+<td>开发效率提升 40%+</td>
+</tr>
+<tr>
+<td><strong>知识管理</strong></td>
+<td>文档问答、知识检索</td>
+<td>知识复用率提升</td>
+</tr>
+</tbody></table>
+<h3 id="1-4-2-个人应用场景"><a href="#1-4-2-个人应用场景" class="headerlink" title="1.4.2 个人应用场景"></a>1.4.2 个人应用场景</h3><pre class="mermaid">graph LR
+    A["学习助手<br/>答疑解惑 / 资料整理 / 学习规划"]
+    B["日程管理<br/>会议安排 / 提醒设置 / 优先级排序"]
+    C["理财顾问<br/>投资分析 / 预算规划 / 风险评估"]
+    D["旅行规划<br/>行程制定 / 预订推荐 / 攻略生成"]
+    E["健康管家<br/>健康记录 / 用药提醒 / 运动计划"]
+    F["邮件助手<br/>自动回复 / 分类整理 / 优先级筛选"]</pre>
+
+<h3 id="1-4-3-商业模式分析"><a href="#1-4-3-商业模式分析" class="headerlink" title="1.4.3 商业模式分析"></a>1.4.3 商业模式分析</h3><pre class="mermaid">graph TD
+    A["1&#46; SaaS 订阅模式<br/>按月/年收费 / 按用户数阶梯定价<br/>例：客服 Agent 99元/月/座席"]
+    B["2&#46; 按量付费模式<br/>按 Token 消耗收费 / 按任务完成数收费<br/>例：每完成一次数据分析 1元"]
+    C["3&#46; 私有化部署<br/>一次性买断 + 年服务费 / 定制化开发<br/>例：企业知识库 Agent 50万起"]
+    D["4&#46; 平台抽成模式<br/>Agent 市场抽成 / 技能插件销售分成<br/>例：GPTs Store 抽成 20%"]</pre>
+
+<hr>
+<h2 id="1-5-Java-工程师的优势与转型路径"><a href="#1-5-Java-工程师的优势与转型路径" class="headerlink" title="1.5 Java 工程师的优势与转型路径"></a>1.5 Java 工程师的优势与转型路径</h2><h3 id="1-5-1-Java-工程师的独特优势"><a href="#1-5-1-Java-工程师的独特优势" class="headerlink" title="1.5.1 Java 工程师的独特优势"></a>1.5.1 Java 工程师的独特优势</h3><pre class="mermaid">graph TD
+    A["工程化能力强<br/>熟悉大型系统架构，能设计可扩展的 Agent 系统"]
+    B["企业级开发经验<br/>理解企业需求，能开发符合生产标准的 Agent"]
+    C["生态工具熟悉<br/>Spring、微服务等经验可直接用于 Agent 开发"]
+    D["性能优化能力<br/>高并发、分布式经验帮助优化 Agent 性能"]
+    E["安全合规意识<br/>企业级安全、合规经验保障 Agent 可靠性"]</pre>
+
+<h3 id="1-5-2-技能转型映射"><a href="#1-5-2-技能转型映射" class="headerlink" title="1.5.2 技能转型映射"></a>1.5.2 技能转型映射</h3><table>
+<thead>
+<tr>
+<th>现有 Java 技能</th>
+<th>Agent 开发中的应用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spring Boot</td>
+<td>Spring AI Agent 开发</td>
+</tr>
+<tr>
+<td>RESTful API</td>
+<td>Agent 工具调用</td>
+</tr>
+<tr>
+<td>数据库&#x2F;ORM</td>
+<td>向量数据库、知识存储</td>
+</tr>
+<tr>
+<td>多线程&#x2F;并发</td>
+<td>Agent 异步执行</td>
+</tr>
+<tr>
+<td>设计模式</td>
+<td>Agent 架构设计</td>
+</tr>
+<tr>
+<td>Maven&#x2F;Gradle</td>
+<td>AI 项目构建</td>
+</tr>
+<tr>
+<td>微服务</td>
+<td>多 Agent 协作系统</td>
+</tr>
+</tbody></table>
+<h3 id="1-5-3-学习路径建议"><a href="#1-5-3-学习路径建议" class="headerlink" title="1.5.3 学习路径建议"></a>1.5.3 学习路径建议</h3><figure class="highlight subunit"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs subunit">第 1 阶段：基础入门（1<span class="hljs-string">-2</span> 周）<br>├── 理解 Agent 概念<br>├── 搭建开发环境<br>├── 掌握 Prompt 工程<br>└── 完成简单 Agent Demo<br><br>第 2 阶段：核心能力（2<span class="hljs-string">-3</span> 周）<br>├── 学习规划能力实现<br>├── 掌握工具调用<br>├── 实现记忆系统<br>└── 完成 RAG 项目<br><br>第 3 阶段：进阶提升（2<span class="hljs-string">-3</span> 周）<br>├── 多 Agent 协作<br>├── 工作流编排<br>├── 性能优化<br>└── 企业级框架<br><br>第 4 阶段：实战项目（2<span class="hljs-string">-3</span> 周）<br>├── 综合实战项目<br>├── 产品化思维<br>├── 部署上线<br>└── 持续优化<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-5-4-职业发展方向"><a href="#1-5-4-职业发展方向" class="headerlink" title="1.5.4 职业发展方向"></a>1.5.4 职业发展方向</h3><pre class="mermaid">graph TD
+    A["初级 Agent 开发工程师<br/>能开发单功能 Agent / 掌握基本 API 使用<br/>薪资：15-25k"]
+    A --> B["中级 Agent 开发工程师<br/>独立设计 Agent 架构 / 掌握 RAG、多 Agent 等进阶技能<br/>薪资：25-40k"]
+    B --> C["高级 Agent 架构师<br/>设计企业级 Agent 平台 / 技术选型与团队管理<br/>薪资：40-70k"]
+    C --> D["AI 产品总监/CTO<br/>AI 产品战略规划 / 技术商业决策<br/>薪资：70k+ + 股权"]</pre>
+
+<hr>
+<h2 id="1-6-实战案例：认识你的第一个-Agent"><a href="#1-6-实战案例：认识你的第一个-Agent" class="headerlink" title="1.6 实战案例：认识你的第一个 Agent"></a>1.6 实战案例：认识你的第一个 Agent</h2><h3 id="1-6-1-简单问答-Agent"><a href="#1-6-1-简单问答-Agent" class="headerlink" title="1.6.1 简单问答 Agent"></a>1.6.1 简单问答 Agent</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.intro;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 最简单的 Agent - 只能对话</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SimpleAgent</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">SimpleAgent</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-comment">// 使用 Ollama 本地模型</span><br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .temperature(<span class="hljs-number">0.7</span>)<br>                .build();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * Agent 的核心方法 - 接收输入，生成回复</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">systemPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位友好的 AI 助手，请用简洁的中文回答&quot;</span>;<br>        <span class="hljs-keyword">return</span> model.generate(systemPrompt, userMessage);<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">SimpleAgent</span> <span class="hljs-variable">agent</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SimpleAgent</span>();<br><br>        System.out.println(<span class="hljs-string">&quot;Agent: 你好！我是你的 AI 助手，有什么可以帮你的？&quot;</span>);<br><br>        java.util.<span class="hljs-type">Scanner</span> <span class="hljs-variable">scanner</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.Scanner(System.in);<br>        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) &#123;<br>            System.out.print(<span class="hljs-string">&quot;你：&quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">input</span> <span class="hljs-operator">=</span> scanner.nextLine();<br><br>            <span class="hljs-keyword">if</span> (input.equalsIgnoreCase(<span class="hljs-string">&quot;exit&quot;</span>)) &#123;<br>                System.out.println(<span class="hljs-string">&quot;Agent: 再见！&quot;</span>);<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br><br>            <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> agent.chat(input);<br>            System.out.println(<span class="hljs-string">&quot;Agent: &quot;</span> + response);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-6-2-带工具的-Agent"><a href="#1-6-2-带工具的-Agent" class="headerlink" title="1.6.2 带工具的 Agent"></a>1.6.2 带工具的 Agent</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.intro;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.agent.tool.Tool;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.time.LocalDate;<br><span class="hljs-keyword">import</span> java.time.format.DateTimeFormatter;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 带工具调用能力的 Agent</span><br><span class="hljs-comment"> * 可以执行实际任务</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ToolAgent</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">ToolAgent</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br>    &#125;<br><br>    <span class="hljs-comment">// 定义工具 - Agent 可以自主调用</span><br>    <span class="hljs-meta">@Tool(&quot;获取当前日期&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getCurrentDate</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);<br>    &#125;<br><br>    <span class="hljs-meta">@Tool(&quot;计算两个数的和&quot;)</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">add</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span> &#123;<br>        <span class="hljs-keyword">return</span> a + b;<br>    &#125;<br><br>    <span class="hljs-meta">@Tool(&quot;将文本反转&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">reverseText</span><span class="hljs-params">(String text)</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>(text).reverse().toString();<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-comment">// 在实际的 Agent 框架中，这里会自动检测并调用工具</span><br>        <span class="hljs-comment">// 这里仅做演示</span><br>        <span class="hljs-keyword">return</span> model.generate(<br>            <span class="hljs-string">&quot;你是一个可以调用工具的助手。可用的工具：getCurrentDate, add, reverseText&quot;</span>,<br>            userMessage<br>        );<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ToolAgent</span> <span class="hljs-variable">agent</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ToolAgent</span>();<br><br>        System.out.println(<span class="hljs-string">&quot;演示 Agent 的工具调用能力：&quot;</span>);<br><br>        <span class="hljs-comment">// 用户可以直接用自然语言请求使用工具</span><br>        System.out.println(<span class="hljs-string">&quot;用户：今天几号？&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;Agent 可以调用 getCurrentDate() 获取日期并回答&quot;</span>);<br>        System.out.println();<br><br>        System.out.println(<span class="hljs-string">&quot;用户：帮我算一下 25 + 37&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;Agent 可以调用 add(25, 37) 并回答 62&quot;</span>);<br>        System.out.println();<br><br>        System.out.println(<span class="hljs-string">&quot;用户：把&#x27;hello&#x27;反转一下&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;Agent 可以调用 reverseText(&#x27;hello&#x27;) 并回答&#x27;olleh&#x27;&quot;</span>);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-6-3-运行效果示例"><a href="#1-6-3-运行效果示例" class="headerlink" title="1.6.3 运行效果示例"></a>1.6.3 运行效果示例</h3><figure class="highlight awk"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs awk">╔══════════════════════════════════════════╗<br>║     简单 Agent 演示                        ║<br>╚══════════════════════════════════════════╝<br><br>Agent: 你好！我是你的 AI 助手，有什么可以帮你的？<br><br>你：今天天气不错，适合出去玩<br>Agent: 是的，好天气很适合户外活动。你有计划去哪里玩吗？<br>      公园、郊游或者海边都是不错的选择。<br><br>你：帮我推荐几个北京适合周末去的地方<br>Agent: 北京有很多适合周末游玩的地方：<br>      <span class="hljs-number">1</span>. 颐和园 - 皇家园林，景色优美<br>      <span class="hljs-number">2</span>. <span class="hljs-number">798</span> 艺术区 - 文艺青年必去<br>      <span class="hljs-number">3</span>. 古北水镇 - 古镇风情<br>      <span class="hljs-number">4</span>. 奥林匹克森林公园 - 休闲运动<br>      你想了解哪个地方的详细信息？<br><br>你：好的，谢谢推荐<br>Agent: 不客气！祝你周末玩得开心！如果有任何问题，<br>      随时可以问我。<br><br>你：<span class="hljs-keyword">exit</span><br>Agent: 再见！<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="1-7-本章小结"><a href="#1-7-本章小结" class="headerlink" title="1.7 本章小结"></a>1.7 本章小结</h2><h3 id="核心知识点回顾"><a href="#核心知识点回顾" class="headerlink" title="核心知识点回顾"></a>核心知识点回顾</h3><ul>
+<li>✅ <strong>Agent 定义</strong>：能感知、思考、行动的 AI 系统</li>
+<li>✅ <strong>与传统程序的区别</strong>：从”如果 - 则”到”目标 - 自主执行”</li>
+<li>✅ <strong>四大核心能力</strong>：感知、规划、行动、记忆</li>
+<li>✅ <strong>应用场景</strong>：客服、销售、数据分析、内容创作等</li>
+<li>✅ <strong>Java 工程师优势</strong>：工程化、企业级开发经验</li>
+</ul>
+<h3 id="关键理解"><a href="#关键理解" class="headerlink" title="关键理解"></a>关键理解</h3><pre class="mermaid">graph TD
+    A["1&#46; Agent 不是简单的问答机器人<br/>它能自主规划、调用工具、完成复杂任务"]
+    B["2&#46; 大模型是 Agent 的'大脑'<br/>提供理解和推理能力"]
+    C["3&#46; 工具是 Agent 的'双手'<br/>让 AI 能够与真实世界交互"]
+    D["4&#46; 记忆是 Agent 的'经验'<br/>让 AI 能够学习和持续改进"]</pre>
+
+<hr>
+<h2 id="1-8-课后思考题"><a href="#1-8-课后思考题" class="headerlink" title="1.8 课后思考题"></a>1.8 课后思考题</h2><ol>
+<li><p><strong>概念理解</strong>：Agent 与传统自动化程序的最大区别是什么？用自己的话描述</p>
+</li>
+<li><p><strong>场景分析</strong>：在你的工作&#x2F;生活中，有哪些场景适合用 Agent 来改进？</p>
+</li>
+<li><p><strong>技术思考</strong>：Java 工程师开发 Agent 有哪些独特优势？如何利用这些优势？</p>
+</li>
+<li><p><strong>职业规划</strong>：学习 Agent 开发后，你希望在职业上有什么发展？</p>
+</li>
+</ol>
+<hr>
+<h2 id="1-9-下章预告"><a href="#1-9-下章预告" class="headerlink" title="1.9 下章预告"></a>1.9 下章预告</h2><p>下一章我们将：</p>
+<ul>
+<li>🛠️ 搭建完整的开发环境</li>
+<li>📦 配置 Ollama 本地模型</li>
+<li>🔑 获取硅基流动 API Key</li>
+<li>🚀 运行你的第一个 Agent 应用</li>
+</ul>
+<hr>
+<p><strong>💡 学习建议</strong>：理解概念是第一步，建议用自己的话复述本章内容，确保真正理解！</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" class="category-chain-item">Agent 应用开发</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/Spring-AI/" class="print-no-link">#Spring AI</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Agent 技术概览与基础概念</div>
+      <div>https://c-onstantine.github.io/2025/08/22/Agent-技术概览与基础概念/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年8月22日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/08/23/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AA-Agent/" title="开发环境搭建与第一个 Agent">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">开发环境搭建与第一个 Agent</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/08/21/8-QLoRA%20%E9%87%8F%E5%8C%96%E5%BE%AE%E8%B0%83/" title="8-QLoRA 量化微调">
+                        <span class="hidden-mobile">8-QLoRA 量化微调</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
