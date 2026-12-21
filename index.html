@@ -123,6 +123,46 @@
           
           
           
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
             <li class="nav-item">
               <a class="nav-link" href="/archives/" target="_self">
                 <i class="iconfont icon-archive-fill"></i>
@@ -205,6 +245,54 @@
                 </div>
               </a>
             </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
           
         
           
@@ -622,15 +710,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h2 class="index-header">
         
-        <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
-          6-全参数微调
+        <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
+          5-预训练与微调范式
         </a>
       </h2>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
         <div>
-          06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&#x27; = W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW = -η × ∂L/∂W（对每个参数）  对比   方法 更新参
+          05-预训练与微调范式现代大语言模型的训练遵循”预训练 + 微调”的两阶段范式。理解这一范式对于掌握微调技术至关重要。 5.1 预训练：构建通用知识什么是预训练预训练是在海量无标注文本上，让模型学习语言的通用规律和知识。 12345678预训练数据示例：- 互联网文本（网页、博客、论坛）- 书籍（小说、教材、专业书籍）- 代码仓库（GitHub）- 维基百科- 新闻文章数据规模：TB 级别（万亿
         </div>
       </a>
 
@@ -762,15 +850,15 @@
     <article class="col-12 col-md-12 mx-auto index-info">
       <h2 class="index-header">
         
-        <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
-          5-预训练与微调范式
+        <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
+          6-全参数微调
         </a>
       </h2>
 
       
-      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" target="_self">
+      <a class="index-excerpt index-excerpt__noimg" href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" target="_self">
         <div>
-          05-预训练与微调范式现代大语言模型的训练遵循”预训练 + 微调”的两阶段范式。理解这一范式对于掌握微调技术至关重要。 5.1 预训练：构建通用知识什么是预训练预训练是在海量无标注文本上，让模型学习语言的通用规律和知识。 12345678预训练数据示例：- 互联网文本（网页、博客、论坛）- 书籍（小说、教材、专业书籍）- 代码仓库（GitHub）- 维基百科- 新闻文章数据规模：TB 级别（万亿
+          06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&#x27; = W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW = -η × ∂L/∂W（对每个参数）  对比   方法 更新参
         </div>
       </a>
 

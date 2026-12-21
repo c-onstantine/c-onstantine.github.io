@@ -284,3 +284,184 @@
     });
   });
 })();
+
+/*!
+ * 导航与内容体系（B 套餐）
+ * ---------------------------------------------
+ * 1. 导航栏「随便看看」随机跳转（数据来自 /random.json）
+ * 2. 首页分类筛选
+ * 3. Ctrl/⌘ + K 唤起站内搜索
+ * 4. 归档页按月分组
+ */
+(function () {
+  function ready(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else {
+      fn();
+    }
+  }
+
+  function addRandomEntry() {
+    var nav = document.querySelector('#navbarSupportedContent .navbar-nav');
+    if (!nav || document.getElementById('kk-random-entry')) {
+      return;
+    }
+
+    var li = document.createElement('li');
+    li.className = 'nav-item';
+    li.id = 'kk-random-entry';
+
+    var a = document.createElement('a');
+    a.className = 'nav-link';
+    a.href = 'javascript:;';
+    a.title = '随便看看';
+    a.setAttribute('aria-label', '随机读一篇');
+    a.innerHTML = '<i class="iconfont icon-eye"></i><span>随便看看</span>';
+
+    a.addEventListener('click', function () {
+      fetch('/random.json')
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (list) {
+          if (!list || !list.length) {
+            window.location.href = '/archives/';
+            return;
+          }
+          var pick = list[Math.floor(Math.random() * list.length)];
+          window.location.href = pick.url;
+        })
+        .catch(function () {
+          window.location.href = '/archives/';
+        });
+    });
+
+    li.appendChild(a);
+
+    var before = document.getElementById('search-btn');
+    if (before) {
+      nav.insertBefore(li, before);
+    } else {
+      nav.appendChild(li);
+    }
+  }
+
+  function enhanceHomeFilter() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#board .index-card'));
+    if (cards.length < 3) {
+      return;
+    }
+
+    var order = [];
+    var counts = {};
+
+    cards.forEach(function (card) {
+      var links = card.querySelectorAll('a[href*="/categories/"]');
+      var topic = links.length ? links[links.length - 1].textContent.trim() : '';
+      card.dataset.kkCat = topic || '其他';
+      if (order.indexOf(card.dataset.kkCat) === -1) {
+        order.push(card.dataset.kkCat);
+        counts[card.dataset.kkCat] = 0;
+      }
+      counts[card.dataset.kkCat] += 1;
+    });
+
+    if (order.length < 2) {
+      return;
+    }
+
+    var bar = document.createElement('div');
+    bar.className = 'kk-filter';
+
+    var apply = function (value) {
+      cards.forEach(function (card) {
+        card.style.display = !value || card.dataset.kkCat === value ? '' : 'none';
+      });
+      Array.prototype.forEach.call(bar.children, function (chip) {
+        chip.classList.toggle('is-active', chip.dataset.value === value);
+      });
+    };
+
+    var makeChip = function (label, value) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kk-filter-chip';
+      btn.dataset.value = value;
+      btn.textContent = label;
+      btn.addEventListener('click', function () {
+        apply(value);
+      });
+      bar.appendChild(btn);
+    };
+
+    makeChip('全部 ' + cards.length, '');
+    order.forEach(function (name) {
+      makeChip(name + ' ' + counts[name], name);
+    });
+
+    cards[0].parentNode.insertBefore(bar, cards[0]);
+    apply('');
+  }
+
+  function enhanceSearchShortcut() {
+    document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== 'k') {
+        return;
+      }
+      var trigger = document.querySelector('#search-btn a') || document.querySelector('#mobile-search-btn a');
+      if (!trigger) {
+        return;
+      }
+      e.preventDefault();
+      trigger.click();
+    });
+  }
+
+  function enhanceArchiveMonth() {
+    if (!/\/archives\/?$/.test(window.location.pathname)) {
+      return;
+    }
+
+    var list = document.querySelector('#board .list-group');
+    if (!list) {
+      return;
+    }
+
+    var currentMonth = null;
+    var nodes = Array.prototype.slice.call(list.children);
+
+    nodes.forEach(function (node) {
+      if (node.matches('p.h5')) {
+        currentMonth = null;
+        return;
+      }
+      if (!node.classList.contains('list-group-item')) {
+        return;
+      }
+
+      var time = node.querySelector('time');
+      if (!time) {
+        return;
+      }
+
+      var month = time.textContent.trim().slice(0, 2);
+      if (!month || month === currentMonth) {
+        return;
+      }
+
+      currentMonth = month;
+      var label = document.createElement('p');
+      label.className = 'kk-archive-month';
+      label.textContent = month + ' 月';
+      list.insertBefore(label, node);
+    });
+  }
+
+  ready(function () {
+    addRandomEntry();
+    enhanceHomeFilter();
+    enhanceSearchShortcut();
+    enhanceArchiveMonth();
+  });
+})();

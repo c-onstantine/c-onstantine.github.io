@@ -1626,3 +1626,297 @@ figure.highlight.kk-folded .kk-code-scroll::after {
     min-width: 620px;
   }
 }
+
+/* ---------- 15 导航与内容体系（B 套餐） ---------- */
+/* 面包屑 */
+.kk-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 1.15rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--kk-muted);
+}
+
+.kk-crumb a {
+  color: var(--kk-muted);
+  text-decoration: none;
+  background-image: none;
+}
+
+.kk-crumb a:hover {
+  color: var(--kk-accent);
+}
+
+.kk-crumb-sep {
+  opacity: 0.45;
+}
+
+.kk-crumb-current {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--kk-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 系列信息条 */
+.kk-series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1.5rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  background-color: var(--kk-accent-soft);
+  border: 1px solid var(--kk-accent-line);
+  border-radius: var(--kk-radius-sm);
+}
+
+.kk-series-badge {
+  font-weight: 650;
+  color: var(--kk-accent) !important;
+  text-decoration: none !important;
+  background-image: none !important;
+}
+
+.kk-series-meta {
+  color: var(--kk-muted);
+}
+
+/* 系列目录（折叠） */
+.kk-series-list {
+  margin: 1.8rem 0 0;
+  padding: 0.8rem 1rem;
+  background-color: var(--kk-card-bg);
+  border: 1px dashed var(--kk-card-border);
+  border-radius: var(--kk-radius-sm);
+}
+
+.kk-series-list > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--kk-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.kk-series-list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kk-series-list > summary span {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--kk-muted);
+}
+
+.kk-series-list ol {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kk-series-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.32rem 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  border-top: 1px dashed var(--kk-card-border);
+}
+
+.kk-series-list li:first-child {
+  border-top: none;
+}
+
+.kk-series-index {
+  flex: none;
+  font-family: var(--kk-mono);
+  font-size: 0.74rem;
+  color: var(--kk-muted);
+}
+
+.kk-series-list a {
+  color: var(--sec-text-color);
+  text-decoration: none;
+  background-image: none;
+}
+
+.kk-series-list a:hover {
+  color: var(--kk-accent);
+}
+
+.kk-series-list li.is-current .kk-series-current {
+  font-weight: 600;
+  color: var(--kk-accent);
+}
+
+/* 相关阅读 */
+.kk-related {
+  margin: 1.7rem 0 0;
+}
+
+.kk-related-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--kk-ink);
+}
+
+.kk-related-title::before {
+  content: "";
+  width: 4px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--kk-accent), var(--kk-accent-2));
+}
+
+.kk-related ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kk-related li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px dashed var(--kk-card-border);
+}
+
+.kk-related li:last-child {
+  border-bottom: none;
+}
+
+.kk-related a {
+  color: var(--sec-text-color);
+  text-decoration: none;
+  background-image: none;
+}
+
+.kk-related a:hover {
+  color: var(--kk-accent);
+}
+
+.kk-related time {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--kk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 首页分类筛选 */
+.kk-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.1rem;
+}
+
+.kk-filter-chip {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--kk-muted);
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.kk-filter-chip:hover {
+  color: var(--kk-accent);
+  border-color: var(--kk-accent-line);
+}
+
+.kk-filter-chip.is-active {
+  color: #fff;
+  background-color: var(--kk-accent);
+  border-color: var(--kk-accent);
+}
+
+[data-user-color-scheme="dark"] .kk-filter-chip.is-active {
+  color: #0f1626;
+}
+
+.kk-filter-empty {
+  padding: 1.4rem 0;
+  font-size: 0.9rem;
+  color: var(--kk-muted);
+}
+
+/* 归档月份分隔 */
+.kk-archive-month {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--kk-muted);
+  opacity: 0.85;
+}
+
+/* 导航栏随机入口 */
+#kk-random-entry .nav-link {
+  cursor: pointer;
+}
+
+/* 二级菜单：下拉卡片 */
+#navbar .dropdown-menu {
+  min-width: 12rem;
+  margin-top: 0.55rem;
+  padding: 0.35rem;
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-sm);
+  box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35);
+}
+
+#navbar .dropdown-item {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.86rem;
+  color: var(--kk-ink);
+  border-radius: 8px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+#navbar .dropdown-item .iconfont {
+  margin-right: 0.35rem;
+  opacity: 0.7;
+}
+
+#navbar .dropdown-item:hover,
+#navbar .dropdown-item:focus {
+  color: var(--kk-accent) !important;
+  background-color: var(--kk-accent-soft);
+}
+
+[data-user-color-scheme="dark"] #navbar .dropdown-menu {
+  background-color: #141c2b;
+  border-color: #263143;
+}
+
+@media (max-width: 767px) {
+  .kk-crumb {
+    font-size: 0.78rem;
+  }
+
+  .kk-series {
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem;
+  }
+}
