@@ -1321,3 +1321,308 @@ footer .footer-inner i.iconfont {
     display: none !important;
   }
 }
+
+/* ---------- 14 阅读体验强化（A 套餐） ---------- */
+/* 版心与字号：中文正文收到 760px，17px / 1.88 */
+.post-content .markdown-body {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 1.0625rem;
+  line-height: 1.88;
+}
+
+.markdown-body p {
+  margin-bottom: 1.3rem;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  scroll-margin-top: 96px;
+}
+
+.markdown-body h2 {
+  margin-top: 2.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.markdown-body h3 {
+  margin-top: 1.95rem;
+  margin-bottom: 0.7rem;
+}
+
+/* 行内元素：高亮 / 键帽 */
+.markdown-body mark {
+  padding: 0 0.15em;
+  color: inherit;
+  background: linear-gradient(transparent 58%, rgba(255, 208, 92, 0.55) 0);
+}
+
+[data-user-color-scheme="dark"] .markdown-body mark {
+  background: linear-gradient(transparent 58%, rgba(255, 208, 92, 0.28) 0);
+}
+
+.markdown-body kbd {
+  display: inline-block;
+  padding: 0.1em 0.42em;
+  font-family: var(--kk-mono);
+  font-size: 0.78em;
+  line-height: 1.4;
+  color: var(--kk-ink);
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+/* 图片与图注 */
+.markdown-body img {
+  display: block;
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 1.2rem auto;
+}
+
+.markdown-body .image-caption,
+.markdown-body figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--kk-muted);
+}
+
+/* 表格：外层滚动容器 + 右缘渐隐提示 */
+.kk-table-wrap {
+  position: relative;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--kk-radius-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
+.kk-table-wrap > table {
+  margin: 0;
+}
+
+.kk-table-wrap.kb-scrollable::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 34px;
+  border-radius: 0 var(--kk-radius-sm) var(--kk-radius-sm) 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--kk-card-bg));
+  pointer-events: none;
+}
+
+[data-user-color-scheme="dark"] .kk-table-wrap.kb-scrollable::after {
+  background: linear-gradient(90deg, rgba(23, 28, 38, 0), var(--kk-card-bg));
+}
+
+/* 代码块：语言标签 + 复制 / 展开工具条 */
+.markdown-body figure.highlight {
+  position: relative;
+  margin: 1.6rem 0;
+}
+
+.kk-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--kk-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--kk-muted);
+  background-color: rgba(19, 26, 45, 0.025);
+  border-bottom: 1px solid var(--kk-card-border);
+}
+
+[data-user-color-scheme="dark"] .kk-code-bar {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+.kk-code-lang {
+  text-transform: uppercase;
+}
+
+/* 代码块内的原生 widget 与本工具条重复，隐藏 */
+.markdown-body figure.highlight .code-widget {
+  display: none !important;
+}
+
+.kk-code-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.kk-code-btn {
+  padding: 0.12rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--kk-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.kk-code-btn:hover {
+  color: var(--kk-accent);
+  background-color: var(--kk-accent-soft);
+  border-color: var(--kk-accent-line);
+}
+
+.kk-code-scroll {
+  position: relative;
+  overflow: hidden;
+}
+
+figure.highlight.kk-folded .kk-code-scroll {
+  max-height: 430px;
+}
+
+figure.highlight.kk-folded .kk-code-scroll::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), var(--kk-card-bg));
+}
+
+[data-user-color-scheme="dark"] figure.highlight.kk-folded .kk-code-scroll::after {
+  background: linear-gradient(rgba(23, 28, 38, 0), var(--kk-card-bg));
+}
+
+[data-user-color-scheme="dark"] .markdown-body figure.highlight,
+[data-user-color-scheme="dark"] .markdown-body pre {
+  border-color: #2c3547;
+  box-shadow: none;
+}
+
+/* 目录：长文时跟随滚动 */
+#toc {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}
+
+#toc .tocbot-link {
+  border-radius: 0 4px 4px 0;
+}
+
+/* 移动端目录（桌面端隐藏） */
+.kk-toc-mobile {
+  display: none;
+  margin: 1.2rem 0 1.6rem;
+  padding: 0.7rem 0.95rem;
+  background-color: var(--kk-card-bg);
+  border: 1px solid var(--kk-card-border);
+  border-radius: var(--kk-radius-sm);
+}
+
+.kk-toc-mobile > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--kk-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.kk-toc-mobile > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kk-toc-mobile > summary .kk-toc-mobile-count {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--kk-muted);
+}
+
+.kk-toc-mobile ol {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.kk-toc-mobile li {
+  margin-bottom: 0.15rem;
+}
+
+.kk-toc-mobile a {
+  display: block;
+  padding: 0.2rem 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--kk-muted) !important;
+  text-decoration: none;
+  background-image: none !important;
+}
+
+.kk-toc-mobile a:active,
+.kk-toc-mobile a:hover {
+  color: var(--kk-accent) !important;
+}
+
+@media (max-width: 991.98px) {
+  .kk-toc-mobile {
+    display: block;
+  }
+}
+
+/* 阅读进度条更细，主色渐变 */
+#nprogress .bar {
+  height: 2px !important;
+  background: linear-gradient(90deg, var(--kk-accent), var(--kk-accent-2)) !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px var(--kk-accent), 0 0 5px var(--kk-accent) !important;
+}
+
+/* 窄屏：正文贴近屏幕、代码字号收紧 */
+@media (max-width: 767px) {
+  .post-content {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
+
+  .post-content .markdown-body {
+    font-size: 1.03rem;
+    line-height: 1.85;
+  }
+
+  .markdown-body pre code {
+    font-size: 0.8em;
+  }
+
+  /* 窄屏隐藏行号，把宽度留给代码 */
+  .markdown-body figure.highlight td.gutter {
+    display: none;
+  }
+
+  .kk-code-bar {
+    padding: 0.4rem 0.55rem;
+  }
+
+  .kk-table-wrap > table.kb-wide {
+    min-width: 620px;
+  }
+}
