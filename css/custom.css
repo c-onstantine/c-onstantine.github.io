@@ -2328,7 +2328,12 @@ body:has(.kk-404) #board {
       transparent 68%
     ),
     linear-gradient(0deg, hsla(var(--kk-b3, 176), 90%, 56%, 0.3) 0%, transparent 46%),
-    linear-gradient(160deg, #0c1428 0%, #090e1b 60%, #070a12 100%) !important;
+    linear-gradient(
+      160deg,
+      hsl(var(--kk-b1, 222) 34% 9%) 0%,
+      #090e1b 62%,
+      #070a12 100%
+    ) !important;
 }
 
 /* 底部往正文底色收一下，避免 banner 与内容之间出现硬边 */
