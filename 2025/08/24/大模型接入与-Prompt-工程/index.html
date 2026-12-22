@@ -1,0 +1,1089 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="Prompt 是与 AI 沟通的桥梁，好的 Prompt 能让 Agent 更聪明。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大模型接入与 Prompt 工程">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/24/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%85%A5%E4%B8%8E-Prompt-%E5%B7%A5%E7%A8%8B/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="Prompt 是与 AI 沟通的桥梁，好的 Prompt 能让 Agent 更聪明。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-08-24T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T02:21:35.513Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="LangChain4j">
+<meta property="article:tag" content="提示词工程">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>大模型接入与 Prompt 工程 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="canonical" href="https://c-onstantine.github.io/2025/08/24/大模型接入与-Prompt-工程/"><meta property="og:type" content="article"><meta property="og:title" content="大模型接入与 Prompt 工程 - 康康的博客"><meta property="og:description" content="Prompt 是与 AI 沟通的桥梁，好的 Prompt 能让 Agent 更聪明。"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/24/大模型接入与-Prompt-工程/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="大模型接入与 Prompt 工程 - 康康的博客"><meta name="twitter:description" content="Prompt 是与 AI 沟通的桥梁，好的 Prompt 能让 Agent 更聪明。"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">大模型接入与 Prompt 工程</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-08-24 20:00" pubdate>
+          2025年8月24日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          27k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          68 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">大模型接入与 Prompt 工程</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/Agent-应用开发/">Agent 应用开发</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">大模型接入与 Prompt 工程</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/Agent-应用开发/">系列 · Agent 应用开发</a><span class="kk-series-meta">共 4 篇 · 第 3 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>Prompt 是与 AI 沟通的桥梁，好的 Prompt 能让 Agent 更聪明。</p>
+</blockquote>
+<hr>
+<h2 id="3-1-LLM-API-接入详解"><a href="#3-1-LLM-API-接入详解" class="headerlink" title="3.1 LLM API 接入详解"></a>3.1 LLM API 接入详解</h2><h3 id="3-1-1-LangChain4j-支持的模型提供商"><a href="#3-1-1-LangChain4j-支持的模型提供商" class="headerlink" title="3.1.1 LangChain4j 支持的模型提供商"></a>3.1.1 LangChain4j 支持的模型提供商</h3><pre class="mermaid">graph TD
+    A[LangChain4j 支持的模型提供商]
+    A --> B["本地部署<br/>Ollama - 开源本地运行<br/>LM Studio - 图形化本地运行"]
+    A --> C["云服务<br/>OpenAI - GPT-4/GPT-3.5<br/>Azure OpenAI - 企业级 OpenAI<br/>硅基流动 - 国内云服务<br/>Anthropic - Claude 系列<br/>Google - Gemini/PaLM<br/>智谱 AI - GLM 系列<br/>百川智能 - Baichuan 系列"]
+    A --> D["开源模型<br/>Hugging Face - 各类开源模型<br/>ModelScope - 魔搭社区"]</pre>
+
+<h3 id="3-1-2-Ollama-接入完整示例"><a href="#3-1-2-Ollama-接入完整示例" class="headerlink" title="3.1.2 Ollama 接入完整示例"></a>3.1.2 Ollama 接入完整示例</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.llm;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.time.Duration;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Ollama 模型接入详解</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">OllamaIntegration</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-comment">// 方式 1：最简单的方式</span><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model1</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 方式 2：完整配置</span><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model2</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)      <span class="hljs-comment">// Ollama 地址</span><br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)                 <span class="hljs-comment">// 推荐 qwen3 系列，qwen2.5 仍可用</span><br>                .temperature(<span class="hljs-number">0.7</span>)                       <span class="hljs-comment">// 温度（创造性）</span><br>                .maxTokens(<span class="hljs-number">2048</span>)                        <span class="hljs-comment">// 最大输出 token 数</span><br>                .topP(<span class="hljs-number">0.9</span>)                              <span class="hljs-comment">// Top-P 采样</span><br>                .topK(<span class="hljs-number">40</span>)                               <span class="hljs-comment">// Top-K 采样</span><br>                .timeout(Duration.ofMinutes(<span class="hljs-number">2</span>))         <span class="hljs-comment">// 超时时间</span><br>                .logRequests(<span class="hljs-literal">true</span>)                      <span class="hljs-comment">// 记录请求日志</span><br>                .logResponses(<span class="hljs-literal">true</span>)                     <span class="hljs-comment">// 记录响应日志</span><br>                .build();<br><br>        <span class="hljs-comment">// 方式 3：从环境变量读取</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">baseUrl</span> <span class="hljs-operator">=</span> System.getenv(<span class="hljs-string">&quot;OLLAMA_BASE_URL&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">modelName</span> <span class="hljs-operator">=</span> System.getenv(<span class="hljs-string">&quot;OLLAMA_MODEL_NAME&quot;</span>);<br><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model3</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(baseUrl != <span class="hljs-literal">null</span> ? baseUrl : <span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(modelName != <span class="hljs-literal">null</span> ? modelName : <span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 测试模型</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model2.generate(<span class="hljs-string">&quot;你好，请介绍一下自己&quot;</span>);<br>        System.out.println(response);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-1-3-硅基流动接入完整示例"><a href="#3-1-3-硅基流动接入完整示例" class="headerlink" title="3.1.3 硅基流动接入完整示例"></a>3.1.3 硅基流动接入完整示例</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.llm;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.openai.OpenAiChatModel;<br><br><span class="hljs-keyword">import</span> java.time.Duration;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 硅基流动模型接入详解</span><br><span class="hljs-comment"> * 使用 OpenAI 兼容 API 接入</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SiliconFlowIntegration</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-comment">// 方式 1：基础配置</span><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model1</span> <span class="hljs-operator">=</span> OpenAiChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;https://api.siliconflow.cn/v1&quot;</span>)  <span class="hljs-comment">// 硅基流动 API 地址</span><br>                .apiKey(<span class="hljs-string">&quot;sk-xxxxxxxxxxxxxxxx&quot;</span>)              <span class="hljs-comment">// 你的 API Key</span><br>                .modelName(<span class="hljs-string">&quot;Qwen/Qwen2.5-7B-Instruct&quot;</span>)      <span class="hljs-comment">// 模型名称</span><br>                .build();<br><br>        <span class="hljs-comment">// 方式 2：完整配置</span><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model2</span> <span class="hljs-operator">=</span> OpenAiChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;https://api.siliconflow.cn/v1&quot;</span>)<br>                .apiKey(getApiKey())                        <span class="hljs-comment">// 从安全位置获取</span><br>                .modelName(<span class="hljs-string">&quot;Qwen/Qwen2.5-72B-Instruct&quot;</span>)     <span class="hljs-comment">// 使用更大的模型</span><br>                .temperature(<span class="hljs-number">0.7</span>)<br>                .maxTokens(<span class="hljs-number">4096</span>)<br>                .topP(<span class="hljs-number">0.9</span>)<br>                .timeout(Duration.ofMinutes(<span class="hljs-number">5</span>))<br>                .build();<br><br>        <span class="hljs-comment">// 方式 3：推荐 - 从环境变量获取 API Key</span><br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model3</span> <span class="hljs-operator">=</span> OpenAiChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;https://api.siliconflow.cn/v1&quot;</span>)<br>                .apiKey(System.getenv(<span class="hljs-string">&quot;SILICONFLOW_API_KEY&quot;</span>))<br>                .modelName(<span class="hljs-string">&quot;Qwen/Qwen2.5-7B-Instruct&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 测试</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model3.generate(<span class="hljs-string">&quot;什么是 Prompt 工程？&quot;</span>);<br>        System.out.println(response);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 安全获取 API Key 的方法</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> String <span class="hljs-title function_">getApiKey</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-comment">// 优先级：环境变量 &gt; 系统属性 &gt; 配置文件 &gt; 硬编码（不推荐）</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">apiKey</span> <span class="hljs-operator">=</span> System.getenv(<span class="hljs-string">&quot;SILICONFLOW_API_KEY&quot;</span>);<br>        <span class="hljs-keyword">if</span> (apiKey == <span class="hljs-literal">null</span>) &#123;<br>            apiKey = System.getProperty(<span class="hljs-string">&quot;siliconflow.api.key&quot;</span>);<br>        &#125;<br>        <span class="hljs-keyword">if</span> (apiKey == <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-comment">// 从配置文件读取（示例）</span><br>            <span class="hljs-comment">// apiKey = ConfigLoader.get(&quot;siliconflow.api.key&quot;);</span><br>        &#125;<br>        <span class="hljs-keyword">return</span> apiKey;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-1-4-模型参数详解"><a href="#3-1-4-模型参数详解" class="headerlink" title="3.1.4 模型参数详解"></a>3.1.4 模型参数详解</h3><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>取值范围</th>
+<th>推荐值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>temperature</td>
+<td>控制输出随机性</td>
+<td>0.0 - 2.0</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>maxTokens</td>
+<td>最大输出长度</td>
+<td>1 - 模型上限</td>
+<td>2048</td>
+</tr>
+<tr>
+<td>topP</td>
+<td>核采样概率</td>
+<td>0.0 - 1.0</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>topK</td>
+<td>候选词数量</td>
+<td>1 - 100</td>
+<td>40</td>
+</tr>
+<tr>
+<td>timeout</td>
+<td>超时时间</td>
+<td>-</td>
+<td>120 秒</td>
+</tr>
+</tbody></table>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 参数调优示例</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ParameterTuning</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br><br>                <span class="hljs-comment">// 温度：0.1=非常确定，1.0=非常随机</span><br>                <span class="hljs-comment">// 事实性问题用低温，创意写作用高温</span><br>                .temperature(<span class="hljs-number">0.7</span>)<br><br>                <span class="hljs-comment">// Top-P：累积概率阈值</span><br>                <span class="hljs-comment">// 0.9 表示从累积 90% 概率的词中采样</span><br>                .topP(<span class="hljs-number">0.9</span>)<br><br>                <span class="hljs-comment">// Top-K：只从概率最高的 K 个词中选择</span><br>                .topK(<span class="hljs-number">40</span>)<br><br>                <span class="hljs-comment">// 最大输出长度</span><br>                .maxTokens(<span class="hljs-number">2048</span>)<br><br>                .build();<br><br>        <span class="hljs-comment">// 对比不同温度的效果</span><br>        System.out.println(<span class="hljs-string">&quot;=== temperature=0.1 ===&quot;</span>);<br>        System.out.println(generateWithTemperature(model, <span class="hljs-number">0.1</span>));<br><br>        System.out.println(<span class="hljs-string">&quot;=== temperature=0.7 ===&quot;</span>);<br>        System.out.println(generateWithTemperature(model, <span class="hljs-number">0.7</span>));<br><br>        System.out.println(<span class="hljs-string">&quot;=== temperature=1.0 ===&quot;</span>);<br>        System.out.println(generateWithTemperature(model, <span class="hljs-number">1.0</span>));<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> String <span class="hljs-title function_">generateWithTemperature</span><span class="hljs-params">(ChatLanguageModel model, <span class="hljs-type">double</span> temp)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">tuned</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .temperature(temp)<br>                .build();<br>        <span class="hljs-keyword">return</span> tuned.generate(<span class="hljs-string">&quot;写一句关于春天的话&quot;</span>);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-2-Prompt-设计原则与技巧"><a href="#3-2-Prompt-设计原则与技巧" class="headerlink" title="3.2 Prompt 设计原则与技巧"></a>3.2 Prompt 设计原则与技巧</h2><h3 id="3-2-1-什么是-Prompt"><a href="#3-2-1-什么是-Prompt" class="headerlink" title="3.2.1 什么是 Prompt"></a>3.2.1 什么是 Prompt</h3><pre class="mermaid">graph TD
+    A["Prompt 详解<br/>Prompt 提示词是你发送给 AI 的指令或问题"]
+    A --> B["好的 Prompt = 准确理解 + 高质量回答"]
+    A --> C["差的 Prompt = 误解意图 + 低质量回答"]
+    A --> D["Prompt 结构<br/>系统角色设定 + 任务描述 + 输入内容 + 要求"]</pre>
+
+<h3 id="3-2-2-Prompt-设计六大原则"><a href="#3-2-2-Prompt-设计六大原则" class="headerlink" title="3.2.2 Prompt 设计六大原则"></a>3.2.2 Prompt 设计六大原则</h3><pre class="mermaid">graph TD
+    A[Prompt 设计六大原则]
+    A --> B["1&#46; 清晰明确<br/>避免模糊、歧义的表达"]
+    A --> C["2&#46; 提供上下文<br/>给 AI 足够的背景信息"]
+    A --> D["3&#46; 指定输出格式<br/>告诉 AI 你想要什么样的回答"]
+    A --> E["4&#46; 分解复杂任务<br/>大任务拆成小步骤"]
+    A --> F["5&#46; 提供示例<br/>Few-Shot Prompting"]
+    A --> G["6&#46; 设定角色<br/>给 AI 一个身份定位"]</pre>
+
+<h3 id="3-2-3-基础-Prompt-示例"><a href="#3-2-3-基础-Prompt-示例" class="headerlink" title="3.2.3 基础 Prompt 示例"></a>3.2.3 基础 Prompt 示例</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Prompt 设计基础示例</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">BasicPromptDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 示例 1：清晰明确的 Prompt</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt1</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请用简洁的语言介绍 Java 编程语言。</span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 控制在 100 字以内</span><br><span class="hljs-string">            2. 突出 Java 的主要特点</span><br><span class="hljs-string">            3. 适合初学者阅读</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br>        System.out.println(<span class="hljs-string">&quot;=== 清晰明确的 Prompt ===&quot;</span>);<br>        System.out.println(model.generate(prompt1));<br><br>        <span class="hljs-comment">// 示例 2：带角色设定的 Prompt</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt2</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            你是一位有 10 年经验的 Java 架构师，现在要给刚入行的程序员一些建议。</span><br><span class="hljs-string">            请分享 5 条最重要的职业发展建议，并说明理由。</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br>        System.out.println(<span class="hljs-string">&quot;\n=== 带角色设定的 Prompt ===&quot;</span>);<br>        System.out.println(model.generate(prompt2));<br><br>        <span class="hljs-comment">// 示例 3：指定输出格式的 Prompt</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt3</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请对比 Java、Python、JavaScript 三种编程语言。</span><br><span class="hljs-string">            请用以下格式返回：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            | 语言 | 类型 | 主要用途 | 学习难度 |</span><br><span class="hljs-string">            |------|------|----------|----------|</span><br><span class="hljs-string">            | Java |      |          |          |</span><br><span class="hljs-string">            | Python |    |          |          |</span><br><span class="hljs-string">            | JavaScript |  |        |          |</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br>        System.out.println(<span class="hljs-string">&quot;\n=== 指定输出格式的 Prompt ===&quot;</span>);<br>        System.out.println(model.generate(prompt3));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-2-4-系统消息-vs-用户消息"><a href="#3-2-4-系统消息-vs-用户消息" class="headerlink" title="3.2.4 系统消息 vs 用户消息"></a>3.2.4 系统消息 vs 用户消息</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.message.SystemMessage;<br><span class="hljs-keyword">import</span> dev.langchain4j.data.message.UserMessage;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 系统消息与用户消息的区别</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SystemMessageDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 系统消息：设定 AI 的角色和行为准则</span><br>        <span class="hljs-type">SystemMessage</span> <span class="hljs-variable">systemMessage</span> <span class="hljs-operator">=</span> SystemMessage.from(<span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            你是一位专业的翻译助手，精通中英文翻译。</span><br><span class="hljs-string">            翻译时要求：</span><br><span class="hljs-string">            1. 准确传达原文意思</span><br><span class="hljs-string">            2. 语言流畅自然</span><br><span class="hljs-string">            3. 符合目标语言表达习惯</span><br><span class="hljs-string">            4. 保留专业术语的原文</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>);<br><br>        <span class="hljs-comment">// 用户消息：具体的任务请求</span><br>        <span class="hljs-type">UserMessage</span> <span class="hljs-variable">userMessage</span> <span class="hljs-operator">=</span> UserMessage.from(<span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请将以下内容翻译成中文：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            &quot;Microservices architecture is an approach to developing a single</span><br><span class="hljs-string">            application as a suite of small services, each running in its own</span><br><span class="hljs-string">            process and communicating with lightweight mechanisms.&quot;</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>);<br><br>        <span class="hljs-comment">// 发送消息</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model.generate(systemMessage, userMessage);<br>        System.out.println(<span class="hljs-string">&quot;翻译结果：&quot;</span>);<br>        System.out.println(response);<br><br>        <span class="hljs-comment">// 继续对话（系统消息会持续生效）</span><br>        <span class="hljs-type">UserMessage</span> <span class="hljs-variable">followUp</span> <span class="hljs-operator">=</span> UserMessage.from(<span class="hljs-string">&quot;再翻译这段：Continuous delivery&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">followUpResponse</span> <span class="hljs-operator">=</span> model.generate(followUp);<br>        System.out.println(<span class="hljs-string">&quot;\n追加翻译：&quot;</span>);<br>        System.out.println(followUpResponse);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-3-Few-Shot-Prompting-实战"><a href="#3-3-Few-Shot-Prompting-实战" class="headerlink" title="3.3 Few-Shot Prompting 实战"></a>3.3 Few-Shot Prompting 实战</h2><h3 id="3-3-1-什么是-Few-Shot-Prompting"><a href="#3-3-1-什么是-Few-Shot-Prompting" class="headerlink" title="3.3.1 什么是 Few-Shot Prompting"></a>3.3.1 什么是 Few-Shot Prompting</h3><pre class="mermaid">graph TD
+    A["Few-Shot Prompting 少样本提示<br/>在 Prompt 中提供少量示例，让 AI 学习模式并模仿"]
+    A --> B[原理]
+    B --> B1["示例1 输入 --> 示例1 输出"]
+    B --> B2["示例2 输入 --> 示例2 输出"]
+    B --> B3["示例3 输入 --> 示例3 输出"]
+    B --> B4["新输入 --> AI 根据模式推断"]
+    A --> C["适用场景<br/>格式化输出 / 风格模仿<br/>任务模式固定 / 需要特定回答格式"]</pre>
+
+<h3 id="3-3-2-Few-Shot-示例：情感分析"><a href="#3-3-2-Few-Shot-示例：情感分析" class="headerlink" title="3.3.2 Few-Shot 示例：情感分析"></a>3.3.2 Few-Shot 示例：情感分析</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Few-Shot Prompting 实战：情感分析</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FewShotSentimentAnalysis</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// Few-Shot Prompt：提供示例让 AI 学习</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">fewShotPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请判断以下评论的情感倾向（正面/负面/中性）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例：</span><br><span class="hljs-string">            评论：&quot;这个产品太好用了，非常滿意！&quot;</span><br><span class="hljs-string">            情感：正面</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评论：&quot;质量太差了，用了两天就坏了，非常失望&quot;</span><br><span class="hljs-string">            情感：负面</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评论：&quot;一般般吧，没什么特别的&quot;</span><br><span class="hljs-string">            情感：中性</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评论：&quot;物流很快，包装也很好，但产品本身有点小贵&quot;</span><br><span class="hljs-string">            情感：中性</span><br><span class="hljs-string"></span><br><span class="hljs-string">            ---</span><br><span class="hljs-string">            请判断以下评论：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评论：&quot;这绝对是我买过最好的东西，强烈推荐给大家！&quot;</span><br><span class="hljs-string">            情感：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model.generate(fewShotPrompt);<br>        System.out.println(<span class="hljs-string">&quot;Few-Shot 情感分析结果：&quot;</span>);<br>        System.out.println(response);<br><br>        <span class="hljs-comment">// 对比 Zero-Shot（没有示例）</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">zeroShotPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请判断以下评论的情感倾向（正面/负面/中性）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评论：&quot;这绝对是我买过最好的东西，强烈推荐给大家！&quot;</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">zeroResponse</span> <span class="hljs-operator">=</span> model.generate(zeroShotPrompt);<br>        System.out.println(<span class="hljs-string">&quot;\nZero-Shot 情感分析结果：&quot;</span>);<br>        System.out.println(zeroResponse);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-3-3-Few-Shot-示例：文本分类"><a href="#3-3-3-Few-Shot-示例：文本分类" class="headerlink" title="3.3.3 Few-Shot 示例：文本分类"></a>3.3.3 Few-Shot 示例：文本分类</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Few-Shot Prompting 实战：文本分类</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FewShotClassification</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请将以下用户咨询分类到正确的部门（技术/销售/客服/财务）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 1:</span><br><span class="hljs-string">            用户：&quot;我的账号登录不上去了&quot;</span><br><span class="hljs-string">            分类：技术</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 2:</span><br><span class="hljs-string">            用户：&quot;这个产品批量采购有优惠吗&quot;</span><br><span class="hljs-string">            分类：销售</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 3:</span><br><span class="hljs-string">            用户：&quot;我已经付款了，什么时候发货&quot;</span><br><span class="hljs-string">            分类：客服</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 4:</span><br><span class="hljs-string">            用户：&quot;能给我开个发票吗&quot;</span><br><span class="hljs-string">            分类：财务</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 5:</span><br><span class="hljs-string">            用户：&quot;你们的 API 接口怎么调用&quot;</span><br><span class="hljs-string">            分类：技术</span><br><span class="hljs-string"></span><br><span class="hljs-string">            ---</span><br><span class="hljs-string">            现在请分类以下咨询：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            用户：&quot;产品安装后一直报错，显示连接超时&quot;</span><br><span class="hljs-string">            分类：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        System.out.println(<span class="hljs-string">&quot;分类结果：&quot;</span> + response);<br><br>        <span class="hljs-comment">// 更多测试</span><br>        String[] testCases = &#123;<br>            <span class="hljs-string">&quot;我想了解一下你们的企业版价格&quot;</span>,<br>            <span class="hljs-string">&quot;如何重置密码？&quot;</span>,<br>            <span class="hljs-string">&quot;付款后多久能收到发票？&quot;</span>,<br>            <span class="hljs-string">&quot;产品支持定制开发吗？&quot;</span><br>        &#125;;<br><br>        <span class="hljs-keyword">for</span> (String testCase : testCases) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">testPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">                请将以下用户咨询分类到正确的部门（技术/销售/客服/财务）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">                示例 1:</span><br><span class="hljs-string">                用户：&quot;我的账号登录不上去了&quot;</span><br><span class="hljs-string">                分类：技术</span><br><span class="hljs-string"></span><br><span class="hljs-string">                示例 2:</span><br><span class="hljs-string">                用户：&quot;这个产品批量采购有优惠吗&quot;</span><br><span class="hljs-string">                分类：销售</span><br><span class="hljs-string"></span><br><span class="hljs-string">                示例 3:</span><br><span class="hljs-string">                用户：&quot;我已经付款了，什么时候发货&quot;</span><br><span class="hljs-string">                分类：客服</span><br><span class="hljs-string"></span><br><span class="hljs-string">                示例 4:</span><br><span class="hljs-string">                用户：&quot;能给我开个发票吗&quot;</span><br><span class="hljs-string">                分类：财务</span><br><span class="hljs-string"></span><br><span class="hljs-string">                ---</span><br><span class="hljs-string">                用户：&quot;%s&quot;</span><br><span class="hljs-string">                分类：</span><br><span class="hljs-string">                &quot;&quot;&quot;</span>.formatted(testCase);<br><br>            System.out.println(<span class="hljs-string">&quot;\n咨询：&quot;</span> + testCase);<br>            System.out.println(<span class="hljs-string">&quot;分类：&quot;</span> + model.generate(testPrompt));<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-3-4-Few-Shot-示例：代码生成"><a href="#3-3-4-Few-Shot-示例：代码生成" class="headerlink" title="3.3.4 Few-Shot 示例：代码生成"></a>3.3.4 Few-Shot 示例：代码生成</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Few-Shot Prompting 实战：代码生成</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FewShotCodeGen</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            根据示例，为给定的需求编写 Java 方法：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 1:</span><br><span class="hljs-string">            需求：计算两个整数的和</span><br><span class="hljs-string">            代码：</span><br><span class="hljs-string">            public int add(int a, int b) &#123;</span><br><span class="hljs-string">                return a + b;</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 2:</span><br><span class="hljs-string">            需求：判断一个字符串是否为空</span><br><span class="hljs-string">            代码：</span><br><span class="hljs-string">            public boolean isEmpty(String str) &#123;</span><br><span class="hljs-string">                return str == null || str.isEmpty();</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            示例 3:</span><br><span class="hljs-string">            需求：将字符串列表用指定分隔符连接</span><br><span class="hljs-string">            代码：</span><br><span class="hljs-string">            public String join(List&lt;String&gt; list, String delimiter) &#123;</span><br><span class="hljs-string">                return String.join(delimiter, list);</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            ---</span><br><span class="hljs-string">            请为以下需求编写代码：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            需求：计算一个整数列表中所有偶数的和</span><br><span class="hljs-string">            代码：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        System.out.println(<span class="hljs-string">&quot;生成的代码：&quot;</span>);<br>        System.out.println(response);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-4-Chain-of-Thought-思维链"><a href="#3-4-Chain-of-Thought-思维链" class="headerlink" title="3.4 Chain-of-Thought 思维链"></a>3.4 Chain-of-Thought 思维链</h2><h3 id="3-4-1-什么是思维链"><a href="#3-4-1-什么是思维链" class="headerlink" title="3.4.1 什么是思维链"></a>3.4.1 什么是思维链</h3><pre class="mermaid">graph TD
+    A["Chain-of-Thought 思维链详解<br/>引导 AI 展示推理过程，而不是直接给出答案"]
+    A --> B["作用<br/>提高复杂问题的准确率<br/>让推理过程可追溯、可验证<br/>帮助发现推理错误<br/>适合数学、逻辑、分析类问题"]
+    A --> C["使用方法<br/>在 Prompt 中添加'让我们一步步思考'<br/>或'请展示推理过程'"]
+    A --> D["对比<br/>普通 Prompt: 234*567 等于多少? --> 直接回答<br/>思维链: 234*567 让我们一步步计算 --> 展示计算过程"]</pre>
+
+<h3 id="3-4-2-思维链示例：数学计算"><a href="#3-4-2-思维链示例：数学计算" class="headerlink" title="3.4.2 思维链示例：数学计算"></a>3.4.2 思维链示例：数学计算</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Chain-of-Thought 思维链实战</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ChainOfThoughtDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 示例 1：数学问题</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">mathPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            问题：小明有 3 个苹果，他又买了 5 个苹果，然后分给朋友 4 个。</span><br><span class="hljs-string">                 现在小明还有多少个苹果？</span><br><span class="hljs-string"></span><br><span class="hljs-string">            让我们一步步思考：</span><br><span class="hljs-string">            1. 小明最初有 3 个苹果</span><br><span class="hljs-string">            2. 买了 5 个后，总数是 3 + 5 = 8 个</span><br><span class="hljs-string">            3. 分给朋友 4 个后，剩下 8 - 4 = 4 个</span><br><span class="hljs-string"></span><br><span class="hljs-string">            答案：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;=== 数学问题（思维链）===&quot;</span>);<br>        System.out.println(model.generate(mathPrompt));<br><br>        <span class="hljs-comment">// 示例 2：逻辑推理</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">logicPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            问题：甲、乙、丙三人中，甲比乙高，乙比丙高。请问谁最矮？</span><br><span class="hljs-string"></span><br><span class="hljs-string">            让我们一步步推理：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 逻辑推理（思维链）===&quot;</span>);<br>        System.out.println(model.generate(logicPrompt));<br><br>        <span class="hljs-comment">// 示例 3：复杂应用题</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">complexPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            问题：一个游泳池，单独开进水管 3 小时可以注满，单独开排水管 5 小时可以排空。</span><br><span class="hljs-string">                 如果同时打开进水管和排水管，多久可以注满游泳池？</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请一步步分析：</span><br><span class="hljs-string">            1. 先计算进水管每小时的注水效率</span><br><span class="hljs-string">            2. 再计算排水管每小时的排水效率</span><br><span class="hljs-string">            3. 计算同时开启时的净效率</span><br><span class="hljs-string">            4. 最后计算注满所需时间</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 复杂应用题（思维链）===&quot;</span>);<br>        System.out.println(model.generate(complexPrompt));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-4-3-思维链示例：代码调试"><a href="#3-4-3-思维链示例：代码调试" class="headerlink" title="3.4.3 思维链示例：代码调试"></a>3.4.3 思维链示例：代码调试</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 思维链实战：代码调试分析</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CodeDebugWithCoT</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">code</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            public class BugDemo &#123;</span><br><span class="hljs-string">                public static void main(String[] args) &#123;</span><br><span class="hljs-string">                    String str = null;</span><br><span class="hljs-string">                    System.out.println(str.length());</span><br><span class="hljs-string">                &#125;</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请分析以下 Java 代码的问题：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请按以下步骤分析：</span><br><span class="hljs-string">            1. 这段代码的功能是什么？</span><br><span class="hljs-string">            2. 运行时会发生什么？</span><br><span class="hljs-string">            3. 问题出在哪里？</span><br><span class="hljs-string">            4. 如何修复？</span><br><span class="hljs-string">            5. 如何避免类似问题？</span><br><span class="hljs-string"></span><br><span class="hljs-string">            让我们一步步分析：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(code);<br><br>        System.out.println(model.generate(prompt));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-4-4-思维链增强版：Self-Consistency"><a href="#3-4-4-思维链增强版：Self-Consistency" class="headerlink" title="3.4.4 思维链增强版：Self-Consistency"></a>3.4.4 思维链增强版：Self-Consistency</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Self-Consistency：多次推理取一致答案</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SelfConsistencyDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">question</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;一个房间里有 3 个杀手，你进去杀了 1 个，现在房间里有几个杀手？&quot;</span>;<br><br>        <span class="hljs-comment">// 多次推理</span><br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; i &lt;= <span class="hljs-number">3</span>; i++) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">                问题：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">                让我们一步步思考：</span><br><span class="hljs-string">                1. 初始状态是什么？</span><br><span class="hljs-string">                2. 发生了什么变化？</span><br><span class="hljs-string">                3. 最终状态是什么？</span><br><span class="hljs-string"></span><br><span class="hljs-string">                答案：</span><br><span class="hljs-string">                &quot;&quot;&quot;</span>.formatted(question);<br><br>            System.out.println(<span class="hljs-string">&quot;=== 第 &quot;</span> + i + <span class="hljs-string">&quot; 次推理 ===&quot;</span>);<br>            System.out.println(model.generate(prompt));<br>            System.out.println();<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-5-结构化输出与-JSON-Mode"><a href="#3-5-结构化输出与-JSON-Mode" class="headerlink" title="3.5 结构化输出与 JSON Mode"></a>3.5 结构化输出与 JSON Mode</h2><h3 id="3-5-1-为什么需要结构化输出"><a href="#3-5-1-为什么需要结构化输出" class="headerlink" title="3.5.1 为什么需要结构化输出"></a>3.5.1 为什么需要结构化输出</h3><pre class="mermaid">graph TD
+    A[结构化输出的重要性]
+    A --> B["非结构化输出的问题<br/>难以程序化处理<br/>格式不统一<br/>需要额外的解析逻辑"]
+    A --> C["结构化输出的优势<br/>可以直接反序列化为对象<br/>格式统一、易于验证<br/>适合系统集成"]
+    A --> D["常见格式<br/>JSON 最常用 / XML / YAML / 表格CSV"]</pre>
+
+<h3 id="3-5-2-JSON-输出基础示例"><a href="#3-5-2-JSON-输出基础示例" class="headerlink" title="3.5.2 JSON 输出基础示例"></a>3.5.2 JSON 输出基础示例</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * JSON 结构化输出示例</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">JsonOutputDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 示例 1：简单的 JSON 输出</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt1</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请生成一个用户信息的 JSON 数据，包含以下字段：</span><br><span class="hljs-string">            - id: 用户 ID</span><br><span class="hljs-string">            - name: 姓名</span><br><span class="hljs-string">            - email: 邮箱</span><br><span class="hljs-string">            - age: 年龄</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 只返回 JSON，不要有其他文字</span><br><span class="hljs-string">            2. 确保 JSON 格式正确，可以直接解析</span><br><span class="hljs-string">            3. 编造合理的示例数据</span><br><span class="hljs-string"></span><br><span class="hljs-string">            JSON:</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;=== 简单 JSON 输出 ===&quot;</span>);<br>        System.out.println(model.generate(prompt1));<br><br>        <span class="hljs-comment">// 示例 2：复杂嵌套 JSON</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt2</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请生成一个电商订单的 JSON 数据，结构如下：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;orderId&quot;: &quot;订单 ID&quot;,</span><br><span class="hljs-string">                &quot;customer&quot;: &#123;</span><br><span class="hljs-string">                    &quot;id&quot;: &quot;用户 ID&quot;,</span><br><span class="hljs-string">                    &quot;name&quot;: &quot;用户姓名&quot;,</span><br><span class="hljs-string">                    &quot;email&quot;: &quot;邮箱&quot;</span><br><span class="hljs-string">                &#125;,</span><br><span class="hljs-string">                &quot;items&quot;: [</span><br><span class="hljs-string">                    &#123;</span><br><span class="hljs-string">                        &quot;productId&quot;: &quot;商品 ID&quot;,</span><br><span class="hljs-string">                        &quot;name&quot;: &quot;商品名称&quot;,</span><br><span class="hljs-string">                        &quot;price&quot;: 价格，</span><br><span class="hljs-string">                        &quot;quantity&quot;: 数量</span><br><span class="hljs-string">                    &#125;</span><br><span class="hljs-string">                ],</span><br><span class="hljs-string">                &quot;totalAmount&quot;: 总金额，</span><br><span class="hljs-string">                &quot;status&quot;: &quot;订单状态&quot;</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 只返回 JSON，不要有其他文字</span><br><span class="hljs-string">            2. 包含至少 2 个商品项</span><br><span class="hljs-string">            3. 确保 JSON 格式正确</span><br><span class="hljs-string"></span><br><span class="hljs-string">            JSON:</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 复杂 JSON 输出 ===&quot;</span>);<br>        System.out.println(model.generate(prompt2));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-5-3-带-Schema-约束的-JSON-输出"><a href="#3-5-3-带-Schema-约束的-JSON-输出" class="headerlink" title="3.5.3 带 Schema 约束的 JSON 输出"></a>3.5.3 带 Schema 约束的 JSON 输出</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> com.fasterxml.jackson.databind.JsonNode;<br><span class="hljs-keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 带 Schema 约束的 JSON 输出</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">JsonSchemaDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">ObjectMapper</span> <span class="hljs-variable">mapper</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectMapper</span>();<br><br>        <span class="hljs-comment">// 定义 JSON Schema</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">schema</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;type&quot;: &quot;object&quot;,</span><br><span class="hljs-string">                &quot;required&quot;: [&quot;name&quot;, &quot;age&quot;, &quot;email&quot;],</span><br><span class="hljs-string">                &quot;properties&quot;: &#123;</span><br><span class="hljs-string">                    &quot;name&quot;: &#123;</span><br><span class="hljs-string">                        &quot;type&quot;: &quot;string&quot;,</span><br><span class="hljs-string">                        &quot;description&quot;: &quot;用户姓名&quot;</span><br><span class="hljs-string">                    &#125;,</span><br><span class="hljs-string">                    &quot;age&quot;: &#123;</span><br><span class="hljs-string">                        &quot;type&quot;: &quot;integer&quot;,</span><br><span class="hljs-string">                        &quot;minimum&quot;: 0,</span><br><span class="hljs-string">                        &quot;maximum&quot;: 150</span><br><span class="hljs-string">                    &#125;,</span><br><span class="hljs-string">                    &quot;email&quot;: &#123;</span><br><span class="hljs-string">                        &quot;type&quot;: &quot;string&quot;,</span><br><span class="hljs-string">                        &quot;format&quot;: &quot;email&quot;</span><br><span class="hljs-string">                    &#125;,</span><br><span class="hljs-string">                    &quot;skills&quot;: &#123;</span><br><span class="hljs-string">                        &quot;type&quot;: &quot;array&quot;,</span><br><span class="hljs-string">                        &quot;items&quot;: &#123;</span><br><span class="hljs-string">                            &quot;type&quot;: &quot;string&quot;</span><br><span class="hljs-string">                        &#125;</span><br><span class="hljs-string">                    &#125;</span><br><span class="hljs-string">                &#125;</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请根据以下 JSON Schema 生成用户数据：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            Schema:</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 严格遵守 Schema 定义</span><br><span class="hljs-string">            2. 只返回 JSON，不要有其他文字</span><br><span class="hljs-string">            3. 确保 JSON 可以直接被 Schema 验证</span><br><span class="hljs-string"></span><br><span class="hljs-string">            JSON:</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(schema);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">jsonResponse</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        System.out.println(<span class="hljs-string">&quot;=== 生成的 JSON ===&quot;</span>);<br>        System.out.println(jsonResponse);<br><br>        <span class="hljs-comment">// 验证 JSON 是否可以正确解析</span><br>        <span class="hljs-keyword">try</span> &#123;<br>            <span class="hljs-type">JsonNode</span> <span class="hljs-variable">jsonNode</span> <span class="hljs-operator">=</span> mapper.readTree(jsonResponse);<br>            System.out.println(<span class="hljs-string">&quot;\n=== JSON 验证通过 ===&quot;</span>);<br>            System.out.println(<span class="hljs-string">&quot;姓名：&quot;</span> + jsonNode.get(<span class="hljs-string">&quot;name&quot;</span>).asText());<br>            System.out.println(<span class="hljs-string">&quot;年龄：&quot;</span> + jsonNode.get(<span class="hljs-string">&quot;age&quot;</span>).asInt());<br>            System.out.println(<span class="hljs-string">&quot;邮箱：&quot;</span> + jsonNode.get(<span class="hljs-string">&quot;email&quot;</span>).asText());<br>        &#125; <span class="hljs-keyword">catch</span> (Exception e) &#123;<br>            System.out.println(<span class="hljs-string">&quot;JSON 解析失败：&quot;</span> + e.getMessage());<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-5-4-使用-POJO-类接收响应"><a href="#3-5-4-使用-POJO-类接收响应" class="headerlink" title="3.5.4 使用 POJO 类接收响应"></a>3.5.4 使用 POJO 类接收响应</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 使用 POJO 接收 AI 生成的 JSON 数据</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PojoResponseDemo</span> &#123;<br><br>    <span class="hljs-meta">@Data</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">UserProfile</span> &#123;<br>        <span class="hljs-keyword">private</span> String name;<br>        <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> age;<br>        <span class="hljs-keyword">private</span> String email;<br>        <span class="hljs-keyword">private</span> String department;<br>        <span class="hljs-keyword">private</span> List&lt;String&gt; skills;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">ObjectMapper</span> <span class="hljs-variable">mapper</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectMapper</span>();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请生成一个软件工程师的档案信息，以 JSON 格式返回：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            需要包含以下字段：</span><br><span class="hljs-string">            - name: 姓名（中文）</span><br><span class="hljs-string">            - age: 年龄（25-40 之间）</span><br><span class="hljs-string">            - email: 工作邮箱</span><br><span class="hljs-string">            - department: 部门（技术相关）</span><br><span class="hljs-string">            - skills: 技能列表（至少 5 个技术栈）</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：只返回 JSON，不要有其他文字</span><br><span class="hljs-string"></span><br><span class="hljs-string">            JSON:</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-comment">// 生成 JSON 字符串</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">jsonResponse</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        System.out.println(<span class="hljs-string">&quot;生成的 JSON：&quot;</span>);<br>        System.out.println(jsonResponse);<br><br>        <span class="hljs-comment">// 反序列化为对象</span><br>        <span class="hljs-type">UserProfile</span> <span class="hljs-variable">profile</span> <span class="hljs-operator">=</span> mapper.readValue(jsonResponse, UserProfile.class);<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 解析后的对象 ===&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;姓名：&quot;</span> + profile.getName());<br>        System.out.println(<span class="hljs-string">&quot;年龄：&quot;</span> + profile.getAge());<br>        System.out.println(<span class="hljs-string">&quot;邮箱：&quot;</span> + profile.getEmail());<br>        System.out.println(<span class="hljs-string">&quot;部门：&quot;</span> + profile.getDepartment());<br>        System.out.println(<span class="hljs-string">&quot;技能：&quot;</span> + String.join(<span class="hljs-string">&quot;, &quot;</span>, profile.getSkills()));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-5-5-表格形式输出"><a href="#3-5-5-表格形式输出" class="headerlink" title="3.5.5 表格形式输出"></a>3.5.5 表格形式输出</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 表格形式输出示例</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TableOutputDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// 示例 1：Markdown 表格</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt1</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请对比 Java、Python、JavaScript 三种编程语言。</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请用 Markdown 表格形式返回，包含以下列：</span><br><span class="hljs-string">            | 语言 | 类型系统 | 主要应用场景 | 学习曲线 | 2024 年流行度 |</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 内容准确</span><br><span class="hljs-string">            2. 简洁明了</span><br><span class="hljs-string">            3. 只返回表格，不要有其他文字</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;=== 语言对比表格 ===&quot;</span>);<br>        System.out.println(model.generate(prompt1));<br><br>        <span class="hljs-comment">// 示例 2：数据报表</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt2</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            假设你是销售分析师，请生成一份月度销售报表。</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请用表格形式展示以下产品线的销售数据：</span><br><span class="hljs-string">            - 产品线 A: 销售额 120 万，同比增长 15%</span><br><span class="hljs-string">            - 产品线 B: 销售额 85 万，同比增长 8%</span><br><span class="hljs-string">            - 产品线 C: 销售额 200 万，同比下降 3%</span><br><span class="hljs-string">            - 产品线 D: 销售额 150 万，同比增长 22%</span><br><span class="hljs-string"></span><br><span class="hljs-string">            表格列：产品线 | 销售额（万） | 同比增长 | 状态（增长/下降）</span><br><span class="hljs-string"></span><br><span class="hljs-string">            最后添加一行总计。</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 销售报表 ===&quot;</span>);<br>        System.out.println(model.generate(prompt2));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-5-6-实战：简历解析与结构化"><a href="#3-5-6-实战：简历解析与结构化" class="headerlink" title="3.5.6 实战：简历解析与结构化"></a>3.5.6 实战：简历解析与结构化</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.prompt;<br><br><span class="hljs-keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 实战：简历解析与结构化</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ResumeParserDemo</span> &#123;<br><br>    <span class="hljs-meta">@Data</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Resume</span> &#123;<br>        <span class="hljs-keyword">private</span> String name;<br>        <span class="hljs-keyword">private</span> String email;<br>        <span class="hljs-keyword">private</span> String phone;<br>        <span class="hljs-keyword">private</span> Education education;<br>        <span class="hljs-keyword">private</span> List&lt;WorkExperience&gt; workExperiences;<br>        <span class="hljs-keyword">private</span> List&lt;String&gt; skills;<br>    &#125;<br><br>    <span class="hljs-meta">@Data</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Education</span> &#123;<br>        <span class="hljs-keyword">private</span> String school;<br>        <span class="hljs-keyword">private</span> String degree;<br>        <span class="hljs-keyword">private</span> String major;<br>        <span class="hljs-keyword">private</span> String graduationYear;<br>    &#125;<br><br>    <span class="hljs-meta">@Data</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">WorkExperience</span> &#123;<br>        <span class="hljs-keyword">private</span> String company;<br>        <span class="hljs-keyword">private</span> String position;<br>        <span class="hljs-keyword">private</span> String startDate;<br>        <span class="hljs-keyword">private</span> String endDate;<br>        <span class="hljs-keyword">private</span> String description;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-type">ChatLanguageModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-type">ObjectMapper</span> <span class="hljs-variable">mapper</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectMapper</span>();<br><br>        <span class="hljs-comment">// 模拟简历文本</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">resumeText</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            张三</span><br><span class="hljs-string">            邮箱：zhangsan@email.com</span><br><span class="hljs-string">            电话：138-0000-0000</span><br><span class="hljs-string"></span><br><span class="hljs-string">            教育背景：</span><br><span class="hljs-string">            2015-2019 北京大学 计算机科学与技术 本科</span><br><span class="hljs-string"></span><br><span class="hljs-string">            工作经历：</span><br><span class="hljs-string">            2019-2021 阿里巴巴 Java 开发工程师</span><br><span class="hljs-string">            负责电商后台开发，参与双 11 大促系统</span><br><span class="hljs-string"></span><br><span class="hljs-string">            2021-至今 字节跳动 高级 Java 工程师</span><br><span class="hljs-string">            负责抖音后端开发，主导微服务架构升级</span><br><span class="hljs-string"></span><br><span class="hljs-string">            技能：</span><br><span class="hljs-string">            Java, Spring Boot, MySQL, Redis, Kafka, Docker, Kubernetes</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请从以下简历文本中提取信息，并以 JSON 格式返回：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            简历内容：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            JSON 结构要求：</span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;name&quot;: &quot;姓名&quot;,</span><br><span class="hljs-string">                &quot;email&quot;: &quot;邮箱&quot;,</span><br><span class="hljs-string">                &quot;phone&quot;: &quot;电话&quot;,</span><br><span class="hljs-string">                &quot;education&quot;: &#123;</span><br><span class="hljs-string">                    &quot;school&quot;: &quot;学校&quot;,</span><br><span class="hljs-string">                    &quot;degree&quot;: &quot;学历&quot;,</span><br><span class="hljs-string">                    &quot;major&quot;: &quot;专业&quot;,</span><br><span class="hljs-string">                    &quot;graduationYear&quot;: &quot;毕业年份&quot;</span><br><span class="hljs-string">                &#125;,</span><br><span class="hljs-string">                &quot;workExperiences&quot;: [</span><br><span class="hljs-string">                    &#123;</span><br><span class="hljs-string">                        &quot;company&quot;: &quot;公司&quot;,</span><br><span class="hljs-string">                        &quot;position&quot;: &quot;职位&quot;,</span><br><span class="hljs-string">                        &quot;startDate&quot;: &quot;开始日期&quot;,</span><br><span class="hljs-string">                        &quot;endDate&quot;: &quot;结束日期&quot;,</span><br><span class="hljs-string">                        &quot;description&quot;: &quot;工作描述&quot;</span><br><span class="hljs-string">                    &#125;</span><br><span class="hljs-string">                ],</span><br><span class="hljs-string">                &quot;skills&quot;: [&quot;技能列表&quot;]</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：只返回 JSON，不要有其他文字</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(resumeText);<br><br>        <span class="hljs-comment">// 生成 JSON</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">jsonResponse</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        System.out.println(<span class="hljs-string">&quot;=== 提取的 JSON ===&quot;</span>);<br>        System.out.println(jsonResponse);<br><br>        <span class="hljs-comment">// 解析为对象</span><br>        <span class="hljs-type">Resume</span> <span class="hljs-variable">resume</span> <span class="hljs-operator">=</span> mapper.readValue(jsonResponse, Resume.class);<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 解析结果 ===&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;姓名：&quot;</span> + resume.getName());<br>        System.out.println(<span class="hljs-string">&quot;邮箱：&quot;</span> + resume.getEmail());<br>        System.out.println(<span class="hljs-string">&quot;学校：&quot;</span> + resume.getEducation().getSchool());<br>        System.out.println(<span class="hljs-string">&quot;工作年限：&quot;</span> + (<span class="hljs-number">2024</span> - Integer.parseInt(resume.getEducation().getGraduationYear())) + <span class="hljs-string">&quot;年&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;工作经历数：&quot;</span> + resume.getWorkExperiences().size());<br>        System.out.println(<span class="hljs-string">&quot;技能数：&quot;</span> + resume.getSkills().size());<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-6-综合实战：智能-Prompt-生成器"><a href="#3-6-综合实战：智能-Prompt-生成器" class="headerlink" title="3.6 综合实战：智能 Prompt 生成器"></a>3.6 综合实战：智能 Prompt 生成器</h2><h3 id="3-6-1-Prompt-生成器实现"><a href="#3-6-1-Prompt-生成器实现" class="headerlink" title="3.6.1 Prompt 生成器实现"></a>3.6.1 Prompt 生成器实现</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.practice;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.util.Scanner;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 智能 Prompt 生成器</span><br><span class="hljs-comment"> *</span><br><span class="hljs-comment"> * 功能：根据用户的简单需求，生成优化的 Prompt</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PromptGenerator</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">PromptGenerator</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen3:14b&quot;</span>)<br>                .build();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 根据需求生成优化的 Prompt</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">generateOptimizedPrompt</span><span class="hljs-params">(String userRequest)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">metaPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            你是一位 Prompt 优化专家。请根据用户的需求，生成一个优化的、专业的 Prompt。</span><br><span class="hljs-string"></span><br><span class="hljs-string">            优化原则：</span><br><span class="hljs-string">            1. 清晰明确，避免模糊表达</span><br><span class="hljs-string">            2. 提供足够的上下文信息</span><br><span class="hljs-string">            3. 指定输出格式和要求</span><br><span class="hljs-string">            4. 如需要，包含示例（Few-Shot）</span><br><span class="hljs-string">            5. 设定合适的 AI 角色</span><br><span class="hljs-string"></span><br><span class="hljs-string">            用户需求：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请生成优化后的 Prompt（只返回 Prompt 本身，不要有其他解释）：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-keyword">return</span> model.generate(metaPrompt.formatted(userRequest));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 运行交互式生成器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">run</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">Scanner</span> <span class="hljs-variable">scanner</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Scanner</span>(System.in);<br><br>        System.out.println(<span class="hljs-string">&quot;╔══════════════════════════════════════════════╗&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║         📝 智能 Prompt 生成器                  ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╠══════════════════════════════════════════════╣&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  输入你的简单需求，我来生成优化的 Prompt       ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  输入 &#x27;exit&#x27; 退出                            ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br><br>        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) &#123;<br>            System.out.print(<span class="hljs-string">&quot;\n你的需求：&quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">request</span> <span class="hljs-operator">=</span> scanner.nextLine().trim();<br><br>            <span class="hljs-keyword">if</span> (request.equalsIgnoreCase(<span class="hljs-string">&quot;exit&quot;</span>)) &#123;<br>                System.out.println(<span class="hljs-string">&quot;再见！&quot;</span>);<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br><br>            <span class="hljs-keyword">if</span> (request.isEmpty()) &#123;<br>                <span class="hljs-keyword">continue</span>;<br>            &#125;<br><br>            System.out.println(<span class="hljs-string">&quot;\n正在生成优化的 Prompt...\n&quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">optimizedPrompt</span> <span class="hljs-operator">=</span> generateOptimizedPrompt(request);<br><br>            System.out.println(<span class="hljs-string">&quot;╔══════════════════════════════════════════════╗&quot;</span>);<br>            System.out.println(<span class="hljs-string">&quot;║         ✨ 优化后的 Prompt                    ║&quot;</span>);<br>            System.out.println(<span class="hljs-string">&quot;╠══════════════════════════════════════════════╣&quot;</span>);<br>            System.out.println(optimizedPrompt);<br>            System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br><br>            <span class="hljs-comment">// 询问是否要执行这个 Prompt</span><br>            System.out.print(<span class="hljs-string">&quot;\n是否要用这个 Prompt 执行？(y/n): &quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">execute</span> <span class="hljs-operator">=</span> scanner.nextLine().trim();<br><br>            <span class="hljs-keyword">if</span> (execute.equalsIgnoreCase(<span class="hljs-string">&quot;y&quot;</span>)) &#123;<br>                System.out.println(<span class="hljs-string">&quot;\n正在执行...\n&quot;</span>);<br>                <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> model.generate(optimizedPrompt);<br>                System.out.println(<span class="hljs-string">&quot;AI 回复：&quot;</span>);<br>                System.out.println(response);<br>            &#125;<br>        &#125;<br><br>        scanner.close();<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-keyword">new</span> <span class="hljs-title class_">PromptGenerator</span>().run();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-7-本章小结"><a href="#3-7-本章小结" class="headerlink" title="3.7 本章小结"></a>3.7 本章小结</h2><h3 id="知识点回顾"><a href="#知识点回顾" class="headerlink" title="知识点回顾"></a>知识点回顾</h3><ul>
+<li>✅ LLM API 接入（Ollama、硅基流动）</li>
+<li>✅ 模型参数调优（temperature、topP、topK）</li>
+<li>✅ Prompt 设计六大原则</li>
+<li>✅ Few-Shot Prompting 技巧</li>
+<li>✅ Chain-of-Thought 思维链</li>
+<li>✅ 结构化输出（JSON、表格）</li>
+</ul>
+<h3 id="Prompt-设计模板"><a href="#Prompt-设计模板" class="headerlink" title="Prompt 设计模板"></a>Prompt 设计模板</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 万能 Prompt 模板</span><br><span class="hljs-type">String</span> <span class="hljs-variable">perfectPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    [角色设定] 你是一位&#123;角色&#125;，擅长&#123;技能&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">    [任务描述] 请完成以下任务：&#123;任务&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">    [上下文] 相关背景信息：&#123;背景&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">    [示例] （可选）</span><br><span class="hljs-string">    示例 1: &#123;示例 1&#125;</span><br><span class="hljs-string">    示例 2: &#123;示例 2&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">    [要求]</span><br><span class="hljs-string">    1. &#123;要求 1&#125;</span><br><span class="hljs-string">    2. &#123;要求 2&#125;</span><br><span class="hljs-string">    3. &#123;要求 3&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">    [输出格式] 请以&#123;格式&#125;形式返回</span><br><span class="hljs-string">    &quot;&quot;&quot;</span>;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-8-课后作业"><a href="#3-8-课后作业" class="headerlink" title="3.8 课后作业"></a>3.8 课后作业</h2><ol>
+<li><p><strong>API 接入</strong>：分别用 Ollama 和硅基流动接入模型，对比回答质量</p>
+</li>
+<li><p><strong>Prompt 优化</strong>：将以下模糊 Prompt 改造成优质 Prompt：</p>
+<ul>
+<li>“介绍一下 Java”</li>
+<li>“帮我写代码”</li>
+<li>“这个怎么弄”</li>
+</ul>
+</li>
+<li><p><strong>Few-Shot 实战</strong>：设计一个 Few-Shot Prompt，让 AI 能将口语化表达转为正式书面语</p>
+</li>
+<li><p><strong>思维链练习</strong>：用思维链方式让 AI 解答一道数学题，验证准确率是否提升</p>
+</li>
+<li><p><strong>结构化输出</strong>：设计一个 Prompt，让 AI 生成符合特定 Schema 的 JSON 数据</p>
+</li>
+</ol>
+<hr>
+<h2 id="3-9-下章预告"><a href="#3-9-下章预告" class="headerlink" title="3.9 下章预告"></a>3.9 下章预告</h2><p>下一章我们将学习 <strong>Agent 核心架构与规划能力</strong>：</p>
+<ul>
+<li>🧠 ReAct 框架详解</li>
+<li>📋 任务分解与子目标设定</li>
+<li>🔄 自我反思与纠错机制</li>
+<li>✈️ 实战：旅行规划 Agent</li>
+</ul>
+<hr>
+<p><strong>💡 学习建议</strong>：Prompt 工程是 Agent 开发的核心技能，需要大量练习和总结经验。建议建立一个 Prompt 库，收集优秀的 Prompt 模板！</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" class="category-chain-item">Agent 应用开发</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+        <a href="/tags/LangChain4j/" class="print-no-link">#LangChain4j</a>
+      
+        <a href="/tags/%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%B7%A5%E7%A8%8B/" class="print-no-link">#提示词工程</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>大模型接入与 Prompt 工程</div>
+      <div>https://c-onstantine.github.io/2025/08/24/大模型接入与-Prompt-工程/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年8月24日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>4 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/23/开发环境搭建与第一个-Agent/">开发环境搭建与第一个 Agent</a></li><li class="is-current"><span class="kk-series-index">03</span><span class="kk-series-current">大模型接入与 Prompt 工程</span></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/23/开发环境搭建与第一个-Agent/">开发环境搭建与第一个 Agent</a><time>08-23</time></li><li><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a><time>08-25</time></li><li><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a><time>08-22</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/08/25/Agent-%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%A7%84%E5%88%92%E8%83%BD%E5%8A%9B/" title="Agent 核心架构与规划能力">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Agent 核心架构与规划能力</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/08/23/%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E4%B8%8E%E7%AC%AC%E4%B8%80%E4%B8%AA-Agent/" title="开发环境搭建与第一个 Agent">
+                        <span class="hidden-mobile">开发环境搭建与第一个 Agent</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
