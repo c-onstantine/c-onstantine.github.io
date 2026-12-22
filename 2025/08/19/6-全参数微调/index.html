@@ -8,8 +8,8 @@
 <head>
   <meta charset="UTF-8">
 
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
-  <link rel="icon" href="/img/fluid.png">
+  
+  
   
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
@@ -90,7 +90,7 @@
 
 
   
-<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="canonical" href="https://c-onstantine.github.io/2025/08/19/6-全参数微调/"><meta property="og:type" content="article"><meta property="og:title" content="6-全参数微调 - 康康的博客"><meta property="og:description" content="06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&amp;#x27; &amp;#x3D; W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW &amp;#x3D; -η × ∂L&amp;#x2F;∂W（对每个参数）  对比   方法 更新参"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/19/6-全参数微调/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="6-全参数微调 - 康康的博客"><meta name="twitter:description" content="06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&amp;#x27; &amp;#x3D; W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW &amp;#x3D; -η × ∂L&amp;#x2F;∂W（对每个参数）  对比   方法 更新参"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/08/19/6-全参数微调/"><meta property="og:type" content="article"><meta property="og:title" content="6-全参数微调 - 康康的博客"><meta property="og:description" content="06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&amp;#x27; &amp;#x3D; W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW &amp;#x3D; -η × ∂L&amp;#x2F;∂W（对每个参数）  对比   方法 更新参"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/19/6-全参数微调/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="6-全参数微调 - 康康的博客"><meta name="twitter:description" content="06-全参数微调全参数微调（Full Fine-tuning）是最直接的微调方式，更新模型的全部参数。虽然资源需求大，但理解它是学习高效微调方法的基础。 6.1 什么是全参数微调定义全参数微调在训练过程中更新模型的所有权重： 12345原始模型参数：W微调后参数：W&amp;#x27; &amp;#x3D; W + ΔW其中 ΔW 通过梯度下降学习得到：ΔW &amp;#x3D; -η × ∂L&amp;#x2F;∂W（对每个参数）  对比   方法 更新参"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
 
 
 <body>
@@ -746,13 +746,13 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class="is-current"><span class="kk-series-index">05</span><span class="kk-series-current">6-全参数微调</span></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class="is-current"><span class="kk-series-index">05</span><span class="kk-series-current">6-全参数微调</span></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     
-                      <a href="/2025/08/19/4-Transformer%E6%9E%B6%E6%9E%84%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90/" title="4-Transformer架构深度解析">
+                      <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" title="5-预训练与微调范式">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">4-Transformer架构深度解析</span>
+                        <span class="hidden-mobile">5-预训练与微调范式</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -760,8 +760,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" title="5-预训练与微调范式">
-                        <span class="hidden-mobile">5-预训练与微调范式</span>
+                      <a href="/2025/08/19/4-Transformer%E6%9E%B6%E6%9E%84%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90/" title="4-Transformer架构深度解析">
+                        <span class="hidden-mobile">4-Transformer架构深度解析</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

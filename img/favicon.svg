@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E86D6"/>
+      <stop offset="0.55" stop-color="#5B63D6"/>
+      <stop offset="1" stop-color="#8A4FD0"/>
+    </linearGradient>
+    <radialGradient id="hl" cx="0.25" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="24" height="24" rx="6" fill="url(#bg)"/>
+  <rect width="24" height="24" rx="6" fill="url(#hl)"/>
+  <!-- ∞ = Without Limit，不设限、无限进步 -->
+  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+    <ellipse cx="7.6" cy="12" rx="5" ry="3.6"/>
+    <ellipse cx="16.4" cy="12" rx="5" ry="3.6"/>
+  </g>
+</svg>
