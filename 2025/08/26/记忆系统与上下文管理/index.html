@@ -1,0 +1,1059 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="记忆让 Agent 能够学习、成长和提供个性化服务。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="记忆系统与上下文管理">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/26/%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AE%A1%E7%90%86/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="记忆让 Agent 能够学习、成长和提供个性化服务。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-08-26T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T02:20:48.523Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="大模型原理">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>记忆系统与上下文管理 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/08/26/记忆系统与上下文管理/"><meta property="og:type" content="article"><meta property="og:title" content="记忆系统与上下文管理 - 康康的博客"><meta property="og:description" content="记忆让 Agent 能够学习、成长和提供个性化服务。"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/26/记忆系统与上下文管理/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="记忆系统与上下文管理 - 康康的博客"><meta name="twitter:description" content="记忆让 Agent 能够学习、成长和提供个性化服务。"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">记忆系统与上下文管理</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-08-26 20:00" pubdate>
+          2025年8月26日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          21k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          53 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">记忆系统与上下文管理</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/Agent-应用开发/">Agent 应用开发</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">记忆系统与上下文管理</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/Agent-应用开发/">系列 · Agent 应用开发</a><span class="kk-series-meta">共 6 篇 · 第 5 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>记忆让 Agent 能够学习、成长和提供个性化服务。</p>
+</blockquote>
+<hr>
+<h2 id="5-1-记忆系统架构"><a href="#5-1-记忆系统架构" class="headerlink" title="5.1 记忆系统架构"></a>5.1 记忆系统架构</h2><h3 id="5-1-1-为什么需要记忆"><a href="#5-1-1-为什么需要记忆" class="headerlink" title="5.1.1 为什么需要记忆"></a>5.1.1 为什么需要记忆</h3><pre class="mermaid">graph TD
+    A["Agent 记忆系统"]
+    A --> B["没有记忆的 Agent"]
+    A --> C["有记忆的 Agent"]
+    B --> B1["每次对话都是新的开始"]
+    B --> B2["不记得用户说过的话"]
+    B --> B3["无法提供个性化服务"]
+    B --> B4["需要重复说明信息"]
+    C --> C1["记住用户的名字和偏好"]
+    C --> C2["理解上下文，连续对话"]
+    C --> C3["提供个性化建议"]
+    C --> C4["从经验中学习改进"]</pre>
+
+<h3 id="5-1-2-记忆类型"><a href="#5-1-2-记忆类型" class="headerlink" title="5.1.2 记忆类型"></a>5.1.2 记忆类型</h3><pre class="mermaid">graph TD
+    A["记忆类型详解"]
+    A --> B["短期记忆（工作记忆）"]
+    A --> C["长期记忆"]
+    B --> B1["对话历史（最近 10 轮对话）"]
+    B --> B2["当前任务上下文"]
+    B --> B3["临时变量和状态"]
+    B --> B4["特点：容量有限、快速访问、会话结束清除"]
+    C --> C1["用户信息（名字、偏好、历史）"]
+    C --> C2["知识库（事实、概念、技能）"]
+    C --> C3["经验总结（成功/失败案例）"]
+    C --> C4["特点：容量大、语义检索、持久化存储"]</pre>
+
+<h3 id="5-1-3-记忆系统架构图"><a href="#5-1-3-记忆系统架构图" class="headerlink" title="5.1.3 记忆系统架构图"></a>5.1.3 记忆系统架构图</h3><pre class="mermaid">graph TD
+    A["用户输入"] --> B["短期记忆管理器"]
+    B --> B1["对话历史\n最近 N 轮"]
+    B --> B2["任务上下文\n当前任务"]
+    B --> B3["临时状态\n变量等"]
+    B --> C["长期记忆管理器"]
+    C --> C1["用户画像\nVector DB"]
+    C --> C2["知识库\nVector DB"]
+    C --> C3["经验库\n案例"]</pre>
+
+<hr>
+<h2 id="5-2-短期记忆：对话历史管理"><a href="#5-2-短期记忆：对话历史管理" class="headerlink" title="5.2 短期记忆：对话历史管理"></a>5.2 短期记忆：对话历史管理</h2><h3 id="5-2-1-基础对话历史"><a href="#5-2-1-基础对话历史" class="headerlink" title="5.2.1 基础对话历史"></a>5.2.1 基础对话历史</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.memory;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.message.*;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.util.ArrayList;<br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 基础对话历史管理</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ConversationMemory</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;ChatMessage&gt; history;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> maxMessages;  <span class="hljs-comment">// 最大保留消息数</span><br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">ConversationMemory</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br>        <span class="hljs-built_in">this</span>.history = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.maxMessages = <span class="hljs-number">20</span>;  <span class="hljs-comment">// 保留最近 20 条消息</span><br><br>        <span class="hljs-comment">// 添加系统消息</span><br>        history.add(SystemMessage.from(<span class="hljs-string">&quot;你是一位友好的 AI 助手&quot;</span>));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 发送消息并获取回复</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-comment">// 添加用户消息</span><br>        history.add(UserMessage.from(userMessage));<br><br>        <span class="hljs-comment">// 如果消息太多，删除旧的</span><br>        trimHistory();<br><br>        <span class="hljs-comment">// 生成回复</span><br>        Response&lt;AiMessage&gt; response = model.generate(history);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> response.content().text();<br><br>        <span class="hljs-comment">// 添加 AI 回复</span><br>        history.add(AiMessage.from(reply));<br><br>        <span class="hljs-keyword">return</span> reply;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 修剪历史消息</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">trimHistory</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-comment">// 保留系统消息 + 最近的 N 条对话</span><br>        <span class="hljs-type">int</span> <span class="hljs-variable">maxUserMessages</span> <span class="hljs-operator">=</span> maxMessages - <span class="hljs-number">1</span>;  <span class="hljs-comment">// -1 是系统消息</span><br><br>        <span class="hljs-keyword">while</span> (history.size() &gt; maxUserMessages) &#123;<br>            <span class="hljs-comment">// 删除最早的非系统消息</span><br>            <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; i &lt; history.size(); i++) &#123;<br>                <span class="hljs-keyword">if</span> (history.get(i).type() != ChatMessageType.SYSTEM) &#123;<br>                    history.remove(i);<br>                    <span class="hljs-keyword">break</span>;<br>                &#125;<br>            &#125;<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 清除历史</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">clear</span><span class="hljs-params">()</span> &#123;<br>        history.clear();<br>        history.add(SystemMessage.from(<span class="hljs-string">&quot;你是一位友好的 AI 助手&quot;</span>));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取历史消息</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> List&lt;ChatMessage&gt; <span class="hljs-title function_">getHistory</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(history);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 打印历史</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">printHistory</span><span class="hljs-params">()</span> &#123;<br>        System.out.println(<span class="hljs-string">&quot;=== 对话历史 ===&quot;</span>);<br>        <span class="hljs-keyword">for</span> (ChatMessage msg : history) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">prefix</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">switch</span> (msg.type()) &#123;<br>                <span class="hljs-keyword">case</span> SYSTEM -&gt; <span class="hljs-string">&quot;[系统]&quot;</span>;<br>                <span class="hljs-keyword">case</span> USER -&gt; <span class="hljs-string">&quot;[用户]&quot;</span>;<br>                <span class="hljs-keyword">case</span> AI -&gt; <span class="hljs-string">&quot;[AI]&quot;</span>;<br>                <span class="hljs-keyword">default</span> -&gt; <span class="hljs-string">&quot;[?]&quot;</span>;<br>            &#125;;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">text</span> <span class="hljs-operator">=</span> msg.text().substring(<span class="hljs-number">0</span>, Math.min(<span class="hljs-number">50</span>, msg.text().length()));<br>            System.out.println(prefix + <span class="hljs-string">&quot; &quot;</span> + text);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ConversationMemory</span> <span class="hljs-variable">memory</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConversationMemory</span>();<br><br>        <span class="hljs-comment">// 演示多轮对话</span><br>        System.out.println(<span class="hljs-string">&quot;=== 多轮对话演示 ===&quot;</span>);<br><br>        String[] messages = &#123;<br>            <span class="hljs-string">&quot;你好，我叫张三&quot;</span>,<br>            <span class="hljs-string">&quot;我在北京工作&quot;</span>,<br>            <span class="hljs-string">&quot;我喜欢打篮球&quot;</span>,<br>            <span class="hljs-string">&quot;记住了吗？&quot;</span>,<br>            <span class="hljs-string">&quot;我叫什么？在哪里工作？&quot;</span><br>        &#125;;<br><br>        <span class="hljs-keyword">for</span> (String msg : messages) &#123;<br>            System.out.println(<span class="hljs-string">&quot;\n用户：&quot;</span> + msg);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> memory.chat(msg);<br>            System.out.println(<span class="hljs-string">&quot;AI: &quot;</span> + reply);<br>        &#125;<br><br>        System.out.println(<span class="hljs-string">&quot;\n&quot;</span>);<br>        memory.printHistory();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-2-2-带摘要的对话历史"><a href="#5-2-2-带摘要的对话历史" class="headerlink" title="5.2.2 带摘要的对话历史"></a>5.2.2 带摘要的对话历史</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.memory;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.message.*;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.util.ArrayList;<br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 带摘要的对话历史管理</span><br><span class="hljs-comment"> *</span><br><span class="hljs-comment"> * 当对话过长时，将旧对话压缩成摘要保存</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SummarizingMemory</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;ChatMessage&gt; recentHistory;<br>    <span class="hljs-keyword">private</span> String conversationSummary;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">SummarizingMemory</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br>        <span class="hljs-built_in">this</span>.recentHistory = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.conversationSummary = <span class="hljs-string">&quot;&quot;</span>;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 发送消息并获取回复</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-comment">// 添加用户消息</span><br>        recentHistory.add(UserMessage.from(userMessage));<br><br>        <span class="hljs-comment">// 检查是否需要摘要</span><br>        <span class="hljs-keyword">if</span> (recentHistory.size() &gt;= <span class="hljs-number">10</span>) &#123;<br>            summarize();<br>        &#125;<br><br>        <span class="hljs-comment">// 构建完整的上下文（摘要 + 最近历史）</span><br>        List&lt;ChatMessage&gt; messages = buildMessages();<br><br>        <span class="hljs-comment">// 生成回复</span><br>        Response&lt;AiMessage&gt; response = model.generate(messages);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> response.content().text();<br><br>        <span class="hljs-comment">// 添加 AI 回复</span><br>        recentHistory.add(AiMessage.from(reply));<br><br>        <span class="hljs-keyword">return</span> reply;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 构建消息列表</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> List&lt;ChatMessage&gt; <span class="hljs-title function_">buildMessages</span><span class="hljs-params">()</span> &#123;<br>        List&lt;ChatMessage&gt; messages = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br><br>        <span class="hljs-comment">// 添加系统消息（包含摘要）</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">systemContent</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位友好的 AI 助手。\n\n&quot;</span> +<br>                              <span class="hljs-string">&quot;对话摘要：&quot;</span> + conversationSummary;<br>        messages.add(SystemMessage.from(systemContent));<br><br>        <span class="hljs-comment">// 添加最近的对话</span><br>        messages.addAll(recentHistory);<br><br>        <span class="hljs-keyword">return</span> messages;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 生成摘要</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">summarize</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">StringBuilder</span> <span class="hljs-variable">summaryBuilder</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();<br>        <span class="hljs-keyword">for</span> (ChatMessage msg : recentHistory) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">prefix</span> <span class="hljs-operator">=</span> msg.type() == ChatMessageType.USER ? <span class="hljs-string">&quot;用户：&quot;</span> : <span class="hljs-string">&quot;AI: &quot;</span>;<br>            summaryBuilder.append(prefix)<br>                         .append(msg.text().substring(<span class="hljs-number">0</span>, Math.min(<span class="hljs-number">100</span>, msg.text().length())))<br>                         .append(<span class="hljs-string">&quot;\n&quot;</span>);<br>        &#125;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请为以下对话生成一个简洁的摘要（50 字以内）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            摘要应该包含：</span><br><span class="hljs-string">            1. 用户的主要信息（名字、地点等）</span><br><span class="hljs-string">            2. 讨论的主要话题</span><br><span class="hljs-string">            3. 任何重要的偏好或约定</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        conversationSummary = model.generate(prompt.formatted(summaryBuilder));<br>        System.out.println(<span class="hljs-string">&quot;=== 生成摘要 ===&quot;</span>);<br>        System.out.println(conversationSummary);<br><br>        <span class="hljs-comment">// 清空最近历史（只保留最新的 2 条）</span><br>        List&lt;ChatMessage&gt; toKeep = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-type">int</span> <span class="hljs-variable">startIndex</span> <span class="hljs-operator">=</span> Math.max(<span class="hljs-number">0</span>, recentHistory.size() - <span class="hljs-number">2</span>);<br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> startIndex; i &lt; recentHistory.size(); i++) &#123;<br>            toKeep.add(recentHistory.get(i));<br>        &#125;<br>        recentHistory.clear();<br>        recentHistory.addAll(toKeep);<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">SummarizingMemory</span> <span class="hljs-variable">memory</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SummarizingMemory</span>();<br><br>        <span class="hljs-comment">// 模拟长对话</span><br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>; i &lt;= <span class="hljs-number">15</span>; i++) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">userMsg</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;问题 &quot;</span> + i;<br>            System.out.println(<span class="hljs-string">&quot;\n=== 第 &quot;</span> + i + <span class="hljs-string">&quot; 轮 ===&quot;</span>);<br>            System.out.println(<span class="hljs-string">&quot;用户：&quot;</span> + userMsg);<br><br>            <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> memory.chat(userMsg);<br>            System.out.println(<span class="hljs-string">&quot;AI: &quot;</span> + reply);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-3-长期记忆：用户画像"><a href="#5-3-长期记忆：用户画像" class="headerlink" title="5.3 长期记忆：用户画像"></a>5.3 长期记忆：用户画像</h2><h3 id="5-3-1-用户信息存储"><a href="#5-3-1-用户信息存储" class="headerlink" title="5.3.1 用户信息存储"></a>5.3.1 用户信息存储</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.memory;<br><br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.time.LocalDateTime;<br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 用户画像数据结构</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">UserProfile</span> &#123;<br><br>    <span class="hljs-comment">// 基本信息</span><br>    <span class="hljs-keyword">private</span> String id;<br>    <span class="hljs-keyword">private</span> String name;<br>    <span class="hljs-keyword">private</span> String email;<br>    <span class="hljs-keyword">private</span> String phone;<br><br>    <span class="hljs-comment">// 人口统计信息</span><br>    <span class="hljs-keyword">private</span> Integer age;<br>    <span class="hljs-keyword">private</span> String gender;<br>    <span class="hljs-keyword">private</span> String city;<br>    <span class="hljs-keyword">private</span> String occupation;<br><br>    <span class="hljs-comment">// 偏好设置</span><br>    <span class="hljs-keyword">private</span> Map&lt;String, String&gt; preferences;<br><br>    <span class="hljs-comment">// 兴趣标签</span><br>    <span class="hljs-keyword">private</span> List&lt;String&gt; interests;<br><br>    <span class="hljs-comment">// 元数据</span><br>    <span class="hljs-keyword">private</span> LocalDateTime createdAt;<br>    <span class="hljs-keyword">private</span> LocalDateTime updatedAt;<br>    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> interactionCount;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">UserProfile</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.id = UUID.randomUUID().toString();<br>        <span class="hljs-built_in">this</span>.preferences = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.interests = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.createdAt = LocalDateTime.now();<br>        <span class="hljs-built_in">this</span>.updatedAt = LocalDateTime.now();<br>        <span class="hljs-built_in">this</span>.interactionCount = <span class="hljs-number">0</span>;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 添加偏好</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">addPreference</span><span class="hljs-params">(String key, String value)</span> &#123;<br>        preferences.put(key, value);<br>        updatedAt = LocalDateTime.now();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 添加兴趣</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">addInterest</span><span class="hljs-params">(String interest)</span> &#123;<br>        <span class="hljs-keyword">if</span> (!interests.contains(interest)) &#123;<br>            interests.add(interest);<br>            updatedAt = LocalDateTime.now();<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 增加互动次数</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">incrementInteraction</span><span class="hljs-params">()</span> &#123;<br>        interactionCount++;<br>        updatedAt = LocalDateTime.now();<br>    &#125;<br><br>    <span class="hljs-meta">@Override</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">toString</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> String.format(<span class="hljs-string">&quot;用户 [%s]: %s, %s, %s, 兴趣：%s&quot;</span>,<br>            id, name, city, occupation, String.join(<span class="hljs-string">&quot;, &quot;</span>, interests));<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-3-2-用户信息提取与更新"><a href="#5-3-2-用户信息提取与更新" class="headerlink" title="5.3.2 用户信息提取与更新"></a>5.3.2 用户信息提取与更新</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.memory;<br><br><span class="hljs-keyword">import</span> com.fasterxml.jackson.databind.ObjectMapper;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.util.HashMap;<br><span class="hljs-keyword">import</span> java.util.Map;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 能够从对话中提取用户信息的 Agent</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">UserProfileAgent</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ObjectMapper mapper;<br>    <span class="hljs-keyword">private</span> UserProfile currentUser;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">UserProfileAgent</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br>        <span class="hljs-built_in">this</span>.mapper = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ObjectMapper</span>();<br>        <span class="hljs-built_in">this</span>.currentUser = <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserProfile</span>();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 从对话中提取用户信息</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">extractUserInfo</span><span class="hljs-params">(String conversation)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请从以下对话中提取用户的信息：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            对话内容：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请提取以下信息（以 JSON 格式返回）：</span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;name&quot;: &quot;用户姓名（如果有提到）&quot;,</span><br><span class="hljs-string">                &quot;city&quot;: &quot;用户所在城市（如果有提到）&quot;,</span><br><span class="hljs-string">                &quot;occupation&quot;: &quot;用户职业（如果有提到）&quot;,</span><br><span class="hljs-string">                &quot;interests&quot;: [&quot;兴趣 1&quot;, &quot;兴趣 2&quot;],</span><br><span class="hljs-string">                &quot;preferences&quot;: &#123;</span><br><span class="hljs-string">                    &quot;key&quot;: &quot;value&quot;</span><br><span class="hljs-string">                &#125;</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">            如果没有提到的信息就留空或返回 null。</span><br><span class="hljs-string">            只返回 JSON，不要有其他文字。</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">jsonResponse</span> <span class="hljs-operator">=</span> model.generate(prompt.formatted(conversation));<br>        System.out.println(<span class="hljs-string">&quot;提取的信息：&quot;</span> + jsonResponse);<br><br>        updateProfile(jsonResponse);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 更新用户画像</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">updateProfile</span><span class="hljs-params">(String jsonResponse)</span> &#123;<br>        <span class="hljs-keyword">try</span> &#123;<br>            Map&lt;String, Object&gt; data = mapper.readValue(<br>                jsonResponse, Map.class<br>            );<br><br>            <span class="hljs-keyword">if</span> (data.get(<span class="hljs-string">&quot;name&quot;</span>) != <span class="hljs-literal">null</span>) &#123;<br>                currentUser.setName((String) data.get(<span class="hljs-string">&quot;name&quot;</span>));<br>            &#125;<br>            <span class="hljs-keyword">if</span> (data.get(<span class="hljs-string">&quot;city&quot;</span>) != <span class="hljs-literal">null</span>) &#123;<br>                currentUser.setCity((String) data.get(<span class="hljs-string">&quot;city&quot;</span>));<br>            &#125;<br>            <span class="hljs-keyword">if</span> (data.get(<span class="hljs-string">&quot;occupation&quot;</span>) != <span class="hljs-literal">null</span>) &#123;<br>                currentUser.setOccupation((String) data.get(<span class="hljs-string">&quot;occupation&quot;</span>));<br>            &#125;<br>            <span class="hljs-keyword">if</span> (data.get(<span class="hljs-string">&quot;interests&quot;</span>) != <span class="hljs-literal">null</span>) &#123;<br>                <span class="hljs-keyword">for</span> (Object interest : (java.util.List&lt;?&gt;) data.get(<span class="hljs-string">&quot;interests&quot;</span>)) &#123;<br>                    currentUser.addInterest(interest.toString());<br>                &#125;<br>            &#125;<br>            <span class="hljs-keyword">if</span> (data.get(<span class="hljs-string">&quot;preferences&quot;</span>) != <span class="hljs-literal">null</span>) &#123;<br>                Map&lt;String, String&gt; prefs =<br>                    (Map&lt;String, String&gt;) data.get(<span class="hljs-string">&quot;preferences&quot;</span>);<br>                <span class="hljs-keyword">for</span> (Map.Entry&lt;String, String&gt; entry : prefs.entrySet()) &#123;<br>                    currentUser.addPreference(entry.getKey(), entry.getValue());<br>                &#125;<br>            &#125;<br><br>            System.out.println(<span class="hljs-string">&quot;用户画像已更新：&quot;</span> + currentUser);<br><br>        &#125; <span class="hljs-keyword">catch</span> (Exception e) &#123;<br>            System.out.println(<span class="hljs-string">&quot;更新失败：&quot;</span> + e.getMessage());<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 个性化对话</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">personalizedChat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            用户信息：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            用户消息：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请根据用户信息提供个性化的回复。</span><br><span class="hljs-string">            如果知道用户的名字，可以用名字称呼。</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">context</span> <span class="hljs-operator">=</span> currentUser.toString();<br>        <span class="hljs-keyword">return</span> model.generate(prompt.formatted(context, userMessage));<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> UserProfile <span class="hljs-title function_">getUser</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> currentUser;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">UserProfileAgent</span> <span class="hljs-variable">agent</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">UserProfileAgent</span>();<br><br>        <span class="hljs-comment">// 模拟对话，提取信息</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">conversation</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            用户：你好，我叫张三</span><br><span class="hljs-string">            AI: 你好张三，很高兴认识你！</span><br><span class="hljs-string">            用户：我在北京工作，是一名软件工程师</span><br><span class="hljs-string">            AI: 北京是个好地方，软件工程师是很棒的职业！</span><br><span class="hljs-string">            用户：我平时喜欢打篮球和看电影</span><br><span class="hljs-string">            AI: 很好的兴趣爱好！</span><br><span class="hljs-string">            用户：对了，我比较喜欢吃川菜</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>;<br><br>        agent.extractUserInfo(conversation);<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 用户画像 ===&quot;</span>);<br>        System.out.println(agent.getUser());<br><br>        <span class="hljs-comment">// 个性化对话</span><br>        System.out.println(<span class="hljs-string">&quot;\n=== 个性化对话 ===&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> agent.personalizedChat(<span class="hljs-string">&quot;最近有什么好看的推荐吗？&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;AI: &quot;</span> + reply);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-4-向量数据库入门"><a href="#5-4-向量数据库入门" class="headerlink" title="5.4 向量数据库入门"></a>5.4 向量数据库入门</h2><h3 id="5-4-1-什么是向量数据库"><a href="#5-4-1-什么是向量数据库" class="headerlink" title="5.4.1 什么是向量数据库"></a>5.4.1 什么是向量数据库</h3><pre class="mermaid">graph TD
+    A["向量数据库详解"]
+    A --> B["核心概念"]
+    A --> C["常见向量数据库"]
+    A --> D["在 Agent 中的应用"]
+    B --> B1["Embedding 嵌入：将文本转换为向量数组"]
+    B --> B2["相似度搜索：找到与查询向量最相似的向量"]
+    B --> B3["距离度量：余弦相似度、欧氏距离等"]
+    C --> C1["Milvus - 开源、高性能"]
+    C --> C2["Chroma - 轻量、易用"]
+    C --> C3["Pinecone - 云服务"]
+    C --> C4["Qdrant - Rust 编写、高性能"]
+    C --> C5["Weaviate - 支持 GraphQL"]
+    D --> D1["长期记忆存储"]
+    D --> D2["知识库检索 RAG"]
+    D --> D3["语义搜索"]
+    D --> D4["相似案例匹配"]</pre>
+
+<h3 id="5-4-2-Embedding-基础"><a href="#5-4-2-Embedding-基础" class="headerlink" title="5.4.2 Embedding 基础"></a>5.4.2 Embedding 基础</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.vectordb;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.embedding.Embedding;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.EmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.onnx.OnnxEmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.CosineSimilarity;<br><br><span class="hljs-keyword">import</span> java.util.Arrays;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Embedding 基础示例</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">EmbeddingDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-comment">// 使用本地 Embedding 模型</span><br>        <span class="hljs-type">EmbeddingModel</span> <span class="hljs-variable">embeddingModel</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">OnnxEmbeddingModel</span>(<br>            EmbeddingDemo.class.getResource(<span class="hljs-string">&quot;/models/all-MiniLM-L6-v2.onnx&quot;</span>).toURI()<br>                .toString()<br>        );<br><br>        <span class="hljs-comment">// 将文本转换为向量</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">text1</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;我喜欢吃苹果&quot;</span>;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">text2</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;香蕉很好吃&quot;</span>;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">text3</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;今天天气不错&quot;</span>;<br><br>        <span class="hljs-type">Embedding</span> <span class="hljs-variable">embedding1</span> <span class="hljs-operator">=</span> embeddingModel.embed(text1);<br>        <span class="hljs-type">Embedding</span> <span class="hljs-variable">embedding2</span> <span class="hljs-operator">=</span> embeddingModel.embed(text2);<br>        <span class="hljs-type">Embedding</span> <span class="hljs-variable">embedding3</span> <span class="hljs-operator">=</span> embeddingModel.embed(text3);<br><br>        <span class="hljs-comment">// 计算相似度</span><br>        <span class="hljs-type">double</span> <span class="hljs-variable">similarity12</span> <span class="hljs-operator">=</span> CosineSimilarity.between(embedding1, embedding2);<br>        <span class="hljs-type">double</span> <span class="hljs-variable">similarity13</span> <span class="hljs-operator">=</span> CosineSimilarity.between(embedding1, embedding3);<br><br>        System.out.println(<span class="hljs-string">&quot;文本 1: &quot;</span> + text1);<br>        System.out.println(<span class="hljs-string">&quot;文本 2: &quot;</span> + text2);<br>        System.out.println(<span class="hljs-string">&quot;文本 3: &quot;</span> + text3);<br>        System.out.println();<br>        System.out.println(<span class="hljs-string">&quot;文本 1 和文本 2 的相似度：&quot;</span> + similarity12);<br>        System.out.println(<span class="hljs-string">&quot;文本 1 和文本 3 的相似度：&quot;</span> + similarity13);<br>        System.out.println();<br>        System.out.println(<span class="hljs-string">&quot;结论：&#x27;苹果&#x27;和&#x27;香蕉&#x27;都是水果，语义相似度更高&quot;</span>);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-4-3-简易内存向量存储"><a href="#5-4-3-简易内存向量存储" class="headerlink" title="5.4.3 简易内存向量存储"></a>5.4.3 简易内存向量存储</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.vectordb;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.embedding.Embedding;<br><span class="hljs-keyword">import</span> dev.langchain4j.data.segment.TextSegment;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.EmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.onnx.OnnxEmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.EmbeddingMatch;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.EmbeddingStore;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;<br><br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 内存向量存储示例</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">InMemoryVectorStoreDemo</span> &#123;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-comment">// 创建 Embedding 模型</span><br>        <span class="hljs-type">EmbeddingModel</span> <span class="hljs-variable">embeddingModel</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">OnnxEmbeddingModel</span>(<br>            InMemoryVectorStoreDemo.class<br>                .getResource(<span class="hljs-string">&quot;/models/all-MiniLM-L6-v2.onnx&quot;</span>)<br>                .toURI().toString()<br>        );<br><br>        <span class="hljs-comment">// 创建内存向量存储</span><br>        EmbeddingStore&lt;TextSegment&gt; embeddingStore = <span class="hljs-keyword">new</span> <span class="hljs-title class_">InMemoryEmbeddingStore</span>&lt;&gt;();<br><br>        <span class="hljs-comment">// 添加文档片段</span><br>        List&lt;String&gt; documents = List.of(<br>            <span class="hljs-string">&quot;Java 是一种面向对象的编程语言&quot;</span>,<br>            <span class="hljs-string">&quot;Python 适合数据分析和人工智能&quot;</span>,<br>            <span class="hljs-string">&quot;JavaScript 主要用于前端开发&quot;</span>,<br>            <span class="hljs-string">&quot;Go 语言适合高并发后端服务&quot;</span>,<br>            <span class="hljs-string">&quot;Rust 是系统级编程语言，注重安全&quot;</span><br>        );<br><br>        System.out.println(<span class="hljs-string">&quot;=== 添加文档到向量库 ===&quot;</span>);<br>        <span class="hljs-keyword">for</span> (String doc : documents) &#123;<br>            <span class="hljs-type">TextSegment</span> <span class="hljs-variable">segment</span> <span class="hljs-operator">=</span> TextSegment.from(doc);<br>            <span class="hljs-type">Embedding</span> <span class="hljs-variable">embedding</span> <span class="hljs-operator">=</span> embeddingModel.embed(segment);<br>            embeddingStore.add(embedding, segment);<br>            System.out.println(<span class="hljs-string">&quot;已添加：&quot;</span> + doc);<br>        &#125;<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 语义搜索演示 ===&quot;</span>);<br><br>        <span class="hljs-comment">// 搜索相关文档</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">query</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;哪种语言适合做网站&quot;</span>;<br>        <span class="hljs-type">Embedding</span> <span class="hljs-variable">queryEmbedding</span> <span class="hljs-operator">=</span> embeddingModel.embed(query);<br><br>        List&lt;EmbeddingMatch&lt;TextSegment&gt;&gt; results =<br>            embeddingStore.findRelevant(queryEmbedding, <span class="hljs-number">2</span>);<br><br>        System.out.println(<span class="hljs-string">&quot;搜索：&quot;</span> + query);<br>        System.out.println(<span class="hljs-string">&quot;\n最相关的 2 条结果：&quot;</span>);<br>        <span class="hljs-keyword">for</span> (EmbeddingMatch&lt;TextSegment&gt; match : results) &#123;<br>            System.out.printf(<span class="hljs-string">&quot;相似度：%.4f - %s\n&quot;</span>,<br>                match.score(), match.embedded().text());<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-5-实战：个人知识助手"><a href="#5-5-实战：个人知识助手" class="headerlink" title="5.5 实战：个人知识助手"></a>5.5 实战：个人知识助手</h2><h3 id="5-5-1-完整实现"><a href="#5-5-1-完整实现" class="headerlink" title="5.5.1 完整实现"></a>5.5.1 完整实现</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.practice;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.data.message.*;<br><span class="hljs-keyword">import</span> dev.langchain4j.data.segment.TextSegment;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.EmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.embedding.onnx.OnnxEmbeddingModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.EmbeddingMatch;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.EmbeddingStore;<br><span class="hljs-keyword">import</span> dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;<br><br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 个人知识助手</span><br><span class="hljs-comment"> *</span><br><span class="hljs-comment"> * 功能：</span><br><span class="hljs-comment"> * 1. 记忆用户说过的话和分享的知识</span><br><span class="hljs-comment"> * 2. 基于记忆进行对话</span><br><span class="hljs-comment"> * 3. 可以检索相关知识回答问题</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PersonalKnowledgeAssistant</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel chatModel;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> EmbeddingModel embeddingModel;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> EmbeddingStore&lt;TextSegment&gt; knowledgeStore;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;ChatMessage&gt; conversationHistory;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">PersonalKnowledgeAssistant</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-comment">// 聊天模型</span><br>        <span class="hljs-built_in">this</span>.chatModel = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-comment">// Embedding 模型（简化处理，实际应该配置）</span><br>        <span class="hljs-built_in">this</span>.embeddingModel = <span class="hljs-literal">null</span>;  <span class="hljs-comment">// 需要下载模型文件</span><br><br>        <span class="hljs-comment">// 向量存储</span><br>        <span class="hljs-built_in">this</span>.knowledgeStore = <span class="hljs-keyword">new</span> <span class="hljs-title class_">InMemoryEmbeddingStore</span>&lt;&gt;();<br><br>        <span class="hljs-comment">// 对话历史</span><br>        <span class="hljs-built_in">this</span>.conversationHistory = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        conversationHistory.add(SystemMessage.from(<br>            <span class="hljs-string">&quot;你是一位个人知识助手，帮助记录和管理用户的知识。\n&quot;</span> +<br>            <span class="hljs-string">&quot;当用户分享信息时，请确认已记录。\n&quot;</span> +<br>            <span class="hljs-string">&quot;当用户询问时，可以检索相关知识来回答。&quot;</span><br>        ));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 添加知识</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">addKnowledge</span><span class="hljs-params">(String knowledge)</span> &#123;<br>        <span class="hljs-comment">// 将知识分割成片段（简化实现）</span><br>        String[] segments = knowledge.split(<span class="hljs-string">&quot;[.!。!；;]&quot;</span>);<br><br>        <span class="hljs-keyword">for</span> (String segment : segments) &#123;<br>            segment = segment.trim();<br>            <span class="hljs-keyword">if</span> (!segment.isEmpty()) &#123;<br>                <span class="hljs-type">TextSegment</span> <span class="hljs-variable">textSegment</span> <span class="hljs-operator">=</span> TextSegment.from(segment);<br><br>                <span class="hljs-comment">// 如果有 Embedding 模型，计算向量并存储</span><br>                <span class="hljs-keyword">if</span> (embeddingModel != <span class="hljs-literal">null</span>) &#123;<br>                    <span class="hljs-type">var</span> <span class="hljs-variable">embedding</span> <span class="hljs-operator">=</span> embeddingModel.embed(textSegment);<br>                    knowledgeStore.add(embedding, textSegment);<br>                &#125;<br><br>                <span class="hljs-comment">// 同时保存到对话历史（作为备用）</span><br>                conversationHistory.add(UserMessage.from(<span class="hljs-string">&quot;记录知识：&quot;</span> + segment));<br>                conversationHistory.add(AiMessage.from(<span class="hljs-string">&quot;已记录：&quot;</span> + segment));<br>            &#125;<br>        &#125;<br><br>        System.out.println(<span class="hljs-string">&quot;已记录 &quot;</span> + segments.length + <span class="hljs-string">&quot; 条知识&quot;</span>);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 检索相关知识</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">retrieveKnowledge</span><span class="hljs-params">(String query)</span> &#123;<br>        <span class="hljs-keyword">if</span> (embeddingModel != <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-comment">// 向量检索</span><br>            <span class="hljs-type">var</span> <span class="hljs-variable">queryEmbedding</span> <span class="hljs-operator">=</span> embeddingModel.embed(query);<br>            <span class="hljs-type">var</span> <span class="hljs-variable">matches</span> <span class="hljs-operator">=</span> knowledgeStore.findRelevant(queryEmbedding, <span class="hljs-number">3</span>);<br><br>            <span class="hljs-type">StringBuilder</span> <span class="hljs-variable">knowledge</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();<br>            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> match : matches) &#123;<br>                knowledge.append(match.embedded().text()).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>            &#125;<br>            <span class="hljs-keyword">return</span> knowledge.toString();<br>        &#125; <span class="hljs-keyword">else</span> &#123;<br>            <span class="hljs-comment">// 简化：从对话历史中查找</span><br>            <span class="hljs-keyword">return</span> retrieveFromHistory(query);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 从历史中检索（备用方案）</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">retrieveFromHistory</span><span class="hljs-params">(String query)</span> &#123;<br>        <span class="hljs-comment">// 简化实现：返回包含关键词的历史消息</span><br>        List&lt;String&gt; relevant = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-keyword">for</span> (ChatMessage msg : conversationHistory) &#123;<br>            <span class="hljs-keyword">if</span> (msg.text().contains(query)) &#123;<br>                relevant.add(msg.text());<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> relevant.isEmpty() ? <span class="hljs-string">&quot;&quot;</span> : String.join(<span class="hljs-string">&quot;\n&quot;</span>, relevant);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 对话</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-comment">// 判断用户意图</span><br>        <span class="hljs-keyword">if</span> (userMessage.toLowerCase().contains(<span class="hljs-string">&quot;记录&quot;</span>) ||<br>            userMessage.toLowerCase().contains(<span class="hljs-string">&quot;记住&quot;</span>)) &#123;<br>            <span class="hljs-comment">// 记录知识</span><br>            <span class="hljs-type">String</span> <span class="hljs-variable">knowledge</span> <span class="hljs-operator">=</span> userMessage<br>                .replace(<span class="hljs-string">&quot;记录&quot;</span>, <span class="hljs-string">&quot;&quot;</span>)<br>                .replace(<span class="hljs-string">&quot;记住&quot;</span>, <span class="hljs-string">&quot;&quot;</span>)<br>                .trim();<br>            addKnowledge(knowledge);<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;已记录：&quot;</span> + knowledge;<br>        &#125;<br><br>        <span class="hljs-comment">// 检索相关知识</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">relevantKnowledge</span> <span class="hljs-operator">=</span> retrieveKnowledge(userMessage);<br><br>        <span class="hljs-comment">// 构建增强的 Prompt</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">systemPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位个人知识助手。&quot;</span>;<br>        <span class="hljs-keyword">if</span> (!relevantKnowledge.isEmpty()) &#123;<br>            systemPrompt += <span class="hljs-string">&quot;\n\n相关知识：\n&quot;</span> + relevantKnowledge;<br>        &#125;<br><br>        <span class="hljs-comment">// 添加到历史</span><br>        conversationHistory.add(UserMessage.from(userMessage));<br><br>        <span class="hljs-comment">// 限制历史长度</span><br>        <span class="hljs-keyword">if</span> (conversationHistory.size() &gt; <span class="hljs-number">20</span>) &#123;<br>            conversationHistory.remove(<span class="hljs-number">1</span>);  <span class="hljs-comment">// 保留系统消息</span><br>            conversationHistory.remove(<span class="hljs-number">1</span>);<br>        &#125;<br><br>        <span class="hljs-comment">// 生成回复</span><br>        Response&lt;AiMessage&gt; response = chatModel.generate(<br>            conversationHistory<br>        );<br>        <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> response.content().text();<br><br>        <span class="hljs-comment">// 添加回复到历史</span><br>        conversationHistory.add(AiMessage.from(reply));<br><br>        <span class="hljs-keyword">return</span> reply;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 运行交互式对话</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">runInteractive</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">Scanner</span> <span class="hljs-variable">scanner</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Scanner</span>(System.in);<br><br>        System.out.println(<span class="hljs-string">&quot;╔══════════════════════════════════════════════╗&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║         🧠 个人知识助手                       ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╠══════════════════════════════════════════════╣&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  命令：                                       ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  • 记录 xxx - 记录知识                       ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  • exit - 退出                               ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br><br>        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) &#123;<br>            System.out.print(<span class="hljs-string">&quot;\n你：&quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">input</span> <span class="hljs-operator">=</span> scanner.nextLine().trim();<br><br>            <span class="hljs-keyword">if</span> (input.equalsIgnoreCase(<span class="hljs-string">&quot;exit&quot;</span>)) &#123;<br>                System.out.println(<span class="hljs-string">&quot;助手：再见！&quot;</span>);<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br><br>            <span class="hljs-keyword">if</span> (input.isEmpty()) &#123;<br>                <span class="hljs-keyword">continue</span>;<br>            &#125;<br><br>            <span class="hljs-type">String</span> <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> chat(input);<br>            System.out.println(<span class="hljs-string">&quot;助手：&quot;</span> + reply);<br>        &#125;<br><br>        scanner.close();<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-keyword">new</span> <span class="hljs-title class_">PersonalKnowledgeAssistant</span>().runInteractive();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-5-2-运行效果示例"><a href="#5-5-2-运行效果示例" class="headerlink" title="5.5.2 运行效果示例"></a>5.5.2 运行效果示例</h3><figure class="highlight awk"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><code class="hljs awk">╔══════════════════════════════════════════════╗<br>║         🧠 个人知识助手                       ║<br>╠══════════════════════════════════════════════╣<br>║  命令：                                       ║<br>║  • 记录 xxx - 记录知识                       ║<br>║  • <span class="hljs-keyword">exit</span> - 退出                               ║<br>╚══════════════════════════════════════════════╝<br><br>你：记录 Java 是一门面向对象的编程语言，由 Sun 公司开发<br><br>已记录：Java 是一门面向对象的编程语言，由 Sun 公司开发<br><br>你：记录 Python 适合做数据分析和机器学习<br><br>已记录：Python 适合做数据分析和机器学习<br><br>你：我喜欢的编程语言有哪些？<br><br>助手：根据记录，你提到的编程语言有：<br><span class="hljs-number">1</span>. Java - 面向对象的编程语言，由 Sun 公司开发<br><span class="hljs-number">2</span>. Python - 适合做数据分析和机器学习<br><br>你最喜欢哪一种呢？<br><br>你：Go 语言的特点是并发性能好<br><br>已记录：Go 语言的特点是并发性能好<br><br>你：哪种语言并发性能好？<br><br>助手：根据记录，Go 语言的特点是并发性能好。<br><br>Go 语言原生支持并发，通过 goroutine 可以轻松实现高并发程序。<br><br>你：<span class="hljs-keyword">exit</span><br>助手：再见！<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-6-本章小结"><a href="#5-6-本章小结" class="headerlink" title="5.6 本章小结"></a>5.6 本章小结</h2><h3 id="知识点回顾"><a href="#知识点回顾" class="headerlink" title="知识点回顾"></a>知识点回顾</h3><ul>
+<li>✅ 短期记忆：对话历史管理</li>
+<li>✅ 长期记忆：用户画像存储</li>
+<li>✅ 向量数据库基础</li>
+<li>✅ Embedding 与语义搜索</li>
+<li>✅ 实战：个人知识助手</li>
+</ul>
+<h3 id="记忆系统选择指南"><a href="#记忆系统选择指南" class="headerlink" title="记忆系统选择指南"></a>记忆系统选择指南</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>简单对话机器人</td>
+<td>对话历史列表</td>
+</tr>
+<tr>
+<td>长对话场景</td>
+<td>带摘要的对话历史</td>
+</tr>
+<tr>
+<td>需要记住用户信息</td>
+<td>用户画像 + 对话历史</td>
+</tr>
+<tr>
+<td>知识库问答</td>
+<td>向量数据库 + RAG</td>
+</tr>
+<tr>
+<td>完整 Agent</td>
+<td>短期 + 长期记忆组合</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="5-7-课后作业"><a href="#5-7-课后作业" class="headerlink" title="5.7 课后作业"></a>5.7 课后作业</h2><ol>
+<li><p><strong>对话历史</strong>：实现一个能记住最近 10 轮对话的 Agent</p>
+</li>
+<li><p><strong>用户画像</strong>：让 Agent 能从对话中提取用户名字、城市等信息</p>
+</li>
+<li><p><strong>知识记录</strong>：实现”记录”命令，让 Agent 能存储和检索知识</p>
+</li>
+<li><p><strong>向量搜索</strong>：配置 Embedding 模型，实现语义搜索功能</p>
+</li>
+<li><p><strong>综合实战</strong>：完善个人知识助手，支持更多功能</p>
+</li>
+</ol>
+<hr>
+<h2 id="5-8-下章预告"><a href="#5-8-下章预告" class="headerlink" title="5.8 下章预告"></a>5.8 下章预告</h2><p>下一章我们将学习 <strong>工具调用与 Function Calling</strong>：</p>
+<ul>
+<li>🔧 Function Calling 原理</li>
+<li>🛠️ 自定义工具开发</li>
+<li>📦 工具注册与发现</li>
+<li>🤖 实战：数据分析 Agent</li>
+</ul>
+<hr>
+<p><strong>💡 学习建议</strong>：记忆系统是 Agent 个性化的关键，建议深入理解向量数据库和 Embedding 的原理，这是 RAG 等技术的基础！</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" class="category-chain-item">Agent 应用开发</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+        <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86/" class="print-no-link">#大模型原理</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>记忆系统与上下文管理</div>
+      <div>https://c-onstantine.github.io/2025/08/26/记忆系统与上下文管理/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年8月26日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>6 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/23/开发环境搭建与第一个-Agent/">开发环境搭建与第一个 Agent</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/24/大模型接入与-Prompt-工程/">大模型接入与 Prompt 工程</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a></li><li class="is-current"><span class="kk-series-index">05</span><span class="kk-series-current">记忆系统与上下文管理</span></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/27/工具调用与-Function-Calling/">工具调用与 Function Calling</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/27/工具调用与-Function-Calling/">工具调用与 Function Calling</a><time>08-27</time></li><li><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a><time>08-25</time></li><li><a href="/2025/08/24/大模型接入与-Prompt-工程/">大模型接入与 Prompt 工程</a><time>08-24</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/08/27/%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E4%B8%8E-Function-Calling/" title="工具调用与 Function Calling">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">工具调用与 Function Calling</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/08/25/Agent-%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%A7%84%E5%88%92%E8%83%BD%E5%8A%9B/" title="Agent 核心架构与规划能力">
+                        <span class="hidden-mobile">Agent 核心架构与规划能力</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
