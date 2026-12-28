@@ -1,0 +1,1007 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="可观测性帮助理解 Agent 行为，发现并解决问题。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="可观测性与调试优化">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/31/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E4%B8%8E%E8%B0%83%E8%AF%95%E4%BC%98%E5%8C%96/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="可观测性帮助理解 Agent 行为，发现并解决问题。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-08-31T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-28T02:21:21.930Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="可观测性">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>可观测性与调试优化 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/08/31/可观测性与调试优化/"><meta property="og:type" content="article"><meta property="og:title" content="可观测性与调试优化 - 康康的博客"><meta property="og:description" content="可观测性帮助理解 Agent 行为，发现并解决问题。"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/31/可观测性与调试优化/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="可观测性与调试优化 - 康康的博客"><meta name="twitter:description" content="可观测性帮助理解 Agent 行为，发现并解决问题。"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">可观测性与调试优化</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-08-31 20:00" pubdate>
+          2025年8月31日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          18k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          45 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">可观测性与调试优化</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/Agent-应用开发/">Agent 应用开发</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">可观测性与调试优化</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/Agent-应用开发/">系列 · Agent 应用开发</a><span class="kk-series-meta">共 10 篇 · 第 10 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>可观测性帮助理解 Agent 行为，发现并解决问题。</p>
+</blockquote>
+<hr>
+<h2 id="10-1-Agent-行为追踪"><a href="#10-1-Agent-行为追踪" class="headerlink" title="10.1 Agent 行为追踪"></a>10.1 Agent 行为追踪</h2><h3 id="10-1-1-为什么需要可观测性"><a href="#10-1-1-为什么需要可观测性" class="headerlink" title="10.1.1 为什么需要可观测性"></a>10.1.1 为什么需要可观测性</h3><pre class="mermaid">graph TD
+    A["Agent 可观测性的重要性"]
+    A --> B["问题场景"]
+    A --> C["可观测性的价值"]
+    B --> B1["Agent 为什么会给出这个答案？"]
+    B --> B2["哪个环节出了问题？"]
+    B --> B3["Token 消耗为什么这么高？"]
+    B --> B4["响应为什么这么慢？"]
+    B --> B5["用户满意度如何？"]
+    C --> C1["理解决策过程 - 追踪 Agent 的思考链路"]
+    C --> C2["快速定位问题 - 发现哪个环节出错"]
+    C --> C3["优化成本 - 分析 Token 使用，找到优化点"]
+    C --> C4["提升性能 - 识别性能瓶颈"]
+    C --> C5["持续改进 - 基于数据分析优化 Agent"]</pre>
+
+<h3 id="10-1-2-追踪数据结构"><a href="#10-1-2-追踪数据结构" class="headerlink" title="10.1.2 追踪数据结构"></a>10.1.2 追踪数据结构</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.observability;<br><br><span class="hljs-keyword">import</span> lombok.Builder;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.time.Duration;<br><span class="hljs-keyword">import</span> java.time.LocalDateTime;<br><span class="hljs-keyword">import</span> java.util.Map;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Agent 追踪数据</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-meta">@Builder</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Trace</span> &#123;<br><br>    <span class="hljs-comment">// 追踪 ID</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String traceId;<br><br>    <span class="hljs-comment">// 关联 ID（一次完整请求）</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String correlationId;<br><br>    <span class="hljs-comment">// 父追踪 ID（用于嵌套调用）</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String parentTraceId;<br><br>    <span class="hljs-comment">// 追踪类型</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> TraceType type;<br><br>    <span class="hljs-comment">// 开始时间</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> LocalDateTime startTime;<br><br>    <span class="hljs-comment">// 结束时间</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> LocalDateTime endTime;<br><br>    <span class="hljs-comment">// 持续时间</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Duration duration;<br><br>    <span class="hljs-comment">// 状态</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> TraceStatus status;<br><br>    <span class="hljs-comment">// 输入数据</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String input;<br><br>    <span class="hljs-comment">// 输出数据</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String output;<br><br>    <span class="hljs-comment">// 元数据</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Object&gt; metadata;<br><br>    <span class="hljs-comment">// 错误信息</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String errorMessage;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">TraceType</span> &#123;<br>        LLM_CALL,           <span class="hljs-comment">// LLM 调用</span><br>        TOOL_CALL,          <span class="hljs-comment">// 工具调用</span><br>        WORKFLOW_STEP,      <span class="hljs-comment">// 工作流步骤</span><br>        AGENT_ACTION,       <span class="hljs-comment">// Agent 行动</span><br>        RAG_RETRIEVAL       <span class="hljs-comment">// RAG 检索</span><br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">TraceStatus</span> &#123;<br>        SUCCESS,<br>        FAILURE,<br>        TIMEOUT<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="10-1-3-追踪器实现"><a href="#10-1-3-追踪器实现" class="headerlink" title="10.1.3 追踪器实现"></a>10.1.3 追踪器实现</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.observability;<br><br><span class="hljs-keyword">import</span> java.time.Duration;<br><span class="hljs-keyword">import</span> java.time.LocalDateTime;<br><span class="hljs-keyword">import</span> java.util.*;<br><span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentHashMap;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Agent 追踪器</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AgentTracer</span> &#123;<br><br>    <span class="hljs-comment">// 存储追踪</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Trace&gt; traces;<br><br>    <span class="hljs-comment">// 当前活跃的追踪</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ThreadLocal&lt;String&gt; currentTraceId;<br><br>    <span class="hljs-comment">// 监听器</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;TraceListener&gt; listeners;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">AgentTracer</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.traces = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.currentTraceId = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ThreadLocal</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.listeners = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 添加监听器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">addListener</span><span class="hljs-params">(TraceListener listener)</span> &#123;<br>        listeners.add(listener);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 开始追踪</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">startTrace</span><span class="hljs-params">(String correlationId, Trace.TraceType type, String input)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId</span> <span class="hljs-operator">=</span> UUID.randomUUID().toString();<br>        currentTraceId.set(traceId);<br><br>        <span class="hljs-type">Trace</span> <span class="hljs-variable">trace</span> <span class="hljs-operator">=</span> Trace.builder()<br>            .traceId(traceId)<br>            .correlationId(correlationId)<br>            .type(type)<br>            .startTime(LocalDateTime.now())<br>            .input(input)<br>            .status(Trace.TraceStatus.SUCCESS)<br>            .build();<br><br>        traces.put(traceId, trace);<br><br>        notifyStart(trace);<br>        <span class="hljs-keyword">return</span> traceId;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 结束追踪</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">endTrace</span><span class="hljs-params">(String output, Map&lt;String, Object&gt; metadata)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId</span> <span class="hljs-operator">=</span> currentTraceId.get();<br>        <span class="hljs-keyword">if</span> (traceId == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;<br><br>        <span class="hljs-type">Trace</span> <span class="hljs-variable">existing</span> <span class="hljs-operator">=</span> traces.get(traceId);<br>        <span class="hljs-keyword">if</span> (existing == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;<br><br>        <span class="hljs-type">Trace</span> <span class="hljs-variable">trace</span> <span class="hljs-operator">=</span> Trace.builder()<br>            .traceId(traceId)<br>            .correlationId(existing.getCorrelationId())<br>            .parentTraceId(existing.getParentTraceId())<br>            .type(existing.getType())<br>            .startTime(existing.getStartTime())<br>            .endTime(LocalDateTime.now())<br>            .duration(Duration.between(existing.getStartTime(), LocalDateTime.now()))<br>            .status(Trace.TraceStatus.SUCCESS)<br>            .input(existing.getInput())<br>            .output(output)<br>            .metadata(metadata)<br>            .build();<br><br>        traces.put(traceId, trace);<br>        notifyEnd(trace);<br>        currentTraceId.remove();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录错误</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">recordError</span><span class="hljs-params">(String errorMessage)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId</span> <span class="hljs-operator">=</span> currentTraceId.get();<br>        <span class="hljs-keyword">if</span> (traceId == <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;<br><br>        <span class="hljs-type">Trace</span> <span class="hljs-variable">existing</span> <span class="hljs-operator">=</span> traces.get(traceId);<br>        <span class="hljs-type">Trace</span> <span class="hljs-variable">trace</span> <span class="hljs-operator">=</span> Trace.builder()<br>            .traceId(traceId)<br>            .correlationId(existing.getCorrelationId())<br>            .type(existing.getType())<br>            .startTime(existing.getStartTime())<br>            .endTime(LocalDateTime.now())<br>            .status(Trace.TraceStatus.FAILURE)<br>            .input(existing.getInput())<br>            .errorMessage(errorMessage)<br>            .build();<br><br>        traces.put(traceId, trace);<br>        notifyError(trace, errorMessage);<br>        currentTraceId.remove();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取追踪</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Trace <span class="hljs-title function_">getTrace</span><span class="hljs-params">(String traceId)</span> &#123;<br>        <span class="hljs-keyword">return</span> traces.get(traceId);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取所有追踪</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Collection&lt;Trace&gt; <span class="hljs-title function_">getAllTraces</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> traces.values();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 按关联 ID 获取追踪</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> List&lt;Trace&gt; <span class="hljs-title function_">getTracesByCorrelationId</span><span class="hljs-params">(String correlationId)</span> &#123;<br>        List&lt;Trace&gt; result = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-keyword">for</span> (Trace trace : traces.values()) &#123;<br>            <span class="hljs-keyword">if</span> (trace.getCorrelationId().equals(correlationId)) &#123;<br>                result.add(trace);<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> result;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取统计信息</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> TraceStats <span class="hljs-title function_">getStats</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">TraceStats</span> <span class="hljs-variable">stats</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TraceStats</span>();<br>        <span class="hljs-keyword">for</span> (Trace trace : traces.values()) &#123;<br>            stats.totalTraces++;<br>            <span class="hljs-keyword">if</span> (trace.getStatus() == Trace.TraceStatus.SUCCESS) &#123;<br>                stats.successCount++;<br>            &#125; <span class="hljs-keyword">else</span> &#123;<br>                stats.failureCount++;<br>            &#125;<br>            <span class="hljs-keyword">if</span> (trace.getDuration() != <span class="hljs-literal">null</span>) &#123;<br>                stats.totalDuration += trace.getDuration().toMillis();<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> stats;<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">notifyStart</span><span class="hljs-params">(Trace trace)</span> &#123;<br>        <span class="hljs-keyword">for</span> (TraceListener listener : listeners) &#123;<br>            listener.onTraceStart(trace);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">notifyEnd</span><span class="hljs-params">(Trace trace)</span> &#123;<br>        <span class="hljs-keyword">for</span> (TraceListener listener : listeners) &#123;<br>            listener.onTraceEnd(trace);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">notifyError</span><span class="hljs-params">(Trace trace, String error)</span> &#123;<br>        <span class="hljs-keyword">for</span> (TraceListener listener : listeners) &#123;<br>            listener.onError(trace, error);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 追踪监听器接口</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">TraceListener</span> &#123;<br>        <span class="hljs-keyword">void</span> <span class="hljs-title function_">onTraceStart</span><span class="hljs-params">(Trace trace)</span>;<br>        <span class="hljs-keyword">void</span> <span class="hljs-title function_">onTraceEnd</span><span class="hljs-params">(Trace trace)</span>;<br>        <span class="hljs-keyword">void</span> <span class="hljs-title function_">onError</span><span class="hljs-params">(Trace trace, String error)</span>;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 追踪统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TraceStats</span> &#123;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> totalTraces;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> successCount;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> failureCount;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> totalDuration;<br><br>        <span class="hljs-keyword">public</span> <span class="hljs-type">double</span> <span class="hljs-title function_">getSuccessRate</span><span class="hljs-params">()</span> &#123;<br>            <span class="hljs-keyword">if</span> (totalTraces == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">return</span> (<span class="hljs-type">double</span>) successCount / totalTraces * <span class="hljs-number">100</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> <span class="hljs-type">double</span> <span class="hljs-title function_">getAverageDuration</span><span class="hljs-params">()</span> &#123;<br>            <span class="hljs-keyword">if</span> (totalTraces == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>            <span class="hljs-keyword">return</span> (<span class="hljs-type">double</span>) totalDuration / totalTraces;<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-2-性能监控"><a href="#10-2-性能监控" class="headerlink" title="10.2 性能监控"></a>10.2 性能监控</h2><h3 id="10-2-1-性能指标收集器"><a href="#10-2-1-性能指标收集器" class="headerlink" title="10.2.1 性能指标收集器"></a>10.2.1 性能指标收集器</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.observability;<br><br><span class="hljs-keyword">import</span> java.util.*;<br><span class="hljs-keyword">import</span> java.util.concurrent.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 性能指标收集器</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MetricsCollector</span> &#123;<br><br>    <span class="hljs-comment">// 响应时间记录</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ConcurrentLinkedQueue&lt;Long&gt; responseTimes;<br><br>    <span class="hljs-comment">// Token 使用记录</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Long&gt; tokenUsage;<br><br>    <span class="hljs-comment">// 调用计数</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, AtomicInteger&gt; callCounts;<br><br>    <span class="hljs-comment">// 错误计数</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, AtomicInteger&gt; errorCounts;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">MetricsCollector</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.responseTimes = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentLinkedQueue</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.tokenUsage = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.callCounts = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.errorCounts = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录响应时间</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">recordResponseTime</span><span class="hljs-params">(<span class="hljs-type">long</span> millis)</span> &#123;<br>        responseTimes.offer(millis);<br>        <span class="hljs-comment">// 保留最近 1000 条</span><br>        <span class="hljs-keyword">while</span> (responseTimes.size() &gt; <span class="hljs-number">1000</span>) &#123;<br>            responseTimes.poll();<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录 Token 使用</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">recordTokenUsage</span><span class="hljs-params">(String model, <span class="hljs-type">int</span> inputTokens, <span class="hljs-type">int</span> outputTokens)</span> &#123;<br>        tokenUsage.compute(<span class="hljs-string">&quot;input:&quot;</span> + model, (k, v) -&gt; v == <span class="hljs-literal">null</span> ? inputTokens : v + inputTokens);<br>        tokenUsage.compute(<span class="hljs-string">&quot;output:&quot;</span> + model, (k, v) -&gt; v == <span class="hljs-literal">null</span> ? outputTokens : v + outputTokens);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录调用</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">recordCall</span><span class="hljs-params">(String operation)</span> &#123;<br>        callCounts.computeIfAbsent(operation, k -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicInteger</span>(<span class="hljs-number">0</span>)).incrementAndGet();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录错误</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">recordError</span><span class="hljs-params">(String operation)</span> &#123;<br>        errorCounts.computeIfAbsent(operation, k -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicInteger</span>(<span class="hljs-number">0</span>)).incrementAndGet();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取响应时间统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> ResponseTimeStats <span class="hljs-title function_">getResponseTimeStats</span><span class="hljs-params">()</span> &#123;<br>        List&lt;Long&gt; times = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(responseTimes);<br>        <span class="hljs-keyword">if</span> (times.isEmpty()) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseTimeStats</span>();<br>        &#125;<br><br>        Collections.sort(times);<br>        <span class="hljs-type">ResponseTimeStats</span> <span class="hljs-variable">stats</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseTimeStats</span>();<br>        stats.min = times.get(<span class="hljs-number">0</span>);<br>        stats.max = times.get(times.size() - <span class="hljs-number">1</span>);<br>        stats.avg = times.stream().mapToLong(Long::longValue).average().orElse(<span class="hljs-number">0</span>);<br>        stats.p50 = getPercentile(times, <span class="hljs-number">50</span>);<br>        stats.p95 = getPercentile(times, <span class="hljs-number">95</span>);<br>        stats.p99 = getPercentile(times, <span class="hljs-number">99</span>);<br>        stats.count = times.size();<br>        <span class="hljs-keyword">return</span> stats;<br>    &#125;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-type">long</span> <span class="hljs-title function_">getPercentile</span><span class="hljs-params">(List&lt;Long&gt; sorted, <span class="hljs-type">int</span> percentile)</span> &#123;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">index</span> <span class="hljs-operator">=</span> (<span class="hljs-type">int</span>) (sorted.size() * percentile / <span class="hljs-number">100</span>);<br>        <span class="hljs-keyword">return</span> sorted.get(Math.min(index, sorted.size() - <span class="hljs-number">1</span>));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取 Token 使用统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Map&lt;String, Long&gt; <span class="hljs-title function_">getTokenUsage</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;(tokenUsage);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取调用统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Map&lt;String, Integer&gt; <span class="hljs-title function_">getCallCounts</span><span class="hljs-params">()</span> &#123;<br>        Map&lt;String, Integer&gt; result = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        callCounts.forEach((k, v) -&gt; result.put(k, v.get()));<br>        <span class="hljs-keyword">return</span> result;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取错误统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Map&lt;String, Integer&gt; <span class="hljs-title function_">getErrorCounts</span><span class="hljs-params">()</span> &#123;<br>        Map&lt;String, Integer&gt; result = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        errorCounts.forEach((k, v) -&gt; result.put(k, v.get()));<br>        <span class="hljs-keyword">return</span> result;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 响应时间统计</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ResponseTimeStats</span> &#123;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> min;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> max;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">double</span> avg;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> p50;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> p95;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">long</span> p99;<br>        <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> count;<br><br>        <span class="hljs-meta">@Override</span><br>        <span class="hljs-keyword">public</span> String <span class="hljs-title function_">toString</span><span class="hljs-params">()</span> &#123;<br>            <span class="hljs-keyword">return</span> String.format(<br>                <span class="hljs-string">&quot;ResponseTime[count=%d, min=%dms, max=%dms, avg=%.1fms, p50=%dms, p95=%dms, p99=%dms]&quot;</span>,<br>                count, min, max, avg, p50, p95, p99<br>            );<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-3-Token-成本分析与控制"><a href="#10-3-Token-成本分析与控制" class="headerlink" title="10.3 Token 成本分析与控制"></a>10.3 Token 成本分析与控制</h2><h3 id="10-3-1-Token-成本计算器"><a href="#10-3-1-Token-成本计算器" class="headerlink" title="10.3.1 Token 成本计算器"></a>10.3.1 Token 成本计算器</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.observability;<br><br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Token 成本计算器</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TokenCostCalculator</span> &#123;<br><br>    <span class="hljs-comment">// 模型价格（每 1000 tokens）</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> Map&lt;String, ModelPricing&gt; PRICING = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br><br>    <span class="hljs-keyword">static</span> &#123;<br>        <span class="hljs-comment">// 硅基流动价格（示例）</span><br>        PRICING.put(<span class="hljs-string">&quot;Qwen2.5-7B&quot;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">ModelPricing</span>(<span class="hljs-number">0.001</span>, <span class="hljs-number">0.002</span>));<br>        PRICING.put(<span class="hljs-string">&quot;Qwen2.5-72B&quot;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">ModelPricing</span>(<span class="hljs-number">0.004</span>, <span class="hljs-number">0.008</span>));<br>        PRICING.put(<span class="hljs-string">&quot;Llama-3.1-8B&quot;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">ModelPricing</span>(<span class="hljs-number">0.001</span>, <span class="hljs-number">0.002</span>));<br>        PRICING.put(<span class="hljs-string">&quot;Llama-3.1-70B&quot;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">ModelPricing</span>(<span class="hljs-number">0.004</span>, <span class="hljs-number">0.008</span>));<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 计算成本</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> CostResult <span class="hljs-title function_">calculateCost</span><span class="hljs-params">(Map&lt;String, TokenUsage&gt; usages)</span> &#123;<br>        <span class="hljs-type">CostResult</span> <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">CostResult</span>();<br><br>        <span class="hljs-keyword">for</span> (Map.Entry&lt;String, TokenUsage&gt; entry : usages.entrySet()) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> entry.getKey();<br>            <span class="hljs-type">TokenUsage</span> <span class="hljs-variable">usage</span> <span class="hljs-operator">=</span> entry.getValue();<br><br>            <span class="hljs-type">ModelPricing</span> <span class="hljs-variable">pricing</span> <span class="hljs-operator">=</span> PRICING.get(model);<br>            <span class="hljs-keyword">if</span> (pricing != <span class="hljs-literal">null</span>) &#123;<br>                <span class="hljs-type">double</span> <span class="hljs-variable">inputCost</span> <span class="hljs-operator">=</span> usage.inputTokens / <span class="hljs-number">1000.0</span> * pricing.inputPrice;<br>                <span class="hljs-type">double</span> <span class="hljs-variable">outputCost</span> <span class="hljs-operator">=</span> usage.outputTokens / <span class="hljs-number">1000.0</span> * pricing.outputPrice;<br><br>                result.modelCosts.put(model, inputCost + outputCost);<br>                result.totalCost += inputCost + outputCost;<br>                result.totalInputTokens += usage.inputTokens;<br>                result.totalOutputTokens += usage.outputTokens;<br>            &#125;<br>        &#125;<br><br>        <span class="hljs-keyword">return</span> result;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 模型定价</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ModelPricing</span> &#123;<br>        <span class="hljs-type">double</span> inputPrice;   <span class="hljs-comment">// 每 1000 tokens 输入价格</span><br>        <span class="hljs-type">double</span> outputPrice;  <span class="hljs-comment">// 每 1000 tokens 输出价格</span><br><br>        ModelPricing(<span class="hljs-type">double</span> inputPrice, <span class="hljs-type">double</span> outputPrice) &#123;<br>            <span class="hljs-built_in">this</span>.inputPrice = inputPrice;<br>            <span class="hljs-built_in">this</span>.outputPrice = outputPrice;<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * Token 使用记录</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TokenUsage</span> &#123;<br>        <span class="hljs-type">int</span> inputTokens;<br>        <span class="hljs-type">int</span> outputTokens;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 成本结果</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CostResult</span> &#123;<br>        Map&lt;String, Double&gt; modelCosts = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        <span class="hljs-type">int</span> totalInputTokens;<br>        <span class="hljs-type">int</span> totalOutputTokens;<br>        <span class="hljs-type">double</span> totalCost;<br><br>        <span class="hljs-meta">@Override</span><br>        <span class="hljs-keyword">public</span> String <span class="hljs-title function_">toString</span><span class="hljs-params">()</span> &#123;<br>            <span class="hljs-type">StringBuilder</span> <span class="hljs-variable">sb</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();<br>            sb.append(<span class="hljs-string">&quot;=== Token 成本分析 ===\n&quot;</span>);<br>            sb.append(<span class="hljs-string">&quot;总输入 Token: &quot;</span>).append(totalInputTokens).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>            sb.append(<span class="hljs-string">&quot;总输出 Token: &quot;</span>).append(totalOutputTokens).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>            sb.append(<span class="hljs-string">&quot;总成本：¥&quot;</span>).append(String.format(<span class="hljs-string">&quot;%.4f&quot;</span>, totalCost)).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>            sb.append(<span class="hljs-string">&quot;\n按模型:\n&quot;</span>);<br>            <span class="hljs-keyword">for</span> (Map.Entry&lt;String, Double&gt; entry : modelCosts.entrySet()) &#123;<br>                sb.append(<span class="hljs-string">&quot;  &quot;</span>).append(entry.getKey()).append(<span class="hljs-string">&quot;: ¥&quot;</span>)<br>                  .append(String.format(<span class="hljs-string">&quot;%.4f&quot;</span>, entry.getValue())).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>            &#125;<br>            <span class="hljs-keyword">return</span> sb.toString();<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="10-3-2-Token-优化策略"><a href="#10-3-2-Token-优化策略" class="headerlink" title="10.3.2 Token 优化策略"></a>10.3.2 Token 优化策略</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.observability;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Token 优化策略</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TokenOptimizer</span> &#123;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 策略 1：压缩 Prompt</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> String <span class="hljs-title function_">compressPrompt</span><span class="hljs-params">(String prompt)</span> &#123;<br>        <span class="hljs-comment">// 移除多余空白</span><br>        <span class="hljs-keyword">return</span> prompt.replaceAll(<span class="hljs-string">&quot;\\s+&quot;</span>, <span class="hljs-string">&quot; &quot;</span>).trim();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 策略 2：截断过长的上下文</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> String <span class="hljs-title function_">truncateContext</span><span class="hljs-params">(String context, <span class="hljs-type">int</span> maxTokens)</span> &#123;<br>        <span class="hljs-comment">// 简单按字符数估算</span><br>        <span class="hljs-type">int</span> <span class="hljs-variable">maxChars</span> <span class="hljs-operator">=</span> maxTokens * <span class="hljs-number">4</span>;<br>        <span class="hljs-keyword">if</span> (context.length() &lt;= maxChars) &#123;<br>            <span class="hljs-keyword">return</span> context;<br>        &#125;<br>        <span class="hljs-comment">// 保留开头和结尾</span><br>        <span class="hljs-type">int</span> <span class="hljs-variable">headLength</span> <span class="hljs-operator">=</span> maxChars / <span class="hljs-number">2</span>;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">tailLength</span> <span class="hljs-operator">=</span> maxChars / <span class="hljs-number">2</span>;<br>        <span class="hljs-keyword">return</span> context.substring(<span class="hljs-number">0</span>, headLength) +<br>               <span class="hljs-string">&quot;\n...[内容已截断]...\n&quot;</span> +<br>               context.substring(context.length() - tailLength);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 策略 3：选择性包含历史</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> java.util.List&lt;String&gt; <span class="hljs-title function_">selectRelevantHistory</span><span class="hljs-params">(</span><br><span class="hljs-params">        java.util.List&lt;String&gt; history,</span><br><span class="hljs-params">        String currentQuery,</span><br><span class="hljs-params">        <span class="hljs-type">int</span> maxHistoryTokens</span><br><span class="hljs-params">    )</span> &#123;<br>        <span class="hljs-comment">// 简化实现：保留最近的 N 条</span><br>        java.util.List&lt;String&gt; selected = <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.ArrayList&lt;&gt;();<br>        <span class="hljs-type">int</span> <span class="hljs-variable">tokens</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br><br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> history.size() - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) &#123;<br>            <span class="hljs-type">int</span> <span class="hljs-variable">msgTokens</span> <span class="hljs-operator">=</span> estimateTokens(history.get(i));<br>            <span class="hljs-keyword">if</span> (tokens + msgTokens &lt;= maxHistoryTokens) &#123;<br>                selected.add(<span class="hljs-number">0</span>, history.get(i));<br>                tokens += msgTokens;<br>            &#125; <span class="hljs-keyword">else</span> &#123;<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br>        &#125;<br><br>        <span class="hljs-keyword">return</span> selected;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 估算 Token 数（中文字符数 / 4 + 英文字符数）</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">estimateTokens</span><span class="hljs-params">(String text)</span> &#123;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">chineseChars</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>        <span class="hljs-type">int</span> <span class="hljs-variable">otherChars</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br><br>        <span class="hljs-keyword">for</span> (<span class="hljs-type">char</span> c : text.toCharArray()) &#123;<br>            <span class="hljs-keyword">if</span> (c &gt;= <span class="hljs-string">&#x27;\u4e00&#x27;</span> &amp;&amp; c &lt;= <span class="hljs-string">&#x27;\u9fff&#x27;</span>) &#123;<br>                chineseChars++;<br>            &#125; <span class="hljs-keyword">else</span> &#123;<br>                otherChars++;<br>            &#125;<br>        &#125;<br><br>        <span class="hljs-keyword">return</span> chineseChars / <span class="hljs-number">2</span> + otherChars / <span class="hljs-number">4</span>;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-4-实战：Agent-监控面板"><a href="#10-4-实战：Agent-监控面板" class="headerlink" title="10.4 实战：Agent 监控面板"></a>10.4 实战：Agent 监控面板</h2><h3 id="10-4-1-监控面板实现"><a href="#10-4-1-监控面板实现" class="headerlink" title="10.4.1 监控面板实现"></a>10.4.1 监控面板实现</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.practice;<br><br><span class="hljs-keyword">import</span> com.example.agent.observability.*;<br><br><span class="hljs-keyword">import</span> java.text.SimpleDateFormat;<br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Agent 监控面板</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AgentMonitoringDashboard</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> AgentTracer tracer;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MetricsCollector metrics;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">AgentMonitoringDashboard</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.tracer = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AgentTracer</span>();<br>        <span class="hljs-built_in">this</span>.metrics = <span class="hljs-keyword">new</span> <span class="hljs-title class_">MetricsCollector</span>();<br><br>        <span class="hljs-comment">// 添加监听器</span><br>        tracer.addListener(<span class="hljs-keyword">new</span> <span class="hljs-title class_">TraceListener</span>() &#123;<br>            <span class="hljs-meta">@Override</span><br>            <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">onTraceStart</span><span class="hljs-params">(Trace trace)</span> &#123;<br>                metrics.recordCall(trace.getType().name());<br>            &#125;<br><br>            <span class="hljs-meta">@Override</span><br>            <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">onTraceEnd</span><span class="hljs-params">(Trace trace)</span> &#123;<br>                <span class="hljs-keyword">if</span> (trace.getDuration() != <span class="hljs-literal">null</span>) &#123;<br>                    metrics.recordResponseTime(trace.getDuration().toMillis());<br>                &#125;<br>            &#125;<br><br>            <span class="hljs-meta">@Override</span><br>            <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">onError</span><span class="hljs-params">(Trace trace, String error)</span> &#123;<br>                metrics.recordError(trace.getType().name());<br>            &#125;<br>        &#125;);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 显示监控面板</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">showDashboard</span><span class="hljs-params">()</span> &#123;<br>        System.out.println(<span class="hljs-string">&quot;╔══════════════════════════════════════════════╗&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║         📊 Agent 监控面板                      ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br>        System.out.println();<br><br>        <span class="hljs-comment">// 1. 总体统计</span><br>        AgentTracer.<span class="hljs-type">TraceStats</span> <span class="hljs-variable">stats</span> <span class="hljs-operator">=</span> tracer.getStats();<br>        System.out.println(<span class="hljs-string">&quot;=== 总体统计 ===&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;总追踪数：&quot;</span> + stats.totalTraces);<br>        System.out.println(<span class="hljs-string">&quot;成功：&quot;</span> + stats.successCount);<br>        System.out.println(<span class="hljs-string">&quot;失败：&quot;</span> + stats.failureCount);<br>        System.out.printf(<span class="hljs-string">&quot;成功率：%.1f%%\n&quot;</span>, stats.getSuccessRate());<br>        System.out.printf(<span class="hljs-string">&quot;平均耗时：%.1fms\n&quot;</span>, stats.getAverageDuration());<br>        System.out.println();<br><br>        <span class="hljs-comment">// 2. 响应时间统计</span><br>        MetricsCollector.<span class="hljs-type">ResponseTimeStats</span> <span class="hljs-variable">rtStats</span> <span class="hljs-operator">=</span> metrics.getResponseTimeStats();<br>        System.out.println(<span class="hljs-string">&quot;=== 响应时间 ===&quot;</span>);<br>        System.out.println(rtStats);<br>        System.out.println();<br><br>        <span class="hljs-comment">// 3. Token 使用</span><br>        System.out.println(<span class="hljs-string">&quot;=== Token 使用 ===&quot;</span>);<br>        Map&lt;String, Long&gt; tokenUsage = metrics.getTokenUsage();<br>        <span class="hljs-keyword">for</span> (Map.Entry&lt;String, Long&gt; entry : tokenUsage.entrySet()) &#123;<br>            System.out.println(entry.getKey() + <span class="hljs-string">&quot;: &quot;</span> + entry.getValue());<br>        &#125;<br>        System.out.println();<br><br>        <span class="hljs-comment">// 4. 调用统计</span><br>        System.out.println(<span class="hljs-string">&quot;=== 调用统计 ===&quot;</span>);<br>        Map&lt;String, Integer&gt; callCounts = metrics.getCallCounts();<br>        <span class="hljs-keyword">for</span> (Map.Entry&lt;String, Integer&gt; entry : callCounts.entrySet()) &#123;<br>            System.out.println(entry.getKey() + <span class="hljs-string">&quot;: &quot;</span> + entry.getValue() + <span class="hljs-string">&quot; 次&quot;</span>);<br>        &#125;<br>        System.out.println();<br><br>        <span class="hljs-comment">// 5. 错误统计</span><br>        System.out.println(<span class="hljs-string">&quot;=== 错误统计 ===&quot;</span>);<br>        Map&lt;String, Integer&gt; errors = metrics.getErrorCounts();<br>        <span class="hljs-keyword">if</span> (errors.isEmpty()) &#123;<br>            System.out.println(<span class="hljs-string">&quot;暂无错误&quot;</span>);<br>        &#125; <span class="hljs-keyword">else</span> &#123;<br>            <span class="hljs-keyword">for</span> (Map.Entry&lt;String, Integer&gt; entry : errors.entrySet()) &#123;<br>                System.out.println(entry.getKey() + <span class="hljs-string">&quot;: &quot;</span> + entry.getValue() + <span class="hljs-string">&quot; 次&quot;</span>);<br>            &#125;<br>        &#125;<br>        System.out.println();<br><br>        <span class="hljs-comment">// 6. 最近追踪</span><br>        System.out.println(<span class="hljs-string">&quot;=== 最近追踪 ===&quot;</span>);<br>        List&lt;Trace&gt; recentTraces = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;(tracer.getAllTraces());<br>        recentTraces.sort((a, b) -&gt; b.getStartTime().compareTo(a.getStartTime()));<br><br>        <span class="hljs-type">int</span> <span class="hljs-variable">count</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;<br>        <span class="hljs-keyword">for</span> (Trace trace : recentTraces) &#123;<br>            <span class="hljs-keyword">if</span> (count++ &gt;= <span class="hljs-number">5</span>) <span class="hljs-keyword">break</span>;<br><br>            <span class="hljs-type">String</span> <span class="hljs-variable">status</span> <span class="hljs-operator">=</span> trace.getStatus() == Trace.TraceStatus.SUCCESS ? <span class="hljs-string">&quot;✓&quot;</span> : <span class="hljs-string">&quot;✗&quot;</span>;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">duration</span> <span class="hljs-operator">=</span> trace.getDuration() != <span class="hljs-literal">null</span> ? trace.getDuration().toMillis() + <span class="hljs-string">&quot;ms&quot;</span> : <span class="hljs-string">&quot;-&quot;</span>;<br>            System.out.printf(<span class="hljs-string">&quot;[%s] %s - %s (%s)\n&quot;</span>,<br>                status, trace.getType(), trace.getTraceId().substring(<span class="hljs-number">0</span>, <span class="hljs-number">8</span>), duration);<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取追踪器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> AgentTracer <span class="hljs-title function_">getTracer</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> tracer;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取指标收集器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> MetricsCollector <span class="hljs-title function_">getMetrics</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> metrics;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> <span class="hljs-keyword">throws</span> Exception &#123;<br>        <span class="hljs-type">AgentMonitoringDashboard</span> <span class="hljs-variable">dashboard</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AgentMonitoringDashboard</span>();<br><br>        <span class="hljs-comment">// 模拟一些追踪数据</span><br>        <span class="hljs-type">AgentTracer</span> <span class="hljs-variable">tracer</span> <span class="hljs-operator">=</span> dashboard.getTracer();<br><br>        <span class="hljs-comment">// 模拟 LLM 调用</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId1</span> <span class="hljs-operator">=</span> tracer.startTrace(<span class="hljs-string">&quot;corr-001&quot;</span>, Trace.TraceType.LLM_CALL, <span class="hljs-string">&quot;你好&quot;</span>);<br>        Thread.sleep(<span class="hljs-number">100</span>);<br>        tracer.endTrace(<span class="hljs-string">&quot;你好，有什么可以帮助你的？&quot;</span>, Map.of(<span class="hljs-string">&quot;model&quot;</span>, <span class="hljs-string">&quot;qwen2.5&quot;</span>));<br><br>        <span class="hljs-comment">// 模拟工具调用</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId2</span> <span class="hljs-operator">=</span> tracer.startTrace(<span class="hljs-string">&quot;corr-001&quot;</span>, Trace.TraceType.TOOL_CALL, <span class="hljs-string">&quot;get_weather&quot;</span>);<br>        Thread.sleep(<span class="hljs-number">50</span>);<br>        tracer.endTrace(<span class="hljs-string">&quot;北京：晴，25°C&quot;</span>, <span class="hljs-literal">null</span>);<br><br>        <span class="hljs-comment">// 模拟又一次 LLM 调用</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">traceId3</span> <span class="hljs-operator">=</span> tracer.startTrace(<span class="hljs-string">&quot;corr-002&quot;</span>, Trace.TraceType.LLM_CALL, <span class="hljs-string">&quot;写代码&quot;</span>);<br>        Thread.sleep(<span class="hljs-number">200</span>);<br>        tracer.endTrace(<span class="hljs-string">&quot;public class...&quot;</span>, Map.of(<span class="hljs-string">&quot;model&quot;</span>, <span class="hljs-string">&quot;qwen2.5&quot;</span>));<br><br>        <span class="hljs-comment">// 显示面板</span><br>        dashboard.showDashboard();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="10-5-本章小结"><a href="#10-5-本章小结" class="headerlink" title="10.5 本章小结"></a>10.5 本章小结</h2><h3 id="知识点回顾"><a href="#知识点回顾" class="headerlink" title="知识点回顾"></a>知识点回顾</h3><ul>
+<li>✅ Agent 行为追踪</li>
+<li>✅ 性能监控与指标收集</li>
+<li>✅ Token 成本分析与优化</li>
+<li>✅ 实战：监控面板</li>
+</ul>
+<h3 id="监控指标清单"><a href="#监控指标清单" class="headerlink" title="监控指标清单"></a>监控指标清单</h3><table>
+<thead>
+<tr>
+<th>指标类型</th>
+<th>具体指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可用性</td>
+<td>成功率、错误率</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>响应时间 P50&#x2F;P95&#x2F;P99</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>Token 使用量、成本</td>
+</tr>
+<tr>
+<td>质量</td>
+<td>用户满意度、重试率</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="10-6-课后作业"><a href="#10-6-课后作业" class="headerlink" title="10.6 课后作业"></a>10.6 课后作业</h2><ol>
+<li><p><strong>追踪实现</strong>：为 Agent 添加完整的追踪功能</p>
+</li>
+<li><p><strong>告警系统</strong>：实现基于阈值的告警通知</p>
+</li>
+<li><p><strong>日志导出</strong>：将追踪数据导出到文件</p>
+</li>
+<li><p><strong>可视化</strong>：设计图形化监控界面</p>
+</li>
+<li><p><strong>成本优化</strong>：分析 Token 使用，提出优化建议</p>
+</li>
+</ol>
+<hr>
+<h2 id="10-7-下章预告"><a href="#10-7-下章预告" class="headerlink" title="10.7 下章预告"></a>10.7 下章预告</h2><p>下一章我们将学习 <strong>企业级 Agent 框架 Spring AI</strong>：</p>
+<ul>
+<li>🌱 Spring AI 核心概念</li>
+<li>💬 ChatClient 与 ChatModel</li>
+<li>🔧 函数端点与工具调用</li>
+<li>🏢 实战：Spring Boot + AI 客服系统</li>
+</ul>
+<hr>
+<p><strong>💡 学习建议</strong>：可观测性是企业级应用的必备能力，建议在生产环境中部署完善的监控和告警系统！</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" class="category-chain-item">Agent 应用开发</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7/" class="print-no-link">#可观测性</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>可观测性与调试优化</div>
+      <div>https://c-onstantine.github.io/2025/08/31/可观测性与调试优化/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年8月31日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>10 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/23/开发环境搭建与第一个-Agent/">开发环境搭建与第一个 Agent</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/24/大模型接入与-Prompt-工程/">大模型接入与 Prompt 工程</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/26/记忆系统与上下文管理/">记忆系统与上下文管理</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/27/工具调用与-Function-Calling/">工具调用与 Function Calling</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/28/RAG-检索增强生成/">RAG 检索增强生成</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/29/多-Agent-协作系统/">多 Agent 协作系统</a></li><li class=""><span class="kk-series-index">09</span><a href="/2025/08/30/Agent-工作流与任务编排/">Agent 工作流与任务编排</a></li><li class="is-current"><span class="kk-series-index">10</span><span class="kk-series-current">可观测性与调试优化</span></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/28/RAG-检索增强生成/">RAG 检索增强生成</a><time>08-28</time></li><li><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a><time>08-22</time></li><li><a href="/2025/08/30/Agent-工作流与任务编排/">Agent 工作流与任务编排</a><time>08-30</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/08/30/Agent-%E5%B7%A5%E4%BD%9C%E6%B5%81%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%BC%96%E6%8E%92/" title="Agent 工作流与任务编排">
+                        <span class="hidden-mobile">Agent 工作流与任务编排</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="工作流让 Agent 能够按照预设流程自动执行复杂任务。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 工作流与任务编排">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/08/30/Agent-%E5%B7%A5%E4%BD%9C%E6%B5%81%E4%B8%8E%E4%BB%BB%E5%8A%A1%E7%BC%96%E6%8E%92/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="工作流让 Agent 能够按照预设流程自动执行复杂任务。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-08-30T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-28T02:21:21.925Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="Agent">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>Agent 工作流与任务编排 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/08/30/Agent-工作流与任务编排/"><meta property="og:type" content="article"><meta property="og:title" content="Agent 工作流与任务编排 - 康康的博客"><meta property="og:description" content="工作流让 Agent 能够按照预设流程自动执行复杂任务。"><meta property="og:url" content="https://c-onstantine.github.io/2025/08/30/Agent-工作流与任务编排/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Agent 工作流与任务编排 - 康康的博客"><meta name="twitter:description" content="工作流让 Agent 能够按照预设流程自动执行复杂任务。"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">Agent 工作流与任务编排</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-08-30 20:00" pubdate>
+          2025年8月30日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          16k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          41 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Agent 工作流与任务编排</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/Agent-应用开发/">Agent 应用开发</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">Agent 工作流与任务编排</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/Agent-应用开发/">系列 · Agent 应用开发</a><span class="kk-series-meta">共 10 篇 · 第 9 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>工作流让 Agent 能够按照预设流程自动执行复杂任务。</p>
+</blockquote>
+<hr>
+<h2 id="9-1-工作流设计模式"><a href="#9-1-工作流设计模式" class="headerlink" title="9.1 工作流设计模式"></a>9.1 工作流设计模式</h2><h3 id="9-1-1-什么是-Agent-工作流"><a href="#9-1-1-什么是-Agent-工作流" class="headerlink" title="9.1.1 什么是 Agent 工作流"></a>9.1.1 什么是 Agent 工作流</h3><pre class="mermaid">graph TD
+    A["Agent 工作流详解"]
+    A --> B["定义：工作流是一系列按预定义顺序执行的 Agent 任务"]
+    A --> C["工作流 vs 单任务 Agent"]
+    C --> C1["单任务 Agent：用户请求 → AI 处理 → 返回结果"]
+    C --> C2["工作流：用户请求 → 步骤 1 → 步骤 2 → 步骤 3 → 结果"]
+    A --> D["适用场景"]
+    D --> D1["多步骤任务（如：内容创作→审核→发布）"]
+    D --> D2["需要审批的流程"]
+    D --> D3["有依赖关系的任务链"]
+    D --> D4["需要人工介入的场景"]</pre>
+
+<h3 id="9-1-2-常见工作流模式"><a href="#9-1-2-常见工作流模式" class="headerlink" title="9.1.2 常见工作流模式"></a>9.1.2 常见工作流模式</h3><pre class="mermaid">graph TD
+    A["工作流设计模式"]
+
+    A --> B["1&#46; 顺序模式 Sequential"]
+    B --> B1["开始 → A → B → C → 结束"]
+    B --> B2["适用：有明确先后顺序的任务"]
+
+    A --> C["2&#46; 并行模式 Parallel"]
+    C --> C1["开始 --> A / B / C --> 汇总 --> 结束"]
+    C --> C2["适用：可独立执行的子任务"]
+
+    A --> D["3&#46; 条件分支模式 Conditional"]
+    D --> D1["开始 → 判断 → 条件A/分支A 或 条件B/分支B 或 条件C/分支C → 结束"]
+    D --> D2["适用：根据情况选择不同处理路径"]
+
+    A --> E["4&#46; 循环模式 Loop"]
+    E --> E1["开始 → 执行 → 检查条件 → 否则重新执行 → 是则结束"]
+    E --> E2["适用：需要重复执行的任务"]
+
+    A --> F["5&#46; 审批模式 Approval"]
+    F --> F1["提交 → 初审 → 通过则复审 → 通过则执行"]
+    F --> F2["不通过则驳回"]
+    F --> F3["适用：需要人工审核的流程"]</pre>
+
+<hr>
+<h2 id="9-2-工作流引擎实现"><a href="#9-2-工作流引擎实现" class="headerlink" title="9.2 工作流引擎实现"></a>9.2 工作流引擎实现</h2><h3 id="9-2-1-工作流定义"><a href="#9-2-1-工作流定义" class="headerlink" title="9.2.1 工作流定义"></a>9.2.1 工作流定义</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.workflow;<br><br><span class="hljs-keyword">import</span> lombok.Builder;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 工作流定义</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Workflow</span> &#123;<br><br>    <span class="hljs-comment">// 工作流 ID</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String id;<br><br>    <span class="hljs-comment">// 工作流名称</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;<br><br>    <span class="hljs-comment">// 工作流描述</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String description;<br><br>    <span class="hljs-comment">// 节点列表</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;WorkflowNode&gt; nodes;<br><br>    <span class="hljs-comment">// 节点连接关系</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, List&lt;String&gt;&gt; connections;<br><br>    <span class="hljs-comment">// 开始节点</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String startNode;<br><br>    <span class="hljs-comment">// 结束节点</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String endNode;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">Workflow</span><span class="hljs-params">(String id, String name, String description,</span><br><span class="hljs-params">                    List&lt;WorkflowNode&gt; nodes,</span><br><span class="hljs-params">                    Map&lt;String, List&lt;String&gt;&gt; connections,</span><br><span class="hljs-params">                    String startNode, String endNode)</span> &#123;<br>        <span class="hljs-built_in">this</span>.id = id;<br>        <span class="hljs-built_in">this</span>.name = name;<br>        <span class="hljs-built_in">this</span>.description = description;<br>        <span class="hljs-built_in">this</span>.nodes = nodes;<br>        <span class="hljs-built_in">this</span>.connections = connections;<br>        <span class="hljs-built_in">this</span>.startNode = startNode;<br>        <span class="hljs-built_in">this</span>.endNode = endNode;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 构建器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Builder <span class="hljs-title function_">builder</span><span class="hljs-params">(String id, String name)</span> &#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Builder</span>(id, name);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 工作流构建器</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Builder</span> &#123;<br>        <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String id;<br>        <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;<br>        <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-variable">description</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;</span>;<br>        <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> List&lt;WorkflowNode&gt; nodes = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();<br>        <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, List&lt;String&gt;&gt; connections = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();<br>        <span class="hljs-keyword">private</span> String startNode;<br>        <span class="hljs-keyword">private</span> String endNode;<br><br>        <span class="hljs-keyword">public</span> <span class="hljs-title function_">Builder</span><span class="hljs-params">(String id, String name)</span> &#123;<br>            <span class="hljs-built_in">this</span>.id = id;<br>            <span class="hljs-built_in">this</span>.name = name;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Builder <span class="hljs-title function_">description</span><span class="hljs-params">(String desc)</span> &#123;<br>            <span class="hljs-built_in">this</span>.description = desc;<br>            <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Builder <span class="hljs-title function_">addNode</span><span class="hljs-params">(WorkflowNode node)</span> &#123;<br>            nodes.add(node);<br>            connections.put(node.getId(), <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;());<br>            <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Builder <span class="hljs-title function_">connect</span><span class="hljs-params">(String from, String to)</span> &#123;<br>            connections.get(from).add(to);<br>            <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Builder <span class="hljs-title function_">start</span><span class="hljs-params">(String nodeId)</span> &#123;<br>            <span class="hljs-built_in">this</span>.startNode = nodeId;<br>            <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Builder <span class="hljs-title function_">end</span><span class="hljs-params">(String nodeId)</span> &#123;<br>            <span class="hljs-built_in">this</span>.endNode = nodeId;<br>            <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>        &#125;<br><br>        <span class="hljs-keyword">public</span> Workflow <span class="hljs-title function_">build</span><span class="hljs-params">()</span> &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Workflow</span>(id, name, description, nodes, connections, startNode, endNode);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="9-2-2-工作流节点"><a href="#9-2-2-工作流节点" class="headerlink" title="9.2.2 工作流节点"></a>9.2.2 工作流节点</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.workflow;<br><br><span class="hljs-keyword">import</span> lombok.Builder;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.Map;<br><span class="hljs-keyword">import</span> java.util.function.Function;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 工作流节点</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-meta">@Builder</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">WorkflowNode</span> &#123;<br><br>    <span class="hljs-comment">// 节点 ID</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String id;<br><br>    <span class="hljs-comment">// 节点名称</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String name;<br><br>    <span class="hljs-comment">// 节点类型</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> NodeType type;<br><br>    <span class="hljs-comment">// 执行器（对于 ACTION 类型）</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Function&lt;WorkflowContext, String&gt; executor;<br><br>    <span class="hljs-comment">// 条件判断（对于 CONDITION 类型）</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Function&lt;WorkflowContext, String&gt; condition;<br><br>    <span class="hljs-comment">// 节点描述</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String description;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 节点类型</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">NodeType</span> &#123;<br>        START,      <span class="hljs-comment">// 开始</span><br>        ACTION,     <span class="hljs-comment">// 执行动作</span><br>        CONDITION,  <span class="hljs-comment">// 条件判断</span><br>        PARALLEL,   <span class="hljs-comment">// 并行分支</span><br>        JOIN,       <span class="hljs-comment">// 并行汇合</span><br>        END         <span class="hljs-comment">// 结束</span><br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建动作节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> WorkflowNode <span class="hljs-title function_">action</span><span class="hljs-params">(String id, String name,</span><br><span class="hljs-params">                                      Function&lt;WorkflowContext, String&gt; executor)</span> &#123;<br>        <span class="hljs-keyword">return</span> WorkflowNode.builder()<br>            .id(id)<br>            .name(name)<br>            .type(NodeType.ACTION)<br>            .executor(executor)<br>            .build();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建条件节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> WorkflowNode <span class="hljs-title function_">condition</span><span class="hljs-params">(String id, String name,</span><br><span class="hljs-params">                                         Function&lt;WorkflowContext, String&gt; condition)</span> &#123;<br>        <span class="hljs-keyword">return</span> WorkflowNode.builder()<br>            .id(id)<br>            .name(name)<br>            .type(NodeType.CONDITION)<br>            .condition(condition)<br>            .build();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建开始/结束节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> WorkflowNode <span class="hljs-title function_">start</span><span class="hljs-params">(String id)</span> &#123;<br>        <span class="hljs-keyword">return</span> WorkflowNode.builder()<br>            .id(id)<br>            .name(<span class="hljs-string">&quot;Start&quot;</span>)<br>            .type(NodeType.START)<br>            .build();<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> WorkflowNode <span class="hljs-title function_">end</span><span class="hljs-params">(String id)</span> &#123;<br>        <span class="hljs-keyword">return</span> WorkflowNode.builder()<br>            .id(id)<br>            .name(<span class="hljs-string">&quot;End&quot;</span>)<br>            .type(NodeType.END)<br>            .build();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="9-2-3-工作流上下文"><a href="#9-2-3-工作流上下文" class="headerlink" title="9.2.3 工作流上下文"></a>9.2.3 工作流上下文</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.workflow;<br><br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.HashMap;<br><span class="hljs-keyword">import</span> java.util.Map;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 工作流执行上下文</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">WorkflowContext</span> &#123;<br><br>    <span class="hljs-comment">// 工作流 ID</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> String workflowId;<br><br>    <span class="hljs-comment">// 输入数据</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Object&gt; inputs;<br><br>    <span class="hljs-comment">// 输出数据</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Object&gt; outputs;<br><br>    <span class="hljs-comment">// 执行日志</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> StringBuilder logs;<br><br>    <span class="hljs-comment">// 变量存储</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Object&gt; variables;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">WorkflowContext</span><span class="hljs-params">(String workflowId)</span> &#123;<br>        <span class="hljs-built_in">this</span>.workflowId = workflowId;<br>        <span class="hljs-built_in">this</span>.inputs = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.outputs = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        <span class="hljs-built_in">this</span>.logs = <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();<br>        <span class="hljs-built_in">this</span>.variables = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 添加输入</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> WorkflowContext <span class="hljs-title function_">withInput</span><span class="hljs-params">(String key, Object value)</span> &#123;<br>        inputs.put(key, value);<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">this</span>;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取输入</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> &lt;T&gt; T <span class="hljs-title function_">getInput</span><span class="hljs-params">(String key)</span> &#123;<br>        <span class="hljs-keyword">return</span> (T) inputs.get(key);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 设置输出</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">setOutput</span><span class="hljs-params">(String key, Object value)</span> &#123;<br>        outputs.put(key, value);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 记录日志</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">log</span><span class="hljs-params">(String message)</span> &#123;<br>        logs.append(<span class="hljs-string">&quot;[&quot;</span>).append(System.currentTimeMillis() % <span class="hljs-number">1000000</span>).append(<span class="hljs-string">&quot;ms] &quot;</span>)<br>            .append(message).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>        System.out.println(message);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 设置变量</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">setVariable</span><span class="hljs-params">(String key, Object value)</span> &#123;<br>        variables.put(key, value);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取变量</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-meta">@SuppressWarnings(&quot;unchecked&quot;)</span><br>    <span class="hljs-keyword">public</span> &lt;T&gt; T <span class="hljs-title function_">getVariable</span><span class="hljs-params">(String key)</span> &#123;<br>        <span class="hljs-keyword">return</span> (T) variables.get(key);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 获取执行日志</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">getExecutionLog</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> logs.toString();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="9-2-4-工作流引擎"><a href="#9-2-4-工作流引擎" class="headerlink" title="9.2.4 工作流引擎"></a>9.2.4 工作流引擎</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.workflow;<br><br><span class="hljs-keyword">import</span> java.util.*;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 工作流引擎</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">WorkflowEngine</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> Map&lt;String, Workflow&gt; workflows;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">WorkflowEngine</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.workflows = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 注册工作流</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">registerWorkflow</span><span class="hljs-params">(Workflow workflow)</span> &#123;<br>        workflows.put(workflow.getId(), workflow);<br>        System.out.println(<span class="hljs-string">&quot;已注册工作流：&quot;</span> + workflow.getName());<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行工作流</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> WorkflowContext <span class="hljs-title function_">execute</span><span class="hljs-params">(String workflowId, Map&lt;String, Object&gt; inputs)</span> &#123;<br>        <span class="hljs-type">Workflow</span> <span class="hljs-variable">workflow</span> <span class="hljs-operator">=</span> workflows.get(workflowId);<br>        <span class="hljs-keyword">if</span> (workflow == <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;未知工作流：&quot;</span> + workflowId);<br>        &#125;<br><br>        System.out.println(<span class="hljs-string">&quot;╔══════════════════════════════════════════════╗&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║  执行工作流：&quot;</span> + workflow.getName());<br>        System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br><br>        <span class="hljs-type">WorkflowContext</span> <span class="hljs-variable">context</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">WorkflowContext</span>(workflowId);<br>        inputs.forEach(context::withInput);<br><br>        <span class="hljs-comment">// 从开始节点执行</span><br>        executeNode(workflow, context, workflow.getStartNode());<br><br>        <span class="hljs-keyword">return</span> context;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">executeNode</span><span class="hljs-params">(Workflow workflow, WorkflowContext context, String nodeId)</span> &#123;<br>        <span class="hljs-keyword">if</span> (nodeId == <span class="hljs-literal">null</span> || nodeId.equals(workflow.getEndNode())) &#123;<br>            context.log(<span class="hljs-string">&quot;工作流执行完成&quot;</span>);<br>            <span class="hljs-keyword">return</span>;<br>        &#125;<br><br>        <span class="hljs-type">WorkflowNode</span> <span class="hljs-variable">node</span> <span class="hljs-operator">=</span> findNode(workflow, nodeId);<br>        <span class="hljs-keyword">if</span> (node == <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">IllegalArgumentException</span>(<span class="hljs-string">&quot;未知节点：&quot;</span> + nodeId);<br>        &#125;<br><br>        context.log(<span class="hljs-string">&quot;执行节点：&quot;</span> + node.getName() + <span class="hljs-string">&quot; (&quot;</span> + node.getType() + <span class="hljs-string">&quot;)&quot;</span>);<br><br>        <span class="hljs-comment">// 根据节点类型执行</span><br>        <span class="hljs-keyword">switch</span> (node.getType()) &#123;<br>            <span class="hljs-keyword">case</span> START:<br>                executeStartNode(workflow, context, node);<br>                <span class="hljs-keyword">break</span>;<br><br>            <span class="hljs-keyword">case</span> ACTION:<br>                executeActionNode(workflow, context, node);<br>                <span class="hljs-keyword">break</span>;<br><br>            <span class="hljs-keyword">case</span> CONDITION:<br>                executeConditionNode(workflow, context, node);<br>                <span class="hljs-keyword">break</span>;<br><br>            <span class="hljs-keyword">case</span> END:<br>                executeEndNode(workflow, context, node);<br>                <span class="hljs-keyword">break</span>;<br><br>            <span class="hljs-keyword">default</span>:<br>                context.log(<span class="hljs-string">&quot;未知节点类型：&quot;</span> + node.getType());<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行开始节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">executeStartNode</span><span class="hljs-params">(Workflow workflow, WorkflowContext context, WorkflowNode node)</span> &#123;<br>        List&lt;String&gt; nextNodes = workflow.getConnections().get(node.getId());<br>        <span class="hljs-keyword">if</span> (nextNodes != <span class="hljs-literal">null</span> &amp;&amp; !nextNodes.isEmpty()) &#123;<br>            executeNode(workflow, context, nextNodes.get(<span class="hljs-number">0</span>));<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行动作节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">executeActionNode</span><span class="hljs-params">(Workflow workflow, WorkflowContext context, WorkflowNode node)</span> &#123;<br>        <span class="hljs-keyword">if</span> (node.getExecutor() != <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> node.getExecutor().apply(context);<br>            context.setVariable(node.getId() + <span class="hljs-string">&quot;_result&quot;</span>, result);<br>        &#125;<br><br>        <span class="hljs-comment">// 执行下一个节点</span><br>        List&lt;String&gt; nextNodes = workflow.getConnections().get(node.getId());<br>        <span class="hljs-keyword">if</span> (nextNodes != <span class="hljs-literal">null</span> &amp;&amp; !nextNodes.isEmpty()) &#123;<br>            executeNode(workflow, context, nextNodes.get(<span class="hljs-number">0</span>));<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行条件节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">executeConditionNode</span><span class="hljs-params">(Workflow workflow, WorkflowContext context, WorkflowNode node)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">branch</span> <span class="hljs-operator">=</span> <span class="hljs-literal">null</span>;<br>        <span class="hljs-keyword">if</span> (node.getCondition() != <span class="hljs-literal">null</span>) &#123;<br>            branch = node.getCondition().apply(context);<br>        &#125;<br><br>        <span class="hljs-comment">// 根据条件结果选择分支</span><br>        List&lt;String&gt; nextNodes = workflow.getConnections().get(node.getId());<br>        <span class="hljs-keyword">if</span> (branch != <span class="hljs-literal">null</span> &amp;&amp; nextNodes != <span class="hljs-literal">null</span>) &#123;<br>            <span class="hljs-keyword">for</span> (String nextNode : nextNodes) &#123;<br>                <span class="hljs-keyword">if</span> (nextNode.equals(branch)) &#123;<br>                    executeNode(workflow, context, nextNode);<br>                    <span class="hljs-keyword">return</span>;<br>                &#125;<br>            &#125;<br>        &#125;<br><br>        <span class="hljs-comment">// 默认执行第一个分支</span><br>        <span class="hljs-keyword">if</span> (nextNodes != <span class="hljs-literal">null</span> &amp;&amp; !nextNodes.isEmpty()) &#123;<br>            executeNode(workflow, context, nextNodes.get(<span class="hljs-number">0</span>));<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行结束节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">executeEndNode</span><span class="hljs-params">(Workflow workflow, WorkflowContext context, WorkflowNode node)</span> &#123;<br>        context.log(<span class="hljs-string">&quot;到达结束节点&quot;</span>);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 查找节点</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> WorkflowNode <span class="hljs-title function_">findNode</span><span class="hljs-params">(Workflow workflow, String nodeId)</span> &#123;<br>        <span class="hljs-keyword">for</span> (WorkflowNode node : workflow.getNodes()) &#123;<br>            <span class="hljs-keyword">if</span> (node.getId().equals(nodeId)) &#123;<br>                <span class="hljs-keyword">return</span> node;<br>            &#125;<br>        &#125;<br>        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="9-3-实战：内容创作工作流"><a href="#9-3-实战：内容创作工作流" class="headerlink" title="9.3 实战：内容创作工作流"></a>9.3 实战：内容创作工作流</h2><h3 id="9-3-1-完整实现"><a href="#9-3-1-完整实现" class="headerlink" title="9.3.1 完整实现"></a>9.3.1 完整实现</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.practice;<br><br><span class="hljs-keyword">import</span> com.example.agent.workflow.*;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-keyword">import</span> java.util.HashMap;<br><span class="hljs-keyword">import</span> java.util.Map;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 实战：内容创作工作流</span><br><span class="hljs-comment"> *</span><br><span class="hljs-comment"> * 流程：</span><br><span class="hljs-comment"> * 1. 确定主题</span><br><span class="hljs-comment"> * 2. 收集资料</span><br><span class="hljs-comment"> * 3. 撰写初稿</span><br><span class="hljs-comment"> * 4. 审核质量</span><br><span class="hljs-comment"> * 5. 如果质量不达标 → 修改</span><br><span class="hljs-comment"> * 6. 如果质量达标 → 完成</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ContentCreationWorkflow</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> WorkflowEngine engine;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">ContentCreationWorkflow</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .build();<br><br>        <span class="hljs-built_in">this</span>.engine = <span class="hljs-keyword">new</span> <span class="hljs-title class_">WorkflowEngine</span>();<br>        createContentWorkflow();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建内容创作工作流</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">createContentWorkflow</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">Workflow</span> <span class="hljs-variable">workflow</span> <span class="hljs-operator">=</span> Workflow.builder(<span class="hljs-string">&quot;content-creation&quot;</span>, <span class="hljs-string">&quot;内容创作工作流&quot;</span>)<br>            .description(<span class="hljs-string">&quot;从主题到成品的完整内容创作流程&quot;</span>)<br><br>            <span class="hljs-comment">// 定义节点</span><br>            .addNode(WorkflowNode.start(<span class="hljs-string">&quot;start&quot;</span>))<br><br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;outline&quot;</span>, <span class="hljs-string">&quot;撰写大纲&quot;</span>, <span class="hljs-built_in">this</span>::createOutline))<br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;research&quot;</span>, <span class="hljs-string">&quot;收集资料&quot;</span>, <span class="hljs-built_in">this</span>::collectResearch))<br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;draft&quot;</span>, <span class="hljs-string">&quot;撰写初稿&quot;</span>, <span class="hljs-built_in">this</span>::writeDraft))<br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;review&quot;</span>, <span class="hljs-string">&quot;审核质量&quot;</span>, <span class="hljs-built_in">this</span>::reviewContent))<br><br>            .addNode(WorkflowNode.condition(<span class="hljs-string">&quot;quality-check&quot;</span>, <span class="hljs-string">&quot;质量检查&quot;</span>, <span class="hljs-built_in">this</span>::checkQuality))<br><br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;revise&quot;</span>, <span class="hljs-string">&quot;修改完善&quot;</span>, <span class="hljs-built_in">this</span>::reviseContent))<br>            .addNode(WorkflowNode.action(<span class="hljs-string">&quot;finalize&quot;</span>, <span class="hljs-string">&quot;最终定稿&quot;</span>, <span class="hljs-built_in">this</span>::finalizeContent))<br><br>            .addNode(WorkflowNode.end(<span class="hljs-string">&quot;end&quot;</span>))<br><br>            <span class="hljs-comment">// 定义连接</span><br>            .connect(<span class="hljs-string">&quot;start&quot;</span>, <span class="hljs-string">&quot;outline&quot;</span>)<br>            .connect(<span class="hljs-string">&quot;outline&quot;</span>, <span class="hljs-string">&quot;research&quot;</span>)<br>            .connect(<span class="hljs-string">&quot;research&quot;</span>, <span class="hljs-string">&quot;draft&quot;</span>)<br>            .connect(<span class="hljs-string">&quot;draft&quot;</span>, <span class="hljs-string">&quot;review&quot;</span>)<br>            .connect(<span class="hljs-string">&quot;review&quot;</span>, <span class="hljs-string">&quot;quality-check&quot;</span>)<br><br>            <span class="hljs-comment">// 条件分支</span><br>            .connect(<span class="hljs-string">&quot;quality-check&quot;</span>, <span class="hljs-string">&quot;revise&quot;</span>)    <span class="hljs-comment">// 质量不达标</span><br>            .connect(<span class="hljs-string">&quot;quality-check&quot;</span>, <span class="hljs-string">&quot;finalize&quot;</span>)   <span class="hljs-comment">// 质量达标</span><br><br>            .connect(<span class="hljs-string">&quot;revise&quot;</span>, <span class="hljs-string">&quot;review&quot;</span>)            <span class="hljs-comment">// 修改后重新审核</span><br>            .connect(<span class="hljs-string">&quot;finalize&quot;</span>, <span class="hljs-string">&quot;end&quot;</span>)<br><br>            .start(<span class="hljs-string">&quot;start&quot;</span>)<br>            .end(<span class="hljs-string">&quot;end&quot;</span>)<br><br>            .build();<br><br>        engine.registerWorkflow(workflow);<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建大纲</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">createOutline</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">topic</span> <span class="hljs-operator">=</span> context.getInput(<span class="hljs-string">&quot;topic&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;正在为《&quot;</span> + topic + <span class="hljs-string">&quot;》创建大纲...&quot;</span>);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请为以下主题创建一个详细的内容大纲：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            主题：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 包含 3-5 个主要章节</span><br><span class="hljs-string">            2. 每个章节有 2-3 个子要点</span><br><span class="hljs-string">            3. 结构清晰、逻辑连贯</span><br><span class="hljs-string"></span><br><span class="hljs-string">            大纲：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(topic);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">outline</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        context.setVariable(<span class="hljs-string">&quot;outline&quot;</span>, outline);<br>        <span class="hljs-keyword">return</span> outline;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 收集资料</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">collectResearch</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">topic</span> <span class="hljs-operator">=</span> context.getInput(<span class="hljs-string">&quot;topic&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;正在收集《&quot;</span> + topic + <span class="hljs-string">&quot;》的相关资料...&quot;</span>);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请为以下主题收集写作所需的背景资料：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            主题：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请提供：</span><br><span class="hljs-string">            1. 相关背景知识</span><br><span class="hljs-string">            2. 关键概念解释</span><br><span class="hljs-string">            3. 可能的案例或例子</span><br><span class="hljs-string">            4. 需要注意的要点</span><br><span class="hljs-string"></span><br><span class="hljs-string">            资料：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(topic);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">research</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        context.setVariable(<span class="hljs-string">&quot;research&quot;</span>, research);<br>        <span class="hljs-keyword">return</span> research;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 撰写初稿</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">writeDraft</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">topic</span> <span class="hljs-operator">=</span> context.getInput(<span class="hljs-string">&quot;topic&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">outline</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;outline&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">research</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;research&quot;</span>);<br><br>        System.out.println(<span class="hljs-string">&quot;正在撰写初稿...&quot;</span>);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请根据以下大纲和资料撰写文章初稿：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            主题：%s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            大纲：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            参考资料：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            要求：</span><br><span class="hljs-string">            1. 按照大纲结构写作</span><br><span class="hljs-string">            2. 内容充实、有深度</span><br><span class="hljs-string">            3. 语言流畅、易懂</span><br><span class="hljs-string">            4. 字数 1000 字左右</span><br><span class="hljs-string"></span><br><span class="hljs-string">            文章：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(topic, outline, research);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">draft</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        context.setVariable(<span class="hljs-string">&quot;draft&quot;</span>, draft);<br>        <span class="hljs-keyword">return</span> draft;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 审核内容</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">reviewContent</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">draft</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;draft&quot;</span>);<br><br>        System.out.println(<span class="hljs-string">&quot;正在审核内容质量...&quot;</span>);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请审核以下文章，从以下维度评分（每项 1-10 分）：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            1. 内容完整性</span><br><span class="hljs-string">            2. 逻辑清晰度</span><br><span class="hljs-string">            3. 语言流畅度</span><br><span class="hljs-string">            4. 信息准确性</span><br><span class="hljs-string"></span><br><span class="hljs-string">            文章：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            评分：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(draft);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">review</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        context.setVariable(<span class="hljs-string">&quot;review&quot;</span>, review);<br>        <span class="hljs-keyword">return</span> review;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 检查质量</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">checkQuality</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">review</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;review&quot;</span>);<br><br>        <span class="hljs-comment">// 简单判断：如果包含低分则修改</span><br>        <span class="hljs-keyword">if</span> (review.contains(<span class="hljs-string">&quot;5&quot;</span>) || review.contains(<span class="hljs-string">&quot;6&quot;</span>) || review.contains(<span class="hljs-string">&quot;低于&quot;</span>)) &#123;<br>            System.out.println(<span class="hljs-string">&quot;质量不达标，需要修改&quot;</span>);<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;revise&quot;</span>;<br>        &#125; <span class="hljs-keyword">else</span> &#123;<br>            System.out.println(<span class="hljs-string">&quot;质量达标，可以定稿&quot;</span>);<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;finalize&quot;</span>;<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 修改完善</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">reviseContent</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">draft</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;draft&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">review</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;review&quot;</span>);<br><br>        System.out.println(<span class="hljs-string">&quot;正在修改完善...&quot;</span>);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">            请根据以下审核意见修改文章：</span><br><span class="hljs-string"></span><br><span class="hljs-string">            原文：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            审核意见：</span><br><span class="hljs-string">            %s</span><br><span class="hljs-string"></span><br><span class="hljs-string">            请针对审核中提到的问题进行修改完善。</span><br><span class="hljs-string"></span><br><span class="hljs-string">            修改后的文章：</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>.formatted(draft, review);<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">revised</span> <span class="hljs-operator">=</span> model.generate(prompt);<br>        context.setVariable(<span class="hljs-string">&quot;draft&quot;</span>, revised);<br>        <span class="hljs-keyword">return</span> revised;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 最终定稿</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">private</span> String <span class="hljs-title function_">finalizeContent</span><span class="hljs-params">(WorkflowContext context)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">draft</span> <span class="hljs-operator">=</span> context.getVariable(<span class="hljs-string">&quot;draft&quot;</span>);<br>        <span class="hljs-type">String</span> <span class="hljs-variable">topic</span> <span class="hljs-operator">=</span> context.getInput(<span class="hljs-string">&quot;topic&quot;</span>);<br><br>        System.out.println(<span class="hljs-string">&quot;最终定稿...&quot;</span>);<br><br>        context.setOutput(<span class="hljs-string">&quot;finalContent&quot;</span>, draft);<br>        context.setOutput(<span class="hljs-string">&quot;topic&quot;</span>, topic);<br><br>        <span class="hljs-keyword">return</span> draft;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 执行内容创作</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">createContent</span><span class="hljs-params">(String topic)</span> &#123;<br>        Map&lt;String, Object&gt; inputs = <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();<br>        inputs.put(<span class="hljs-string">&quot;topic&quot;</span>, topic);<br><br>        <span class="hljs-type">WorkflowContext</span> <span class="hljs-variable">context</span> <span class="hljs-operator">=</span> engine.execute(<span class="hljs-string">&quot;content-creation&quot;</span>, inputs);<br><br>        System.out.println(<span class="hljs-string">&quot;\n╔══════════════════════════════════════════════╗&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;║         📝 内容创作完成                       ║&quot;</span>);<br>        System.out.println(<span class="hljs-string">&quot;╚══════════════════════════════════════════════╝&quot;</span>);<br><br>        <span class="hljs-keyword">return</span> context.getOutput(<span class="hljs-string">&quot;finalContent&quot;</span>);<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">ContentCreationWorkflow</span> <span class="hljs-variable">creator</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ContentCreationWorkflow</span>();<br><br>        <span class="hljs-type">String</span> <span class="hljs-variable">topic</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;如何高效学习&quot;</span>;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">content</span> <span class="hljs-operator">=</span> creator.createContent(topic);<br><br>        System.out.println(<span class="hljs-string">&quot;\n=== 最终内容 ===&quot;</span>);<br>        System.out.println(content);<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="9-4-本章小结"><a href="#9-4-本章小结" class="headerlink" title="9.4 本章小结"></a>9.4 本章小结</h2><h3 id="知识点回顾"><a href="#知识点回顾" class="headerlink" title="知识点回顾"></a>知识点回顾</h3><ul>
+<li>✅ 工作流设计模式</li>
+<li>✅ 工作流引擎实现</li>
+<li>✅ 条件分支与循环</li>
+<li>✅ 实战：内容创作工作流</li>
+</ul>
+<hr>
+<h2 id="9-5-课后作业"><a href="#9-5-课后作业" class="headerlink" title="9.5 课后作业"></a>9.5 课后作业</h2><ol>
+<li><p><strong>工作流设计</strong>：设计一个审批流程工作流</p>
+</li>
+<li><p><strong>并行执行</strong>：扩展引擎支持并行节点执行</p>
+</li>
+<li><p><strong>循环支持</strong>：实现循环节点类型</p>
+</li>
+<li><p><strong>可视化</strong>：设计工作流的图形化表示</p>
+</li>
+<li><p><strong>持久化</strong>：实现工作流定义的文件存储</p>
+</li>
+</ol>
+<hr>
+<h2 id="9-6-下章预告"><a href="#9-6-下章预告" class="headerlink" title="9.6 下章预告"></a>9.6 下章预告</h2><p>下一章我们将学习 <strong>可观测性与调试优化</strong>：</p>
+<ul>
+<li>📊 Agent 行为追踪</li>
+<li>📈 性能监控</li>
+<li>💰 Token 成本分析</li>
+<li>🔧 实战：搭建 Agent 监控面板</li>
+</ul>
+<hr>
+<p><strong>💡 学习建议</strong>：工作流是企业级 Agent 系统的核心，建议理解每种模式的适用场景，根据业务需求设计合适的工作流！</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" class="category-chain-item">Agent 应用开发</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Agent/" class="print-no-link">#Agent</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Agent 工作流与任务编排</div>
+      <div>https://c-onstantine.github.io/2025/08/30/Agent-工作流与任务编排/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年8月30日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>10 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/22/Agent-技术概览与基础概念/">Agent 技术概览与基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/23/开发环境搭建与第一个-Agent/">开发环境搭建与第一个 Agent</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/24/大模型接入与-Prompt-工程/">大模型接入与 Prompt 工程</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/25/Agent-核心架构与规划能力/">Agent 核心架构与规划能力</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/26/记忆系统与上下文管理/">记忆系统与上下文管理</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/27/工具调用与-Function-Calling/">工具调用与 Function Calling</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/28/RAG-检索增强生成/">RAG 检索增强生成</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/29/多-Agent-协作系统/">多 Agent 协作系统</a></li><li class="is-current"><span class="kk-series-index">09</span><span class="kk-series-current">Agent 工作流与任务编排</span></li><li class=""><span class="kk-series-index">10</span><a href="/2025/08/31/可观测性与调试优化/">可观测性与调试优化</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/31/可观测性与调试优化/">可观测性与调试优化</a><time>08-31</time></li><li><a href="/2025/08/29/多-Agent-协作系统/">多 Agent 协作系统</a><time>08-29</time></li><li><a href="/2025/08/28/RAG-检索增强生成/">RAG 检索增强生成</a><time>08-28</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/08/31/%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E4%B8%8E%E8%B0%83%E8%AF%95%E4%BC%98%E5%8C%96/" title="可观测性与调试优化">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">可观测性与调试优化</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/08/29/%E5%A4%9A-Agent-%E5%8D%8F%E4%BD%9C%E7%B3%BB%E7%BB%9F/" title="多 Agent 协作系统">
+                        <span class="hidden-mobile">多 Agent 协作系统</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
