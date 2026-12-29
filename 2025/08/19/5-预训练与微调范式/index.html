@@ -472,7 +472,7 @@
             <h1 id="seo-header">5-预训练与微调范式</h1>
             
             
-              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/大模型微调/">大模型微调</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">5-预训练与微调范式</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/大模型微调/">系列 · 大模型微调</a><span class="kk-series-meta">共 8 篇 · 第 4 篇</span></div><div class="markdown-body">
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/大模型微调/">大模型微调</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">5-预训练与微调范式</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/大模型微调/">系列 · 大模型微调</a><span class="kk-series-meta">共 8 篇 · 第 5 篇</span></div><div class="markdown-body">
                 
                 <h1 id="05-预训练与微调范式"><a href="#05-预训练与微调范式" class="headerlink" title="05-预训练与微调范式"></a>05-预训练与微调范式</h1><p>现代大语言模型的训练遵循”预训练 + 微调”的两阶段范式。理解这一范式对于掌握微调技术至关重要。</p>
 <h2 id="5-1-预训练：构建通用知识"><a href="#5-1-预训练：构建通用知识" class="headerlink" title="5.1 预训练：构建通用知识"></a>5.1 预训练：构建通用知识</h2><h3 id="什么是预训练"><a href="#什么是预训练" class="headerlink" title="什么是预训练"></a>什么是预训练</h3><p>预训练是在海量无标注文本上，让模型学习语言的通用规律和知识。</p>
@@ -653,18 +653,18 @@
 <hr>
 <h2 id="5-7-微调的典型流程"><a href="#5-7-微调的典型流程" class="headerlink" title="5.7 微调的典型流程"></a>5.7 微调的典型流程</h2><pre class="mermaid">graph TD
     subgraph S1["第一阶段：准备"]
-        A1["选择基础模型<br/>Qwen3-7B"] --> A2["收集数据<br/>领域数据"] --> A3["数据预处理<br/>格式转换"]
+        A1["选择基础模型&lt;br/&gt;Qwen3-7B"] --&gt; A2["收集数据&lt;br/&gt;领域数据"] --&gt; A3["数据预处理&lt;br/&gt;格式转换"]
     end
     subgraph S2["第二阶段：训练"]
-        B1["配置训练参数<br/>LR, BS, etc"] --> B2["启动训练<br/>LoRA/SFT"] --> B3["监控指标<br/>Loss, Eval"]
+        B1["配置训练参数&lt;br/&gt;LR, BS, etc"] --&gt; B2["启动训练&lt;br/&gt;LoRA/SFT"] --&gt; B3["监控指标&lt;br/&gt;Loss, Eval"]
     end
     subgraph S3["第三阶段：评估"]
-        C1["人工评估<br/>质量检查"] --> C2["自动评估<br/>Benchmark"] --> C3["问题定位<br/>迭代优化"]
+        C1["人工评估&lt;br/&gt;质量检查"] --&gt; C2["自动评估&lt;br/&gt;Benchmark"] --&gt; C3["问题定位&lt;br/&gt;迭代优化"]
     end
     subgraph S4["第四阶段：部署"]
-        D1["模型合并<br/>LoRA合并"] --> D2["量化压缩<br/>4-bit/8-bit"] --> D3["部署上线<br/>vLLM/Ollama"]
+        D1["模型合并&lt;br/&gt;LoRA合并"] --&gt; D2["量化压缩&lt;br/&gt;4-bit/8-bit"] --&gt; D3["部署上线&lt;br/&gt;vLLM/Ollama"]
     end
-    S1 --> S2 --> S3 --> S4</pre>
+    S1 --&gt; S2 --&gt; S3 --&gt; S4</pre>
 
 <hr>
 <h2 id="本章小结"><a href="#本章小结" class="headerlink" title="本章小结"></a>本章小结</h2><table>
@@ -800,13 +800,13 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class="is-current"><span class="kk-series-index">04</span><span class="kk-series-current">5-预训练与微调范式</span></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li><li><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class="is-current"><span class="kk-series-index">05</span><span class="kk-series-current">5-预训练与微调范式</span></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li><li><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     
-                      <a href="/2025/08/20/7-LoRA%20%E5%8E%9F%E7%90%86%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC/" title="7-LoRA 原理与数学推导">
+                      <a href="/2025/08/19/4-Transformer%E6%9E%B6%E6%9E%84%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90/" title="4-Transformer架构深度解析">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">7-LoRA 原理与数学推导</span>
+                        <span class="hidden-mobile">4-Transformer架构深度解析</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -814,8 +814,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2025/08/19/4-Transformer%E6%9E%B6%E6%9E%84%E6%B7%B1%E5%BA%A6%E8%A7%A3%E6%9E%90/" title="4-Transformer架构深度解析">
-                        <span class="hidden-mobile">4-Transformer架构深度解析</span>
+                      <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" title="6-全参数微调">
+                        <span class="hidden-mobile">6-全参数微调</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

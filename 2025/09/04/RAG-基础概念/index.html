@@ -27,7 +27,7 @@
 <meta property="og:description" content="RAG（Retrieval-Augmented Generation，检索增强生成） 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关…">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2025-09-04T09:58:00.000Z">
-<meta property="article:modified_time" content="2026-12-29T03:17:16.520Z">
+<meta property="article:modified_time" content="2026-12-29T03:54:02.335Z">
 <meta property="article:author" content="kk">
 <meta property="article:tag" content="RAG">
 <meta property="article:tag" content="向量数据库">
@@ -537,23 +537,23 @@
 <p><strong>一个类比的边界。</strong> 常把 RAG 比作”开卷考试”：闭卷靠记忆，开卷靠翻书。这个类比能帮你抓住”用外部资料替代参数记忆”这层，但它会误导两点：开卷考试里学生知道该翻哪一页，而检索器经常翻错页；开卷考试里书是权威的，而 RAG 检索到的片段可能过期、互相矛盾、甚至被注入恶意指令（第 24 章）。所以真实系统里，”检索质量”和”证据可信度”往往比”生成模型有多强”更决定最终效果。</p>
 <h3 id="1-1-4-RAG-的价值主张"><a href="#1-1-4-RAG-的价值主张" class="headerlink" title="1.1.4 RAG 的价值主张"></a>1.1.4 RAG 的价值主张</h3><pre class="mermaid">graph TD
     A[RAG 核心价值]
-    A --> B[准确性提升：基于真实数据生成，减少幻觉]
-    A --> C[时效性强：可接入实时数据源]
-    A --> D[可解释性好：提供信息来源，便于验证]
-    A --> E[成本效益：无需重新训练即可更新知识]
-    A --> F[数据安全：私有数据不出域，仅用于检索]</pre>
+    A --&gt; B["准确性提升：基于真实数据生成，减少幻觉"]
+    A --&gt; C["时效性强：可接入实时数据源"]
+    A --&gt; D["可解释性好：提供信息来源，便于验证"]
+    A --&gt; E["成本效益：无需重新训练即可更新知识"]
+    A --&gt; F["数据安全：私有数据不出域，仅用于检索"]</pre>
 
 <hr>
 <h2 id="1-2-RAG-的工作原理和核心组件"><a href="#1-2-RAG-的工作原理和核心组件" class="headerlink" title="1.2 RAG 的工作原理和核心组件"></a>1.2 RAG 的工作原理和核心组件</h2><h3 id="1-2-1-RAG-工作流程"><a href="#1-2-1-RAG-工作流程" class="headerlink" title="1.2.1 RAG 工作流程"></a>1.2.1 RAG 工作流程</h3><pre class="mermaid">graph LR
-    A[用户查询] --> B[查询处理]
-    B --> C[向量检索]
-    C --> D[文档召回]
-    D --> E[上下文构建]
-    E --> F[LLM 生成]
-    F --> G[回答输出]
-    B --> H[Embedding]
-    C --> I[向量数据库]
-    E --> J[Prompt 模板]</pre>
+    A[用户查询] --&gt; B[查询处理]
+    B --&gt; C[向量检索]
+    C --&gt; D[文档召回]
+    D --&gt; E[上下文构建]
+    E --&gt; F[LLM 生成]
+    F --&gt; G[回答输出]
+    B --&gt; H[Embedding]
+    C --&gt; I[向量数据库]
+    E --&gt; J[Prompt 模板]</pre>
 
 <h3 id="1-2-2-核心组件详解"><a href="#1-2-2-核心组件详解" class="headerlink" title="1.2.2 核心组件详解"></a>1.2.2 核心组件详解</h3><p>下面按”数据从哪来 → 怎么变成可检索的东西 → 怎么被找出来 → 怎么变成回答”的顺序拆。每一步我都写清楚三件事：<strong>它在解决什么问题、内部发生了什么、做错了会怎样</strong>。这三件事比记住组件名重要得多。</p>
 <h4 id="1️⃣-文档处理管道（Document-Pipeline）"><a href="#1️⃣-文档处理管道（Document-Pipeline）" class="headerlink" title="1️⃣ 文档处理管道（Document Pipeline）"></a>1️⃣ 文档处理管道（Document Pipeline）</h4><figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs">原始文档 → 清洗 → 分块 → Embedding → 向量存储<br></code></pre></td></tr></table></figure>
@@ -584,20 +584,20 @@
 </ul>
 <h3 id="1-2-3-技术架构图"><a href="#1-2-3-技术架构图" class="headerlink" title="1.2.3 技术架构图"></a>1.2.3 技术架构图</h3><pre class="mermaid">graph TD
     subgraph sg1["数据层"]
-        D1[文档库] --> D2[分块策略]
-        D2 --> D3[Embedding]
-        D3 --> D4[向量数据库]
+        D1[文档库] --&gt; D2[分块策略]
+        D2 --&gt; D3[Embedding]
+        D3 --&gt; D4[向量数据库]
     end
     subgraph sg2["检索层"]
-        R1[查询处理] --> R2[向量检索]
-        R2 --> R3[Rerank]
+        R1[查询处理] --&gt; R2[向量检索]
+        R2 --&gt; R3[Rerank]
     end
     subgraph sg3["生成层"]
-        G1[Prompt工程] --> G2[LLM生成]
-        G2 --> G3[后处理]
+        G1[Prompt工程] --&gt; G2[LLM生成]
+        G2 --&gt; G3[后处理]
     end
-    D3 --> R2
-    R3 --> G1</pre>
+    D3 --&gt; R2
+    R3 --&gt; G1</pre>
 
 <h3 id="1-2-4-把一次问答拆成数据：从字符串到回答的完整旅程"><a href="#1-2-4-把一次问答拆成数据：从字符串到回答的完整旅程" class="headerlink" title="1.2.4 把一次问答拆成数据：从字符串到回答的完整旅程"></a>1.2.4 把一次问答拆成数据：从字符串到回答的完整旅程</h3><p>组件图容易让人停在”框和箭头”的层面。真正建立起工程直觉，需要跟着一条数据走一遍，看见它在每一步变成什么形状、多大、花多少时间。</p>
 <p>假设你要给一份 100 页的产品手册做问答，文档约 20 万字。</p>
@@ -769,10 +769,10 @@
 <p>一个反直觉的点：<strong>微调常常让幻觉更严重</strong>。因为微调把”以自信语气作答”这种行为强化了，却没有同步注入事实校验能力。所以业界的常见组合不是”二选一”，而是”RAG 供事实 + 微调管风格”。</p>
 <h3 id="1-3-3-选择指南"><a href="#1-3-3-选择指南" class="headerlink" title="1.3.3 选择指南"></a>1.3.3 选择指南</h3><pre class="mermaid">graph TD
     A["需要最新/私有知识？"]
-    A -->|是| B[选择 RAG]
-    A -->|否| C["需要特定输出格式/风格？"]
-    C -->|是| D[选择 Fine-tuning]
-    C -->|否| E[选择 Prompt Engineering]</pre>
+    A --&gt;|是| B[选择 RAG]
+    A --&gt;|否| C["需要特定输出格式/风格？"]
+    C --&gt;|是| D[选择 Fine-tuning]
+    C --&gt;|否| E[选择 Prompt Engineering]</pre>
 
 <h3 id="1-3-4-组合使用策略"><a href="#1-3-4-组合使用策略" class="headerlink" title="1.3.4 组合使用策略"></a>1.3.4 组合使用策略</h3><p>在实际生产中，常常组合使用：</p>
 <figure class="highlight fix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs fix"><span class="hljs-attr">RAG + Prompt Engineering </span>=<span class="hljs-string"> 最常见的组合</span><br><span class="hljs-string">RAG + Fine-tuning = 领域专属 RAG 系统</span><br><span class="hljs-string">三者结合 = 企业级 AI 助手</span><br></code></pre></td></tr></table></figure>

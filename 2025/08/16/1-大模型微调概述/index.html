@@ -513,8 +513,8 @@
         P2["输出风格固定 难以定制化"]
         P3["知识有时效性限制"]
     end
-    Pre --> FT["微调训练<br/>特定数据"]
-    FT --> Post
+    Pre --&gt; FT["微调训练&lt;br/&gt;特定数据"]
+    FT --&gt; Post
     subgraph Post["微调后模型"]
         Q1["✓ 具备领域专业知识"]
         Q2["✓ 输出风格可定制"]
@@ -631,11 +631,11 @@
 </tr>
 </tbody></table>
 <h2 id="微调的工作流程"><a href="#微调的工作流程" class="headerlink" title="微调的工作流程"></a>微调的工作流程</h2><pre class="mermaid">graph TD
-    S1["1. 选择模型<br/>选择合适的预训练模型作为起点"] --> S2["2. 准备数据<br/>收集、清洗、格式化训练数据"]
-    S2 --> S3["3. 配置训练<br/>设置超参数、选择微调方法"]
-    S3 --> S4["4. 执行训练<br/>运行训练脚本，监控指标"]
-    S4 --> S5["5. 评估模型<br/>测试模型效果，调整优化"]
-    S5 --> S6["6. 部署应用<br/>导出模型，部署到生产环境"]</pre>
+    S1["1. 选择模型&lt;br/&gt;选择合适的预训练模型作为起点"] --&gt; S2["2. 准备数据&lt;br/&gt;收集、清洗、格式化训练数据"]
+    S2 --&gt; S3["3. 配置训练&lt;br/&gt;设置超参数、选择微调方法"]
+    S3 --&gt; S4["4. 执行训练&lt;br/&gt;运行训练脚本，监控指标"]
+    S4 --&gt; S5["5. 评估模型&lt;br/&gt;测试模型效果，调整优化"]
+    S5 --&gt; S6["6. 部署应用&lt;br/&gt;导出模型，部署到生产环境"]</pre>
 
 <h2 id="学习路线图"><a href="#学习路线图" class="headerlink" title="学习路线图"></a>学习路线图</h2><p>本教程将按以下顺序展开：</p>
 <figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><code class="hljs">基础篇<br>├── 第01章：大模型微调概述（本章）<br>├── 第02章：必备数学基础<br>├── 第03章：PyTorch 快速入门<br>└── 第04章：Transformer 架构深度解析<br>        │<br>        ▼<br>核心篇<br>├── 第05章：预训练与微调范式<br>├── 第06章：全参数微调<br>├── 第07章：LoRA 原理与数学推导<br>├── 第08章：QLoRA 量化微调<br>├── 第09章：DoRA 权重分解微调<br>└── 第10章：其他 PEFT 方法对比<br>        │<br>        ▼<br>实战篇<br>├── 第11章：环境搭建与云平台指南<br>├── 第12章：数据准备与格式处理<br>├── 第13章：实战：对话模型微调<br>├── 第14章：实战：垂直领域知识注入<br>└── 第15章：实战：代码生成模型微调<br>        │<br>        ▼<br>进阶篇<br>├── 第16章：RLHF 与 DPO 对齐技术<br>├── 第17章：多模态模型微调<br>├── 第18章：模型评估与效果分析<br>├── 第19章：分布式训练与 DeepSpeed<br>├── 第20章：模型部署与推理优化<br>└── 第21章：最佳实践与常见问题<br></code></pre></td></tr></table></figure>
@@ -742,7 +742,7 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class="is-current"><span class="kk-series-index">01</span><span class="kk-series-current">1-大模型微调概述</span></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a><time>08-17</time></li><li><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a><time>08-18</time></li><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class="is-current"><span class="kk-series-index">01</span><span class="kk-series-current">1-大模型微调概述</span></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a><time>08-17</time></li><li><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a><time>08-18</time></li><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     

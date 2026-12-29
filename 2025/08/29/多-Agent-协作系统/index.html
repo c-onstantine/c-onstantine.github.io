@@ -479,42 +479,42 @@
 <hr>
 <h2 id="8-1-多-Agent-架构模式"><a href="#8-1-多-Agent-架构模式" class="headerlink" title="8.1 多 Agent 架构模式"></a>8.1 多 Agent 架构模式</h2><h3 id="8-1-1-为什么需要多-Agent-协作"><a href="#8-1-1-为什么需要多-Agent-协作" class="headerlink" title="8.1.1 为什么需要多 Agent 协作"></a>8.1.1 为什么需要多 Agent 协作</h3><pre class="mermaid">graph TD
     A["单 Agent vs 多 Agent"]
-    A --> B["单 Agent 的局限性"]
-    A --> C["多 Agent 的优势"]
-    B --> B1["能力有限，难以胜任复杂任务"]
-    B --> B2["知识范围受限"]
-    B --> B3["无法同时执行多个任务"]
-    B --> B4["难以进行自我验证"]
-    C --> C1["专业化分工 - 每个 Agent 负责擅长的领域"]
-    C --> C2["并行执行 - 同时处理多个子任务"]
-    C --> C3["相互验证 - 多个 Agent 交叉检查减少错误"]
-    C --> C4["复杂任务分解 - 协作完成大型项目"]
-    A --> D["类比"]
-    D --> D1["单 Agent = 一个人单打独斗"]
-    D --> D2["多 Agent = 一个专业团队协同工作"]</pre>
+    A --&gt; B["单 Agent 的局限性"]
+    A --&gt; C["多 Agent 的优势"]
+    B --&gt; B1["能力有限，难以胜任复杂任务"]
+    B --&gt; B2["知识范围受限"]
+    B --&gt; B3["无法同时执行多个任务"]
+    B --&gt; B4["难以进行自我验证"]
+    C --&gt; C1["专业化分工 - 每个 Agent 负责擅长的领域"]
+    C --&gt; C2["并行执行 - 同时处理多个子任务"]
+    C --&gt; C3["相互验证 - 多个 Agent 交叉检查减少错误"]
+    C --&gt; C4["复杂任务分解 - 协作完成大型项目"]
+    A --&gt; D["类比"]
+    D --&gt; D1["单 Agent = 一个人单打独斗"]
+    D --&gt; D2["多 Agent = 一个专业团队协同工作"]</pre>
 
 <h3 id="8-1-2-多-Agent-架构模式"><a href="#8-1-2-多-Agent-架构模式" class="headerlink" title="8.1.2 多 Agent 架构模式"></a>8.1.2 多 Agent 架构模式</h3><pre class="mermaid">graph TD
     A["多 Agent 架构模式"]
 
-    A --> B["1&#46; 集中式 Manager-Worker"]
-    B --> B1["Manager 协调者/管理者"]
-    B1 --> B2["Worker 执行者"]
-    B1 --> B3["Worker 执行者"]
-    B1 --> B4["Worker 执行者"]
-    B --> B5["适用：任务分发、项目管理"]
+    A --&gt; B["1&amp;#46; 集中式 Manager-Worker"]
+    B --&gt; B1["Manager 协调者/管理者"]
+    B1 --&gt; B2["Worker 执行者"]
+    B1 --&gt; B3["Worker 执行者"]
+    B1 --&gt; B4["Worker 执行者"]
+    B --&gt; B5["适用：任务分发、项目管理"]
 
-    A --> C["2&#46; 流水线式 Pipeline"]
-    C --> C1["输入 --> A --> B --> C --> 输出"]
-    C --> C2["适用：内容创作、数据处理"]
+    A --&gt; C["2&amp;#46; 流水线式 Pipeline"]
+    C --&gt; C1["输入 --&gt; A --&gt; B --&gt; C --&gt; 输出"]
+    C --&gt; C2["适用：内容创作、数据处理"]
 
-    A --> D["3&#46; 讨论式 Debate"]
-    D --> D1["Agent A 与 Agent B 平等讨论"]
-    D1 --> D2["仲裁者 最终决策"]
-    D --> D3["适用：决策支持、方案评审"]
+    A --&gt; D["3&amp;#46; 讨论式 Debate"]
+    D --&gt; D1["Agent A 与 Agent B 平等讨论"]
+    D1 --&gt; D2["仲裁者 最终决策"]
+    D --&gt; D3["适用：决策支持、方案评审"]
 
-    A --> E["4&#46; 社区式 Community"]
-    E --> E1["A B C D E 网状协作"]
-    E --> E2["适用：开放性问题、创新任务"]</pre>
+    A --&gt; E["4&amp;#46; 社区式 Community"]
+    E --&gt; E1["A B C D E 网状协作"]
+    E --&gt; E2["适用：开放性问题、创新任务"]</pre>
 
 <hr>
 <h2 id="8-2-Agent-角色定义与分工"><a href="#8-2-Agent-角色定义与分工" class="headerlink" title="8.2 Agent 角色定义与分工"></a>8.2 Agent 角色定义与分工</h2><h3 id="8-2-1-角色定义框架"><a href="#8-2-1-角色定义框架" class="headerlink" title="8.2.1 角色定义框架"></a>8.2.1 角色定义框架</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.multiagent;<br><br><span class="hljs-keyword">import</span> lombok.Builder;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * Agent 角色定义</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-meta">@Builder</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AgentRole</span> &#123;<br><br>    <span class="hljs-comment">// 角色名称</span><br>    <span class="hljs-keyword">private</span> String name;<br><br>    <span class="hljs-comment">// 角色描述</span><br>    <span class="hljs-keyword">private</span> String description;<br><br>    <span class="hljs-comment">// 职责范围</span><br>    <span class="hljs-keyword">private</span> List&lt;String&gt; responsibilities;<br><br>    <span class="hljs-comment">// 可用工具/技能</span><br>    <span class="hljs-keyword">private</span> List&lt;String&gt; capabilities;<br><br>    <span class="hljs-comment">// 沟通风格</span><br>    <span class="hljs-keyword">private</span> String communicationStyle;<br><br>    <span class="hljs-comment">// System Prompt 模板</span><br>    <span class="hljs-keyword">private</span> String systemPrompt;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 创建角色的 System Prompt</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">buildSystemPrompt</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">StringBuilder</span> <span class="hljs-variable">sb</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">StringBuilder</span>();<br><br>        sb.append(<span class="hljs-string">&quot;你的角色：&quot;</span>).append(name).append(<span class="hljs-string">&quot;\n\n&quot;</span>);<br>        sb.append(<span class="hljs-string">&quot;角色描述：&quot;</span>).append(description).append(<span class="hljs-string">&quot;\n\n&quot;</span>);<br><br>        sb.append(<span class="hljs-string">&quot;你的职责：\n&quot;</span>);<br>        <span class="hljs-keyword">for</span> (String resp : responsibilities) &#123;<br>            sb.append(<span class="hljs-string">&quot;- &quot;</span>).append(resp).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>        &#125;<br><br>        sb.append(<span class="hljs-string">&quot;\n你的能力：\n&quot;</span>);<br>        <span class="hljs-keyword">for</span> (String cap : capabilities) &#123;<br>            sb.append(<span class="hljs-string">&quot;- &quot;</span>).append(cap).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>        &#125;<br><br>        <span class="hljs-keyword">if</span> (communicationStyle != <span class="hljs-literal">null</span>) &#123;<br>            sb.append(<span class="hljs-string">&quot;\n沟通风格：&quot;</span>).append(communicationStyle).append(<span class="hljs-string">&quot;\n&quot;</span>);<br>        &#125;<br><br>        <span class="hljs-keyword">return</span> sb.toString();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>

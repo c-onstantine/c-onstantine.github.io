@@ -529,8 +529,8 @@
 <h3 id="矩阵乘法"><a href="#矩阵乘法" class="headerlink" title="矩阵乘法"></a>矩阵乘法</h3><p>矩阵乘法是深度学习中最重要的运算。</p>
 <p><strong>规则</strong>：矩阵 A 的列数必须等于矩阵 B 的行数。</p>
 <pre class="mermaid">graph LR
-    A["A: (m × k)<br/>a₁₁ a₁₂<br/>a₂₁ a₂₂<br/>a₃₁ a₃₂"] -->|"×"| B["B: (k × n)<br/>b₁₁ b₁₂<br/>b₂₁ b₂₂"]
-    B -->|"="| C["C: (m × n)<br/>c₁₁ c₁₂<br/>c₂₁ c₂₂<br/>c₃₁ c₃₂"]</pre>
+    A["A: (m × k)&lt;br/&gt;a₁₁ a₁₂&lt;br/&gt;a₂₁ a₂₂&lt;br/&gt;a₃₁ a₃₂"] --&gt;|"×"| B["B: (k × n)&lt;br/&gt;b₁₁ b₁₂&lt;br/&gt;b₂₁ b₂₂"]
+    B --&gt;|"="| C["C: (m × n)&lt;br/&gt;c₁₁ c₁₂&lt;br/&gt;c₂₁ c₂₂&lt;br/&gt;c₃₁ c₃₂"]</pre>
 
 <p><strong>在大模型中的应用</strong>：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 线性层计算：Y = XW + b</span><br><span class="hljs-comment"># X: (batch_size, input_dim)</span><br><span class="hljs-comment"># W: (input_dim, output_dim)</span><br><span class="hljs-comment"># Y: (batch_size, output_dim)</span><br><br>Y = X @ W + b<br></code></pre></td></tr></table></figure>
@@ -563,7 +563,7 @@
         SL["震荡/发散"]
     end
 
-    Small --> Medium --> Large
+    Small --&gt; Medium --&gt; Large
 
     style Small fill:#FFC107,color:#000
     style Medium fill:#4CAF50,color:#fff
@@ -630,19 +630,19 @@
 
 <h3 id="神经网络的反向传播"><a href="#神经网络的反向传播" class="headerlink" title="神经网络的反向传播"></a>神经网络的反向传播</h3><pre class="mermaid">graph TD
     subgraph FWD["前向传播"]
-        X["输入 X"] --> L1["线性层1 W₁, b₁"]
-        L1 --> Act["激活 σ"]
-        Act --> L2["线性层2 W₂, b₂"]
-        L2 --> Y["输出 Ŷ"]
-        Y --> Loss["损失 L Ŷ, Y"]
+        X["输入 X"] --&gt; L1["线性层1 W₁, b₁"]
+        L1 --&gt; Act["激活 σ"]
+        Act --&gt; L2["线性层2 W₂, b₂"]
+        L2 --&gt; Y["输出 Ŷ"]
+        Y --&gt; Loss["损失 L Ŷ, Y"]
     end
     subgraph BWD["反向传播"]
-        DLW1["∂L/∂W₁"] --> DLW2["∂L/∂W₂"]
-        DLY["∂L/∂Ŷ"] --> DLW2
-        DLY2["∂L/∂Y"] --> DLY
-        DLS["∂L/∂σ"] --> DLW1
+        DLW1["∂L/∂W₁"] --&gt; DLW2["∂L/∂W₂"]
+        DLY["∂L/∂Ŷ"] --&gt; DLW2
+        DLY2["∂L/∂Y"] --&gt; DLY
+        DLS["∂L/∂σ"] --&gt; DLW1
     end
-    Loss --> DLY</pre>
+    Loss --&gt; DLY</pre>
 
 <hr>
 <h2 id="2-5-矩阵求导初步"><a href="#2-5-矩阵求导初步" class="headerlink" title="2.5 矩阵求导初步"></a>2.5 矩阵求导初步</h2><p>理解矩阵求导对于理解 LoRA 等方法至关重要。</p>
@@ -800,7 +800,7 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class="is-current"><span class="kk-series-index">02</span><span class="kk-series-current">2-必备数学基础</span></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a><time>08-18</time></li><li><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a><time>08-16</time></li><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class="is-current"><span class="kk-series-index">02</span><span class="kk-series-current">2-必备数学基础</span></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a><time>08-18</time></li><li><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a><time>08-16</time></li><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     

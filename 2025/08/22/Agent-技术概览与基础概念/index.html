@@ -481,11 +481,11 @@
 <hr>
 <h2 id="1-1-什么是-Agent"><a href="#1-1-什么是-Agent" class="headerlink" title="1.1 什么是 Agent"></a>1.1 什么是 Agent</h2><h3 id="1-1-1-Agent-的定义"><a href="#1-1-1-Agent-的定义" class="headerlink" title="1.1.1 Agent 的定义"></a>1.1.1 Agent 的定义</h3><p><strong>Agent（智能体）</strong> 是一种能够感知环境、进行推理、做出决策并执行行动的 AI 系统。</p>
 <pre class="mermaid">graph LR
-    A[感知 Perceive] --> B[思考 Think]
-    B --> C[行动 Act]
-    A1[输入信息] --> A
-    A1 --> B1[推理决策]
-    B1 --> C1[输出行动]</pre>
+    A[感知 Perceive] --&gt; B[思考 Think]
+    B --&gt; C[行动 Act]
+    A1[输入信息] --&gt; A
+    A1 --&gt; B1[推理决策]
+    B1 --&gt; C1[输出行动]</pre>
 
 <h3 id="1-1-2-Agent-的核心特征"><a href="#1-1-2-Agent-的核心特征" class="headerlink" title="1.1.2 Agent 的核心特征"></a>1.1.2 Agent 的核心特征</h3><table>
 <thead>
@@ -524,12 +524,12 @@
 <hr>
 <h2 id="1-2-Agent-与传统程序的区别"><a href="#1-2-Agent-与传统程序的区别" class="headerlink" title="1.2 Agent 与传统程序的区别"></a>1.2 Agent 与传统程序的区别</h2><h3 id="1-2-1-架构对比"><a href="#1-2-1-架构对比" class="headerlink" title="1.2.1 架构对比"></a>1.2.1 架构对比</h3><pre class="mermaid">graph TB
     subgraph sg1["传统程序"]
-        T1[明确输入] --> T2[确定逻辑]
-        T2 --> T3[确定输出]
+        T1[明确输入] --&gt; T2[确定逻辑]
+        T2 --&gt; T3[确定输出]
     end
     subgraph sg2["Agent"]
-        A1[模糊输入] --> A2[推理决策]
-        A2 --> A3[灵活输出]
+        A1[模糊输入] --&gt; A2[推理决策]
+        A2 --&gt; A3[灵活输出]
     end</pre>
 
 <h3 id="1-2-2-代码对比"><a href="#1-2-2-代码对比" class="headerlink" title="1.2.2 代码对比"></a>1.2.2 代码对比</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 传统程序：明确的规则</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TraditionalProgram</span> &#123;<br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String input)</span> &#123;<br>        <span class="hljs-keyword">if</span> (input.contains(<span class="hljs-string">&quot;你好&quot;</span>)) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;您好！有什么可以帮助您的？&quot;</span>;<br>        &#125; <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (input.contains(<span class="hljs-string">&quot;价格&quot;</span>)) &#123;<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;产品价格为 99 元&quot;</span>;<br>        &#125;<br>        <span class="hljs-comment">// 需要穷举所有可能的情况</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;我不明白您的意思&quot;</span>;<br>    &#125;<br>&#125;<br><br><span class="hljs-comment">// Agent 程序：基于大模型的推理</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AgentProgram</span> &#123;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">AgentProgram</span><span class="hljs-params">(ChatLanguageModel model)</span> &#123;<br>        <span class="hljs-built_in">this</span>.model = model;<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">process</span><span class="hljs-params">(String userRequest)</span> &#123;<br>        <span class="hljs-comment">// 将任务交给 AI 处理，Agent 自主决定如何回应</span><br>        <span class="hljs-type">String</span> <span class="hljs-variable">prompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位客服助手，请回复用户：&quot;</span> + userRequest;<br>        <span class="hljs-keyword">return</span> model.generate(prompt);<br>    &#125;<br>    <span class="hljs-comment">// 无需穷举规则，Agent 能理解并回复未见过的请求</span><br>&#125;<br></code></pre></td></tr></table></figure>
@@ -570,10 +570,10 @@
 </tbody></table>
 <hr>
 <h2 id="1-3-Agent-的核心能力"><a href="#1-3-Agent-的核心能力" class="headerlink" title="1.3 Agent 的核心能力"></a>1.3 Agent 的核心能力</h2><h3 id="1-3-1-能力架构图"><a href="#1-3-1-能力架构图" class="headerlink" title="1.3.1 能力架构图"></a>1.3.1 能力架构图</h3><pre class="mermaid">graph TD
-    A["感知能力 Perception<br/>理解自然语言 / 解析文档 / 识别意图"]
-    A --> B["规划能力 Planning<br/>任务分解 / 目标设定 / 策略选择 / 自我反思"]
-    B --> C["行动能力 Action<br/>工具调用 / API访问 / 文件操作 / 数据库交互"]
-    C --> D["记忆能力 Memory<br/>短期记忆 / 长期记忆 / 知识检索"]</pre>
+    A["感知能力 Perception&lt;br/&gt;理解自然语言 / 解析文档 / 识别意图"]
+    A --&gt; B["规划能力 Planning&lt;br/&gt;任务分解 / 目标设定 / 策略选择 / 自我反思"]
+    B --&gt; C["行动能力 Action&lt;br/&gt;工具调用 / API访问 / 文件操作 / 数据库交互"]
+    C --&gt; D["记忆能力 Memory&lt;br/&gt;短期记忆 / 长期记忆 / 知识检索"]</pre>
 
 <h3 id="1-3-2-感知能力详解"><a href="#1-3-2-感知能力详解" class="headerlink" title="1.3.2 感知能力详解"></a>1.3.2 感知能力详解</h3><p>Agent 通过感知能力理解世界：</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">// 感知示例：理解用户意图</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PerceptionDemo</span> &#123;<br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">userInput</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;我想知道上个月的销售额，帮我整理成表格&quot;</span>;<br><br>        <span class="hljs-comment">// Agent 能理解：</span><br>        <span class="hljs-comment">// 1. 时间范围：上个月</span><br>        <span class="hljs-comment">// 2. 数据类型：销售额</span><br>        <span class="hljs-comment">// 3. 操作：查询 + 整理</span><br>        <span class="hljs-comment">// 4. 输出格式：表格</span><br><br>        <span class="hljs-comment">// 传统程序需要明确解析每个要素</span><br>        <span class="hljs-comment">// Agent 可以直接理解并执行</span><br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
@@ -587,14 +587,14 @@
 <h3 id="1-3-5-记忆能力详解"><a href="#1-3-5-记忆能力详解" class="headerlink" title="1.3.5 记忆能力详解"></a>1.3.5 记忆能力详解</h3><p>记忆能力让 Agent 更智能：</p>
 <pre class="mermaid">graph LR
     subgraph sg3["短期记忆"]
-        SM["对话历史<br/>上下文信息<br/>临时状态"]
+        SM["对话历史&lt;br/&gt;上下文信息&lt;br/&gt;临时状态"]
     end
     subgraph sg4["长期记忆"]
-        LM["向量数据库<br/>知识库<br/>用户画像"]
+        LM["向量数据库&lt;br/&gt;知识库&lt;br/&gt;用户画像"]
     end
-    SM <-->|同步| LM
-    SM --> SM2["存储在内存中<br/>快速访问"]
-    LM --> LM2["存储在向量数据库中<br/>语义检索"]</pre>
+    SM &lt;--&gt;|同步| LM
+    SM --&gt; SM2["存储在内存中&lt;br/&gt;快速访问"]
+    LM --&gt; LM2["存储在向量数据库中&lt;br/&gt;语义检索"]</pre>
 
 <hr>
 <h2 id="1-4-Agent-应用场景与商业模式"><a href="#1-4-Agent-应用场景与商业模式" class="headerlink" title="1.4 Agent 应用场景与商业模式"></a>1.4 Agent 应用场景与商业模式</h2><h3 id="1-4-1-企业级应用场景"><a href="#1-4-1-企业级应用场景" class="headerlink" title="1.4.1 企业级应用场景"></a>1.4.1 企业级应用场景</h3><table>
@@ -637,26 +637,26 @@
 </tr>
 </tbody></table>
 <h3 id="1-4-2-个人应用场景"><a href="#1-4-2-个人应用场景" class="headerlink" title="1.4.2 个人应用场景"></a>1.4.2 个人应用场景</h3><pre class="mermaid">graph LR
-    A["学习助手<br/>答疑解惑 / 资料整理 / 学习规划"]
-    B["日程管理<br/>会议安排 / 提醒设置 / 优先级排序"]
-    C["理财顾问<br/>投资分析 / 预算规划 / 风险评估"]
-    D["旅行规划<br/>行程制定 / 预订推荐 / 攻略生成"]
-    E["健康管家<br/>健康记录 / 用药提醒 / 运动计划"]
-    F["邮件助手<br/>自动回复 / 分类整理 / 优先级筛选"]</pre>
+    A["学习助手&lt;br/&gt;答疑解惑 / 资料整理 / 学习规划"]
+    B["日程管理&lt;br/&gt;会议安排 / 提醒设置 / 优先级排序"]
+    C["理财顾问&lt;br/&gt;投资分析 / 预算规划 / 风险评估"]
+    D["旅行规划&lt;br/&gt;行程制定 / 预订推荐 / 攻略生成"]
+    E["健康管家&lt;br/&gt;健康记录 / 用药提醒 / 运动计划"]
+    F["邮件助手&lt;br/&gt;自动回复 / 分类整理 / 优先级筛选"]</pre>
 
 <h3 id="1-4-3-商业模式分析"><a href="#1-4-3-商业模式分析" class="headerlink" title="1.4.3 商业模式分析"></a>1.4.3 商业模式分析</h3><pre class="mermaid">graph TD
-    A["1&#46; SaaS 订阅模式<br/>按月/年收费 / 按用户数阶梯定价<br/>例：客服 Agent 99元/月/座席"]
-    B["2&#46; 按量付费模式<br/>按 Token 消耗收费 / 按任务完成数收费<br/>例：每完成一次数据分析 1元"]
-    C["3&#46; 私有化部署<br/>一次性买断 + 年服务费 / 定制化开发<br/>例：企业知识库 Agent 50万起"]
-    D["4&#46; 平台抽成模式<br/>Agent 市场抽成 / 技能插件销售分成<br/>例：GPTs Store 抽成 20%"]</pre>
+    A["1&amp;#46; SaaS 订阅模式&lt;br/&gt;按月/年收费 / 按用户数阶梯定价&lt;br/&gt;例：客服 Agent 99元/月/座席"]
+    B["2&amp;#46; 按量付费模式&lt;br/&gt;按 Token 消耗收费 / 按任务完成数收费&lt;br/&gt;例：每完成一次数据分析 1元"]
+    C["3&amp;#46; 私有化部署&lt;br/&gt;一次性买断 + 年服务费 / 定制化开发&lt;br/&gt;例：企业知识库 Agent 50万起"]
+    D["4&amp;#46; 平台抽成模式&lt;br/&gt;Agent 市场抽成 / 技能插件销售分成&lt;br/&gt;例：GPTs Store 抽成 20%"]</pre>
 
 <hr>
 <h2 id="1-5-Java-工程师的优势与转型路径"><a href="#1-5-Java-工程师的优势与转型路径" class="headerlink" title="1.5 Java 工程师的优势与转型路径"></a>1.5 Java 工程师的优势与转型路径</h2><h3 id="1-5-1-Java-工程师的独特优势"><a href="#1-5-1-Java-工程师的独特优势" class="headerlink" title="1.5.1 Java 工程师的独特优势"></a>1.5.1 Java 工程师的独特优势</h3><pre class="mermaid">graph TD
-    A["工程化能力强<br/>熟悉大型系统架构，能设计可扩展的 Agent 系统"]
-    B["企业级开发经验<br/>理解企业需求，能开发符合生产标准的 Agent"]
-    C["生态工具熟悉<br/>Spring、微服务等经验可直接用于 Agent 开发"]
-    D["性能优化能力<br/>高并发、分布式经验帮助优化 Agent 性能"]
-    E["安全合规意识<br/>企业级安全、合规经验保障 Agent 可靠性"]</pre>
+    A["工程化能力强&lt;br/&gt;熟悉大型系统架构，能设计可扩展的 Agent 系统"]
+    B["企业级开发经验&lt;br/&gt;理解企业需求，能开发符合生产标准的 Agent"]
+    C["生态工具熟悉&lt;br/&gt;Spring、微服务等经验可直接用于 Agent 开发"]
+    D["性能优化能力&lt;br/&gt;高并发、分布式经验帮助优化 Agent 性能"]
+    E["安全合规意识&lt;br/&gt;企业级安全、合规经验保障 Agent 可靠性"]</pre>
 
 <h3 id="1-5-2-技能转型映射"><a href="#1-5-2-技能转型映射" class="headerlink" title="1.5.2 技能转型映射"></a>1.5.2 技能转型映射</h3><table>
 <thead>
@@ -697,10 +697,10 @@
 <h3 id="1-5-3-学习路径建议"><a href="#1-5-3-学习路径建议" class="headerlink" title="1.5.3 学习路径建议"></a>1.5.3 学习路径建议</h3><figure class="highlight subunit"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs subunit">第 1 阶段：基础入门（1<span class="hljs-string">-2</span> 周）<br>├── 理解 Agent 概念<br>├── 搭建开发环境<br>├── 掌握 Prompt 工程<br>└── 完成简单 Agent Demo<br><br>第 2 阶段：核心能力（2<span class="hljs-string">-3</span> 周）<br>├── 学习规划能力实现<br>├── 掌握工具调用<br>├── 实现记忆系统<br>└── 完成 RAG 项目<br><br>第 3 阶段：进阶提升（2<span class="hljs-string">-3</span> 周）<br>├── 多 Agent 协作<br>├── 工作流编排<br>├── 性能优化<br>└── 企业级框架<br><br>第 4 阶段：实战项目（2<span class="hljs-string">-3</span> 周）<br>├── 综合实战项目<br>├── 产品化思维<br>├── 部署上线<br>└── 持续优化<br></code></pre></td></tr></table></figure>
 
 <h3 id="1-5-4-职业发展方向"><a href="#1-5-4-职业发展方向" class="headerlink" title="1.5.4 职业发展方向"></a>1.5.4 职业发展方向</h3><pre class="mermaid">graph TD
-    A["初级 Agent 开发工程师<br/>能开发单功能 Agent / 掌握基本 API 使用<br/>薪资：15-25k"]
-    A --> B["中级 Agent 开发工程师<br/>独立设计 Agent 架构 / 掌握 RAG、多 Agent 等进阶技能<br/>薪资：25-40k"]
-    B --> C["高级 Agent 架构师<br/>设计企业级 Agent 平台 / 技术选型与团队管理<br/>薪资：40-70k"]
-    C --> D["AI 产品总监/CTO<br/>AI 产品战略规划 / 技术商业决策<br/>薪资：70k+ + 股权"]</pre>
+    A["初级 Agent 开发工程师&lt;br/&gt;能开发单功能 Agent / 掌握基本 API 使用&lt;br/&gt;薪资：15-25k"]
+    A --&gt; B["中级 Agent 开发工程师&lt;br/&gt;独立设计 Agent 架构 / 掌握 RAG、多 Agent 等进阶技能&lt;br/&gt;薪资：25-40k"]
+    B --&gt; C["高级 Agent 架构师&lt;br/&gt;设计企业级 Agent 平台 / 技术选型与团队管理&lt;br/&gt;薪资：40-70k"]
+    C --&gt; D["AI 产品总监/CTO&lt;br/&gt;AI 产品战略规划 / 技术商业决策&lt;br/&gt;薪资：70k+ + 股权"]</pre>
 
 <hr>
 <h2 id="1-6-实战案例：认识你的第一个-Agent"><a href="#1-6-实战案例：认识你的第一个-Agent" class="headerlink" title="1.6 实战案例：认识你的第一个 Agent"></a>1.6 实战案例：认识你的第一个 Agent</h2><h3 id="1-6-1-简单问答-Agent"><a href="#1-6-1-简单问答-Agent" class="headerlink" title="1.6.1 简单问答 Agent"></a>1.6.1 简单问答 Agent</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.agent.intro;<br><br><span class="hljs-keyword">import</span> dev.langchain4j.model.chat.ChatLanguageModel;<br><span class="hljs-keyword">import</span> dev.langchain4j.model.ollama.OllamaChatModel;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 最简单的 Agent - 只能对话</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SimpleAgent</span> &#123;<br><br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ChatLanguageModel model;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-title function_">SimpleAgent</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-comment">// 使用 Ollama 本地模型</span><br>        <span class="hljs-built_in">this</span>.model = OllamaChatModel.builder()<br>                .baseUrl(<span class="hljs-string">&quot;http://localhost:11434&quot;</span>)<br>                .modelName(<span class="hljs-string">&quot;qwen2.5:7b&quot;</span>)<br>                .temperature(<span class="hljs-number">0.7</span>)<br>                .build();<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * Agent 的核心方法 - 接收输入，生成回复</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">chat</span><span class="hljs-params">(String userMessage)</span> &#123;<br>        <span class="hljs-type">String</span> <span class="hljs-variable">systemPrompt</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;你是一位友好的 AI 助手，请用简洁的中文回答&quot;</span>;<br>        <span class="hljs-keyword">return</span> model.generate(systemPrompt, userMessage);<br>    &#125;<br><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>        <span class="hljs-type">SimpleAgent</span> <span class="hljs-variable">agent</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">SimpleAgent</span>();<br><br>        System.out.println(<span class="hljs-string">&quot;Agent: 你好！我是你的 AI 助手，有什么可以帮你的？&quot;</span>);<br><br>        java.util.<span class="hljs-type">Scanner</span> <span class="hljs-variable">scanner</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">java</span>.util.Scanner(System.in);<br>        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) &#123;<br>            System.out.print(<span class="hljs-string">&quot;你：&quot;</span>);<br>            <span class="hljs-type">String</span> <span class="hljs-variable">input</span> <span class="hljs-operator">=</span> scanner.nextLine();<br><br>            <span class="hljs-keyword">if</span> (input.equalsIgnoreCase(<span class="hljs-string">&quot;exit&quot;</span>)) &#123;<br>                System.out.println(<span class="hljs-string">&quot;Agent: 再见！&quot;</span>);<br>                <span class="hljs-keyword">break</span>;<br>            &#125;<br><br>            <span class="hljs-type">String</span> <span class="hljs-variable">response</span> <span class="hljs-operator">=</span> agent.chat(input);<br>            System.out.println(<span class="hljs-string">&quot;Agent: &quot;</span> + response);<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
@@ -718,10 +718,10 @@
 <li>✅ <strong>Java 工程师优势</strong>：工程化、企业级开发经验</li>
 </ul>
 <h3 id="关键理解"><a href="#关键理解" class="headerlink" title="关键理解"></a>关键理解</h3><pre class="mermaid">graph TD
-    A["1&#46; Agent 不是简单的问答机器人<br/>它能自主规划、调用工具、完成复杂任务"]
-    B["2&#46; 大模型是 Agent 的'大脑'<br/>提供理解和推理能力"]
-    C["3&#46; 工具是 Agent 的'双手'<br/>让 AI 能够与真实世界交互"]
-    D["4&#46; 记忆是 Agent 的'经验'<br/>让 AI 能够学习和持续改进"]</pre>
+    A["1&amp;#46; Agent 不是简单的问答机器人&lt;br/&gt;它能自主规划、调用工具、完成复杂任务"]
+    B["2&amp;#46; 大模型是 Agent 的'大脑'&lt;br/&gt;提供理解和推理能力"]
+    C["3&amp;#46; 工具是 Agent 的'双手'&lt;br/&gt;让 AI 能够与真实世界交互"]
+    D["4&amp;#46; 记忆是 Agent 的'经验'&lt;br/&gt;让 AI 能够学习和持续改进"]</pre>
 
 <hr>
 <h2 id="1-8-课后思考题"><a href="#1-8-课后思考题" class="headerlink" title="1.8 课后思考题"></a>1.8 课后思考题</h2><ol>

@@ -545,7 +545,7 @@
 <hr>
 <h2 id="8-3-NormalFloat-NF4-数据类型"><a href="#8-3-NormalFloat-NF4-数据类型" class="headerlink" title="8.3 NormalFloat (NF4) 数据类型"></a>8.3 NormalFloat (NF4) 数据类型</h2><h3 id="为什么需要新的数据类型"><a href="#为什么需要新的数据类型" class="headerlink" title="为什么需要新的数据类型"></a>为什么需要新的数据类型</h3><p>传统的 INT4 量化假设数据均匀分布，但神经网络权重通常服从正态分布。</p>
 <pre class="mermaid">graph LR
-    A["传统 INT4：均匀划分<br/>-2.0, -1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5, 2.0"] --> B["神经网权重：正态分布<br/>大部分在0附近"]</pre>
+    A["传统 INT4：均匀划分&lt;br/&gt;-2.0, -1.5, -1.0, -0.5, 0, 0.5, 1.0, 1.5, 2.0"] --&gt; B["神经网权重：正态分布&lt;br/&gt;大部分在0附近"]</pre>
 
 <h3 id="NF4-的设计"><a href="#NF4-的设计" class="headerlink" title="NF4 的设计"></a>NF4 的设计</h3><p>NF4 针对正态分布优化，在 0 附近有更密集的量化级别：</p>
 <figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs nginx"><span class="hljs-attribute">NF4</span> 量化级别（非均匀）：<br><span class="hljs-number">0</span> 附近的量化间隔更小，精度更高<br>边缘区域量化间隔更大，但权重少<br></code></pre></td></tr></table></figure>
@@ -563,7 +563,7 @@
 <hr>
 <h2 id="8-5-分页优化器（Paged-Optimizers）"><a href="#8-5-分页优化器（Paged-Optimizers）" class="headerlink" title="8.5 分页优化器（Paged Optimizers）"></a>8.5 分页优化器（Paged Optimizers）</h2><h3 id="问题-1"><a href="#问题-1" class="headerlink" title="问题"></a>问题</h3><p>训练过程中，显存使用会有峰值波动：</p>
 <pre class="mermaid">graph LR
-    A["训练过程显存使用<br/>峰值波动"] --> B["如果峰值超过GPU显存<br/>就会OOM"]</pre>
+    A["训练过程显存使用&lt;br/&gt;峰值波动"] --&gt; B["如果峰值超过GPU显存&lt;br/&gt;就会OOM"]</pre>
 
 <h3 id="解决方案"><a href="#解决方案" class="headerlink" title="解决方案"></a>解决方案</h3><p>利用 CPU 内存作为”溢出区”：</p>
 <figure class="highlight asciidoc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs asciidoc">GPU 显存不足时：<br><span class="hljs-bullet">- </span>将部分优化器状态移到 CPU 内存<br><span class="hljs-bullet">- </span>GPU 需要时再移回<br><br>类似于操作系统的虚拟内存<br></code></pre></td></tr></table></figure>
@@ -793,7 +793,7 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class="is-current"><span class="kk-series-index">08</span><span class="kk-series-current">8-QLoRA 量化微调</span></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class="is-current"><span class="kk-series-index">08</span><span class="kk-series-current">8-QLoRA 量化微调</span></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li><li><a href="/2025/08/19/4-Transformer架构深度解析/">4-Transformer架构深度解析</a><time>08-19</time></li><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     

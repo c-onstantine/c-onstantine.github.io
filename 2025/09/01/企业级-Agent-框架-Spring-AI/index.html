@@ -481,30 +481,30 @@
 <hr>
 <h2 id="11-1-Spring-AI-核心概念"><a href="#11-1-Spring-AI-核心概念" class="headerlink" title="11.1 Spring AI 核心概念"></a>11.1 Spring AI 核心概念</h2><h3 id="11-1-1-什么是-Spring-AI"><a href="#11-1-1-什么是-Spring-AI" class="headerlink" title="11.1.1 什么是 Spring AI"></a>11.1.1 什么是 Spring AI</h3><pre class="mermaid">graph TD
     A["Spring AI 详解"]
-    A --> B["核心目标"]
-    B --> B1["为 Java 开发者提供统一的 AI API"]
-    B --> B2["与 Spring 生态无缝集成"]
-    B --> B3["简化 AI 应用开发"]
-    A --> C["核心特性"]
-    C --> C1["统一的 ChatClient API"]
-    C --> C2["支持多个模型提供商 OpenAI Azure Ollama 等"]
-    C --> C3["函数调用 Function Calling 支持"]
-    C --> C4["RAG 检索增强生成"]
-    C --> C5["向量存储集成"]
-    C --> C6["完整的 Spring Boot 自动配置"]
-    A --> D["Spring AI vs LangChain4j"]
-    D --> D1["Spring AI: Spring 官方 / 无缝集成 Spring / 较新功能增长中 / 约定优于配置"]
-    D --> D2["LangChain4j: 社区开源 / 需要手动集成 / 成熟功能丰富 / 配置灵活"]
-    A --> E["版本信息"]
-    E --> E1["Spring AI 1.0.6 - 最新稳定版 2026 年 4 月"]
-    E --> E2["Spring AI 1.1.5 - 次新版 2026 年 4 月"]
-    E --> E3["Spring AI 2.0.0-M5 - 预览版 2026 年 4 月"]
-    E --> E4["需要 Spring Boot 3.4+"]
-    E --> E5["需要 JDK 17+"]</pre>
+    A --&gt; B["核心目标"]
+    B --&gt; B1["为 Java 开发者提供统一的 AI API"]
+    B --&gt; B2["与 Spring 生态无缝集成"]
+    B --&gt; B3["简化 AI 应用开发"]
+    A --&gt; C["核心特性"]
+    C --&gt; C1["统一的 ChatClient API"]
+    C --&gt; C2["支持多个模型提供商 OpenAI Azure Ollama 等"]
+    C --&gt; C3["函数调用 Function Calling 支持"]
+    C --&gt; C4["RAG 检索增强生成"]
+    C --&gt; C5["向量存储集成"]
+    C --&gt; C6["完整的 Spring Boot 自动配置"]
+    A --&gt; D["Spring AI vs LangChain4j"]
+    D --&gt; D1["Spring AI: Spring 官方 / 无缝集成 Spring / 较新功能增长中 / 约定优于配置"]
+    D --&gt; D2["LangChain4j: 社区开源 / 需要手动集成 / 成熟功能丰富 / 配置灵活"]
+    A --&gt; E["版本信息"]
+    E --&gt; E1["Spring AI 1.0.6 - 最新稳定版 2026 年 4 月"]
+    E --&gt; E2["Spring AI 1.1.5 - 次新版 2026 年 4 月"]
+    E --&gt; E3["Spring AI 2.0.0-M5 - 预览版 2026 年 4 月"]
+    E --&gt; E4["需要 Spring Boot 3.4+"]
+    E --&gt; E5["需要 JDK 17+"]</pre>
 
 <h3 id="11-1-2-Spring-AI-架构"><a href="#11-1-2-Spring-AI-架构" class="headerlink" title="11.1.2 Spring AI 架构"></a>11.1.2 Spring AI 架构</h3><pre class="mermaid">graph TD
-    A["应用层\nChatClient / PromptClient / ImageClient"] --> B["核心层\nChatModel / EmbeddingModel / ImageModel"]
-    B --> C["提供者层\nOpenAI | Azure | Ollama | 硅基流动 | ..."]</pre>
+    A["应用层\nChatClient / PromptClient / ImageClient"] --&gt; B["核心层\nChatModel / EmbeddingModel / ImageModel"]
+    B --&gt; C["提供者层\nOpenAI | Azure | Ollama | 硅基流动 | ..."]</pre>
 
 <hr>
 <h2 id="11-2-创建-Spring-AI-项目"><a href="#11-2-创建-Spring-AI-项目" class="headerlink" title="11.2 创建 Spring AI 项目"></a>11.2 创建 Spring AI 项目</h2><h3 id="11-2-1-项目依赖"><a href="#11-2-1-项目依赖" class="headerlink" title="11.2.1 项目依赖"></a>11.2.1 项目依赖</h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br></pre></td><td class="code"><pre><code class="hljs xml"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">&quot;1.0&quot;</span> encoding=<span class="hljs-string">&quot;UTF-8&quot;</span>?&gt;</span><br><span class="hljs-tag">&lt;<span class="hljs-name">project</span> <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://maven.apache.org/POM/4.0.0&quot;</span></span><br><span class="hljs-tag">         <span class="hljs-attr">xmlns:xsi</span>=<span class="hljs-string">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span><br><span class="hljs-tag">         <span class="hljs-attr">xsi:schemaLocation</span>=<span class="hljs-string">&quot;http://maven.apache.org/POM/4.0.0</span></span><br><span class="hljs-string"><span class="hljs-tag">         http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">modelVersion</span>&gt;</span>4.0.0<span class="hljs-tag">&lt;/<span class="hljs-name">modelVersion</span>&gt;</span><br><br>    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.example<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-ai-demo<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>1.0.0<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span><br><br>    <span class="hljs-tag">&lt;<span class="hljs-name">parent</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-parent<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>3.4.2<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">relativePath</span>/&gt;</span><br>    <span class="hljs-tag">&lt;/<span class="hljs-name">parent</span>&gt;</span><br><br>    <span class="hljs-tag">&lt;<span class="hljs-name">properties</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">java.version</span>&gt;</span>17<span class="hljs-tag">&lt;/<span class="hljs-name">java.version</span>&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">spring-ai.version</span>&gt;</span>1.0.6<span class="hljs-tag">&lt;/<span class="hljs-name">spring-ai.version</span>&gt;</span><br>    <span class="hljs-tag">&lt;/<span class="hljs-name">properties</span>&gt;</span><br><br>    <span class="hljs-tag">&lt;<span class="hljs-name">dependencies</span>&gt;</span><br>        <span class="hljs-comment">&lt;!-- Spring Boot --&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-web<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>        <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br><br>        <span class="hljs-comment">&lt;!-- Spring AI Ollama --&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.ai<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-ai-starter-model-ollama<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>        <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br><br>        <span class="hljs-comment">&lt;!-- 或者使用 OpenAI --&gt;</span><br>        <span class="hljs-comment">&lt;!--</span><br><span class="hljs-comment">        &lt;dependency&gt;</span><br><span class="hljs-comment">            &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;</span><br><span class="hljs-comment">            &lt;artifactId&gt;spring-ai-starter-model-openai&lt;/artifactId&gt;</span><br><span class="hljs-comment">        &lt;/dependency&gt;</span><br><span class="hljs-comment">        --&gt;</span><br><br>        <span class="hljs-comment">&lt;!-- Lombok --&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.projectlombok<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>lombok<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>provided<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span><br>        <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br><br>        <span class="hljs-comment">&lt;!-- Test --&gt;</span><br>        <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-test<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span><br>            <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>test<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span><br>        <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span><br>    <span class="hljs-tag">&lt;/<span class="hljs-name">dependencies</span>&gt;</span><br><span class="hljs-tag">&lt;/<span class="hljs-name">project</span>&gt;</span><br></code></pre></td></tr></table></figure>
@@ -608,9 +608,9 @@
       
         <a href="/tags/Agent/" class="print-no-link">#Agent</a>
       
-        <a href="/tags/LangChain4j/" class="print-no-link">#LangChain4j</a>
-      
         <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/LangChain4j/" class="print-no-link">#LangChain4j</a>
       
     </div>
   

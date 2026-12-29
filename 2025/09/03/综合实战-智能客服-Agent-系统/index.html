@@ -480,9 +480,9 @@
 <hr>
 <h2 id="13-1-需求分析与系统设计"><a href="#13-1-需求分析与系统设计" class="headerlink" title="13.1 需求分析与系统设计"></a>13.1 需求分析与系统设计</h2><h3 id="13-1-1-业务需求"><a href="#13-1-1-业务需求" class="headerlink" title="13.1.1 业务需求"></a>13.1.1 业务需求</h3><pre class="mermaid">graph TD
     A[智能客服系统需求]
-    A --> B["功能需求<br/>1&#46; 自动回答常见问题<br/>2&#46; 支持多轮对话<br/>3&#46; 查询订单/物流信息<br/>4&#46; 处理退换货请求<br/>5&#46; 转接人工客服<br/>6&#46; 记录对话历史"]
-    A --> C["非功能需求<br/>1&#46; 响应时间 < 3秒<br/>2&#46; 准确率 > 85%<br/>3&#46; 支持并发 100+<br/>4&#46; 7x24 小时可用"]
-    A --> D["用户体验<br/>1&#46; 友好的对话界面<br/>2&#46; 清晰的引导提示<br/>3&#46; 快速的问题解决<br/>4&#46; 无缝的人工接管"]</pre>
+    A --&gt; B["功能需求&lt;br/&gt;1&amp;#46; 自动回答常见问题&lt;br/&gt;2&amp;#46; 支持多轮对话&lt;br/&gt;3&amp;#46; 查询订单/物流信息&lt;br/&gt;4&amp;#46; 处理退换货请求&lt;br/&gt;5&amp;#46; 转接人工客服&lt;br/&gt;6&amp;#46; 记录对话历史"]
+    A --&gt; C["非功能需求&lt;br/&gt;1&amp;#46; 响应时间 &lt; 3秒&lt;br/&gt;2&amp;#46; 准确率 &gt; 85%&lt;br/&gt;3&amp;#46; 支持并发 100+&lt;br/&gt;4&amp;#46; 7x24 小时可用"]
+    A --&gt; D["用户体验&lt;br/&gt;1&amp;#46; 友好的对话界面&lt;br/&gt;2&amp;#46; 清晰的引导提示&lt;br/&gt;3&amp;#46; 快速的问题解决&lt;br/&gt;4&amp;#46; 无缝的人工接管"]</pre>
 
 <h3 id="13-1-2-系统架构"><a href="#13-1-2-系统架构" class="headerlink" title="13.1.2 系统架构"></a>13.1.2 系统架构</h3><pre class="mermaid">graph TD
     subgraph sg1["用户层"]
@@ -504,22 +504,22 @@
     subgraph sg5["数据层"]
         DB["MySQL / Redis / 向量数据库 / 日志存储"]
     end
-    U --> G
-    G --> I
-    G --> D
-    G --> T
-    I --> K
-    I --> O
-    I --> L
-    D --> K
-    D --> O
-    D --> L
-    T --> K
-    T --> O
-    T --> L
-    K --> DB
-    O --> DB
-    L --> DB</pre>
+    U --&gt; G
+    G --&gt; I
+    G --&gt; D
+    G --&gt; T
+    I --&gt; K
+    I --&gt; O
+    I --&gt; L
+    D --&gt; K
+    D --&gt; O
+    D --&gt; L
+    T --&gt; K
+    T --&gt; O
+    T --&gt; L
+    K --&gt; DB
+    O --&gt; DB
+    L --&gt; DB</pre>
 
 <hr>
 <h2 id="13-2-知识库构建与索引"><a href="#13-2-知识库构建与索引" class="headerlink" title="13.2 知识库构建与索引"></a>13.2 知识库构建与索引</h2><h3 id="13-2-1-知识库数据结构"><a href="#13-2-1-知识库数据结构" class="headerlink" title="13.2.1 知识库数据结构"></a>13.2.1 知识库数据结构</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.customercolor.knowledge;<br><br><span class="hljs-keyword">import</span> lombok.Builder;<br><span class="hljs-keyword">import</span> lombok.Data;<br><br><span class="hljs-keyword">import</span> java.time.LocalDateTime;<br><span class="hljs-keyword">import</span> java.util.List;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * 知识库条目</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@Data</span><br><span class="hljs-meta">@Builder</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">KnowledgeEntry</span> &#123;<br><br>    <span class="hljs-comment">// 条目 ID</span><br>    <span class="hljs-keyword">private</span> String id;<br><br>    <span class="hljs-comment">// 问题（标准问法）</span><br>    <span class="hljs-keyword">private</span> String question;<br><br>    <span class="hljs-comment">// 答案</span><br>    <span class="hljs-keyword">private</span> String answer;<br><br>    <span class="hljs-comment">// 相似问法</span><br>    <span class="hljs-keyword">private</span> List&lt;String&gt; similarQuestions;<br><br>    <span class="hljs-comment">// 分类</span><br>    <span class="hljs-keyword">private</span> String category;<br><br>    <span class="hljs-comment">// 标签</span><br>    <span class="hljs-keyword">private</span> List&lt;String&gt; tags;<br><br>    <span class="hljs-comment">// 优先级</span><br>    <span class="hljs-keyword">private</span> Integer priority;<br><br>    <span class="hljs-comment">// 创建时间</span><br>    <span class="hljs-keyword">private</span> LocalDateTime createdAt;<br><br>    <span class="hljs-comment">// 更新时间</span><br>    <span class="hljs-keyword">private</span> LocalDateTime updatedAt;<br><br>    <span class="hljs-comment">// 使用次数</span><br>    <span class="hljs-keyword">private</span> Integer viewCount;<br>&#125;<br></code></pre></td></tr></table></figure>
@@ -540,10 +540,10 @@
 <hr>
 <h2 id="13-6-部署上线与性能优化"><a href="#13-6-部署上线与性能优化" class="headerlink" title="13.6 部署上线与性能优化"></a>13.6 部署上线与性能优化</h2><h3 id="13-6-1-性能优化建议"><a href="#13-6-1-性能优化建议" class="headerlink" title="13.6.1 性能优化建议"></a>13.6.1 性能优化建议</h3><pre class="mermaid">graph TD
     A[性能优化清单]
-    A --> B["1&#46; 响应时间优化<br/>使用流式响应<br/>缓存常见问题答案<br/>预加载热点知识"]
-    A --> C["2&#46; 并发处理<br/>使用线程池<br/>异步处理非关键任务<br/>限流保护"]
-    A --> D["3&#46; 成本控制<br/>Token 压缩<br/>本地模型优先<br/>缓存命中优先"]
-    A --> E["4&#46; 质量提升<br/>持续训练优化<br/>用户反馈收集<br/>A/B 测试"]</pre>
+    A --&gt; B["1&amp;#46; 响应时间优化&lt;br/&gt;使用流式响应&lt;br/&gt;缓存常见问题答案&lt;br/&gt;预加载热点知识"]
+    A --&gt; C["2&amp;#46; 并发处理&lt;br/&gt;使用线程池&lt;br/&gt;异步处理非关键任务&lt;br/&gt;限流保护"]
+    A --&gt; D["3&amp;#46; 成本控制&lt;br/&gt;Token 压缩&lt;br/&gt;本地模型优先&lt;br/&gt;缓存命中优先"]
+    A --&gt; E["4&amp;#46; 质量提升&lt;br/&gt;持续训练优化&lt;br/&gt;用户反馈收集&lt;br/&gt;A/B 测试"]</pre>
 
 <hr>
 <h2 id="13-7-完整源码解析"><a href="#13-7-完整源码解析" class="headerlink" title="13.7 完整源码解析"></a>13.7 完整源码解析</h2><h3 id="13-7-1-项目结构"><a href="#13-7-1-项目结构" class="headerlink" title="13.7.1 项目结构"></a>13.7.1 项目结构</h3><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs nix">customer-service-agent<span class="hljs-symbol">/</span><br>├── src<span class="hljs-operator">/</span>main<span class="hljs-operator">/</span>java<span class="hljs-operator">/</span>com<span class="hljs-operator">/</span>example<span class="hljs-operator">/</span>customercolor<span class="hljs-symbol">/</span><br>│   ├── CustomerServiceApplication.java    <span class="hljs-comment"># 启动类</span><br>│   ├── CustomerServiceAgent.java          <span class="hljs-comment"># 核心服务</span><br>│   ├── intent<span class="hljs-symbol">/</span><br>│   │   └── IntentRecognizer.java          <span class="hljs-comment"># 意图识别</span><br>│   ├── dialog<span class="hljs-symbol">/</span><br>│   │   └── DialogManager.java             <span class="hljs-comment"># 对话管理</span><br>│   ├── ticket<span class="hljs-symbol">/</span><br>│   │   └── TicketService.java             <span class="hljs-comment"># 工单服务</span><br>│   └── knowledge<span class="hljs-symbol">/</span><br>│       └── KnowledgeBaseLoader.java       <span class="hljs-comment"># 知识库加载</span><br>├── src<span class="hljs-operator">/</span>main<span class="hljs-operator">/</span>resources<span class="hljs-symbol">/</span><br>│   ├── application.yml                    <span class="hljs-comment"># 配置文件</span><br>│   └── knowledge-base<span class="hljs-symbol">/</span>                    <span class="hljs-comment"># 知识库文件</span><br>└── pom.xml                                <span class="hljs-comment"># Maven 配置</span><br></code></pre></td></tr></table></figure>

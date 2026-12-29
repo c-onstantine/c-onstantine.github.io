@@ -519,13 +519,13 @@
 <hr>
 <h2 id="2-2-本地模型部署（Ollama）"><a href="#2-2-本地模型部署（Ollama）" class="headerlink" title="2.2 本地模型部署（Ollama）"></a>2.2 本地模型部署（Ollama）</h2><h3 id="2-2-1-什么是-Ollama"><a href="#2-2-1-什么是-Ollama" class="headerlink" title="2.2.1 什么是 Ollama"></a>2.2.1 什么是 Ollama</h3><pre class="mermaid">graph TD
     A["Ollama 简介"]
-    A --> B["Ollama 是一个开源的大模型本地部署工具"]
-    A --> C["特点"]
-    C --> C1["一键下载和运行大模型"]
-    C --> C2["支持多种模型 Llama Qwen Mistral 等"]
-    C --> C3["提供 RESTful API"]
-    C --> C4["完全免费，无需 GPU 也能运行小模型"]
-    A --> D["官网：https://ollama.ai"]</pre>
+    A --&gt; B["Ollama 是一个开源的大模型本地部署工具"]
+    A --&gt; C["特点"]
+    C --&gt; C1["一键下载和运行大模型"]
+    C --&gt; C2["支持多种模型 Llama Qwen Mistral 等"]
+    C --&gt; C3["提供 RESTful API"]
+    C --&gt; C4["完全免费，无需 GPU 也能运行小模型"]
+    A --&gt; D["官网：https://ollama.ai"]</pre>
 
 <h3 id="2-2-2-Windows-安装-Ollama"><a href="#2-2-2-Windows-安装-Ollama" class="headerlink" title="2.2.2 Windows 安装 Ollama"></a>2.2.2 Windows 安装 Ollama</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 1. 下载安装包</span><br>访问：https://ollama.ai/download<br>下载 OllamaSetup.exe<br><br><span class="hljs-comment"># 2. 运行安装程序</span><br>双击 OllamaSetup.exe<br>点击 Install 完成安装<br><br><span class="hljs-comment"># 3. 验证安装</span><br>ollama --version<br><br><span class="hljs-comment"># 4. 启动服务（安装后自动启动）</span><br>ollama serve<br></code></pre></td></tr></table></figure>
 
@@ -582,14 +582,14 @@
 <hr>
 <h2 id="2-3-云服务接入（硅基流动）"><a href="#2-3-云服务接入（硅基流动）" class="headerlink" title="2.3 云服务接入（硅基流动）"></a>2.3 云服务接入（硅基流动）</h2><h3 id="2-3-1-什么是硅基流动"><a href="#2-3-1-什么是硅基流动" class="headerlink" title="2.3.1 什么是硅基流动"></a>2.3.1 什么是硅基流动</h3><pre class="mermaid">graph TD
     A["硅基流动 SiliconFlow"]
-    A --> B["硅基流动提供大模型 API 云服务"]
-    A --> C["优势"]
-    C --> C1["无需本地部署，节省硬件成本"]
-    C --> C2["按量付费，用多少付多少"]
-    C --> C3["支持多种主流模型 Qwen Llama Baichuan 等"]
-    C --> C4["新用户有免费额度"]
-    C --> C5["企业级 SLA 保障"]
-    A --> D["官网：https://www.siliconflow.cn"]</pre>
+    A --&gt; B["硅基流动提供大模型 API 云服务"]
+    A --&gt; C["优势"]
+    C --&gt; C1["无需本地部署，节省硬件成本"]
+    C --&gt; C2["按量付费，用多少付多少"]
+    C --&gt; C3["支持多种主流模型 Qwen Llama Baichuan 等"]
+    C --&gt; C4["新用户有免费额度"]
+    C --&gt; C5["企业级 SLA 保障"]
+    A --&gt; D["官网：https://www.siliconflow.cn"]</pre>
 
 <h3 id="2-3-2-注册与获取-API-Key"><a href="#2-3-2-注册与获取-API-Key" class="headerlink" title="2.3.2 注册与获取 API Key"></a>2.3.2 注册与获取 API Key</h3><figure class="highlight asciidoc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs asciidoc">步骤 1：访问官网<br>打开 https://www.siliconflow.cn/<br>点击&quot;注册&quot;按钮<br><br>步骤 2：注册账号<br><span class="hljs-bullet">- </span>使用手机号或邮箱注册<br><span class="hljs-bullet">- </span>完成实名认证（需要短信验证）<br><br>步骤 3：获取 API Key<br><span class="hljs-bullet">- </span>登录控制台<br><span class="hljs-bullet">- </span>进入&quot;API Keys&quot;页面<br><span class="hljs-bullet">- </span>点击&quot;创建新的 API Key&quot;<br><span class="hljs-bullet">- </span>复制并妥善保存 API Key<br><br>步骤 4：充值（可选）<br><span class="hljs-bullet">- </span>新用户通常有免费额度<br><span class="hljs-bullet">- </span>按需充值，建议先充 10 元测试<br></code></pre></td></tr></table></figure>
 

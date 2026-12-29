@@ -472,7 +472,7 @@
             <h1 id="seo-header">4-Transformer架构深度解析</h1>
             
             
-              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/大模型微调/">大模型微调</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">4-Transformer架构深度解析</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/大模型微调/">系列 · 大模型微调</a><span class="kk-series-meta">共 8 篇 · 第 5 篇</span></div><div class="markdown-body">
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/大模型微调/">大模型微调</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">4-Transformer架构深度解析</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/大模型微调/">系列 · 大模型微调</a><span class="kk-series-meta">共 8 篇 · 第 4 篇</span></div><div class="markdown-body">
                 
                 <h1 id="04-Transformer-架构深度解析"><a href="#04-Transformer-架构深度解析" class="headerlink" title="04-Transformer 架构深度解析"></a>04-Transformer 架构深度解析</h1><p>Transformer 是现代大语言模型的基石架构。理解 Transformer 对于掌握微调技术至关重要，因为微调本质上是在调整 Transformer 的参数。</p>
 <h2 id="4-1-Transformer-的诞生背景"><a href="#4-1-Transformer-的诞生背景" class="headerlink" title="4.1 Transformer 的诞生背景"></a>4.1 Transformer 的诞生背景</h2><h3 id="从-RNN-到-Transformer"><a href="#从-RNN-到-Transformer" class="headerlink" title="从 RNN 到 Transformer"></a>从 RNN 到 Transformer</h3><table>
@@ -550,17 +550,17 @@
 <figure class="highlight node-repl"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs node-repl">头1：关注语法关系<br>头2：关注语义相似性<br>头3：关注位置关系<br><span class="hljs-meta prompt_">...</span><br></code></pre></td></tr></table></figure>
 
 <h3 id="多头注意力的结构"><a href="#多头注意力的结构" class="headerlink" title="多头注意力的结构"></a>多头注意力的结构</h3><pre class="mermaid">graph TD
-    X["输入 X"] --> H1["头1<br/>Q₁,K₁,V₁"]
-    X --> H2["头2<br/>Q₂,K₂,V₂"]
-    X --> Hh["头h<br/>Qₕ,Kₕ,Vₕ"]
-    H1 --> A1["Attention₁"]
-    H2 --> A2["Attention₂"]
-    Hh --> Ah["Attentionₕ"]
-    A1 --> Cat["Concat"]
-    A2 --> Cat
-    Ah --> Cat
-    Cat --> Lin["Linear"]
-    Lin --> Out["输出"]</pre>
+    X["输入 X"] --&gt; H1["头1&lt;br/&gt;Q₁,K₁,V₁"]
+    X --&gt; H2["头2&lt;br/&gt;Q₂,K₂,V₂"]
+    X --&gt; Hh["头h&lt;br/&gt;Qₕ,Kₕ,Vₕ"]
+    H1 --&gt; A1["Attention₁"]
+    H2 --&gt; A2["Attention₂"]
+    Hh --&gt; Ah["Attentionₕ"]
+    A1 --&gt; Cat["Concat"]
+    A2 --&gt; Cat
+    Ah --&gt; Cat
+    Cat --&gt; Lin["Linear"]
+    Lin --&gt; Out["输出"]</pre>
 
 <h3 id="数学表达-1"><a href="#数学表达-1" class="headerlink" title="数学表达"></a>数学表达</h3><figure class="highlight stylus"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs stylus"><span class="hljs-function"><span class="hljs-title">MultiHead</span><span class="hljs-params">(Q, K, V)</span></span> = <span class="hljs-built_in">Concat</span>(head₁, ..., headₕ) × W^O<br><br>其中：<br>head_i = <span class="hljs-built_in">Attention</span>(Q × W_i^Q, K × W_i^K, V × W_i^V)<br></code></pre></td></tr></table></figure>
 
@@ -607,24 +607,24 @@
 <h2 id="4-8-从-Transformer-到-GPT"><a href="#4-8-从-Transformer-到-GPT" class="headerlink" title="4.8 从 Transformer 到 GPT"></a>4.8 从 Transformer 到 GPT</h2><h3 id="GPT-的架构"><a href="#GPT-的架构" class="headerlink" title="GPT 的架构"></a>GPT 的架构</h3><p>GPT（Generative Pre-trained Transformer）是基于 Transformer 解码器的语言模型。</p>
 <pre class="mermaid">graph TD
     subgraph Emb["Embedding层"]
-        TE["Token Embeddings"] --> Add["+<br/>Positional Encodings"]
+        TE["Token Embeddings"] --&gt; Add["+&lt;br/&gt;Positional Encodings"]
     end
     subgraph Block["Transformer Block × N"]
         MHA["Masked Multi-Head Attention"]
         LN1["Layer Norm"]
         FF["Feed Forward"]
         LN2["Layer Norm"]
-        MHA --> LN1 --> FF --> LN2
+        MHA --&gt; LN1 --&gt; FF --&gt; LN2
     end
     subgraph Out["输出层"]
         LN3["Layer Norm"]
         Lin["Linear → vocab_size"]
         SM["Softmax"]
-        LN3 --> Lin --> SM
+        LN3 --&gt; Lin --&gt; SM
     end
-    Add --> MHA
-    LN2 --> LN3
-    SM --> Prob["下一个词概率分布"]</pre>
+    Add --&gt; MHA
+    LN2 --&gt; LN3
+    SM --&gt; Prob["下一个词概率分布"]</pre>
 
 <h3 id="因果注意力掩码"><a href="#因果注意力掩码" class="headerlink" title="因果注意力掩码"></a>因果注意力掩码</h3><p>GPT 使用因果掩码，确保模型只能看到当前词之前的词：</p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">create_causal_mask</span>(<span class="hljs-params">seq_len</span>):<br>    <span class="hljs-string">&quot;&quot;&quot;创建因果注意力掩码&quot;&quot;&quot;</span><br>    mask = torch.tril(torch.ones(seq_len, seq_len))<br>    <span class="hljs-keyword">return</span> mask<br><br><span class="hljs-comment"># 示例</span><br>seq_len = <span class="hljs-number">4</span><br>causal_mask = create_causal_mask(seq_len)<br><span class="hljs-built_in">print</span>(causal_mask)<br><span class="hljs-comment"># tensor([[1., 0., 0., 0.],</span><br><span class="hljs-comment">#         [1., 1., 0., 0.],</span><br><span class="hljs-comment">#         [1., 1., 1., 0.],</span><br><span class="hljs-comment">#         [1., 1., 1., 1.]])</span><br><br><span class="hljs-comment"># 位置 i 只能看到位置 ≤ i 的词</span><br></code></pre></td></tr></table></figure>
@@ -802,13 +802,13 @@
 
 
               
-                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class="is-current"><span class="kk-series-index">05</span><span class="kk-series-current">4-Transformer架构深度解析</span></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li><li><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
+                <details class="kk-series-list"><summary>本系列目录<span>8 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/08/16/1-大模型微调概述/">1-大模型微调概述</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/08/17/2-必备数学基础/">2-必备数学基础</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/08/18/3-Pytorch入门/">3-Pytorch入门</a></li><li class="is-current"><span class="kk-series-index">04</span><span class="kk-series-current">4-Transformer架构深度解析</span></li><li class=""><span class="kk-series-index">05</span><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a></li><li class=""><span class="kk-series-index">06</span><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a></li><li class=""><span class="kk-series-index">07</span><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a></li><li class=""><span class="kk-series-index">08</span><a href="/2025/08/21/8-QLoRA 量化微调/">8-QLoRA 量化微调</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/19/5-预训练与微调范式/">5-预训练与微调范式</a><time>08-19</time></li><li><a href="/2025/08/19/6-全参数微调/">6-全参数微调</a><time>08-19</time></li><li><a href="/2025/08/20/7-LoRA 原理与数学推导/">7-LoRA 原理与数学推导</a><time>08-20</time></li></ul></section><div class="post-prevnext my-3">
                   <article class="post-prev col-6">
                     
                     
-                      <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" title="5-预训练与微调范式">
+                      <a href="/2025/08/20/7-LoRA%20%E5%8E%9F%E7%90%86%E4%B8%8E%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC/" title="7-LoRA 原理与数学推导">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">5-预训练与微调范式</span>
+                        <span class="hidden-mobile">7-LoRA 原理与数学推导</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     
@@ -816,8 +816,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2025/08/19/6-%E5%85%A8%E5%8F%82%E6%95%B0%E5%BE%AE%E8%B0%83/" title="6-全参数微调">
-                        <span class="hidden-mobile">6-全参数微调</span>
+                      <a href="/2025/08/19/5-%E9%A2%84%E8%AE%AD%E7%BB%83%E4%B8%8E%E5%BE%AE%E8%B0%83%E8%8C%83%E5%BC%8F/" title="5-预训练与微调范式">
+                        <span class="hidden-mobile">5-预训练与微调范式</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>
