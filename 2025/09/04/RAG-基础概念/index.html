@@ -1,0 +1,1357 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="RAG（Retrieval-Augmented Generation，检索增强生成） 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RAG 基础概念">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/09/04/RAG-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="RAG（Retrieval-Augmented Generation，检索增强生成） 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-09-04T09:58:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T03:17:16.520Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="向量数据库">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>RAG 基础概念 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/09/04/RAG-基础概念/"><meta property="og:type" content="article"><meta property="og:title" content="RAG 基础概念 - 康康的博客"><meta property="og:description" content="RAG（Retrieval-Augmented Generation，检索增强生成） 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关…"><meta property="og:url" content="https://c-onstantine.github.io/2025/09/04/RAG-基础概念/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="RAG 基础概念 - 康康的博客"><meta name="twitter:description" content="RAG（Retrieval-Augmented Generation，检索增强生成） 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关…"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">RAG 基础概念</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-09-04 17:58" pubdate>
+          2025年9月4日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          14k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          34 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">RAG 基础概念</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/RAG/">RAG</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">RAG 基础概念</span></nav><div class="markdown-body">
+                
+                <blockquote>
+<p>学习目标：理解 RAG 的核心概念、工作原理和应用场景，能够搭建一个简单的 RAG 应用</p>
+</blockquote>
+<hr>
+<h2 id="1-1-什么是-RAG？为什么需要-RAG？"><a href="#1-1-什么是-RAG？为什么需要-RAG？" class="headerlink" title="1.1 什么是 RAG？为什么需要 RAG？"></a>1.1 什么是 RAG？为什么需要 RAG？</h2><h3 id="1-1-1-RAG-的定义"><a href="#1-1-1-RAG-的定义" class="headerlink" title="1.1.1 RAG 的定义"></a>1.1.1 RAG 的定义</h3><p><strong>RAG（Retrieval-Augmented Generation，检索增强生成）</strong> 是一种将信息检索与生成式 AI 相结合的技术架构。它通过在生成回答之前先从外部知识库中检索相关信息，然后将检索结果作为上下文提供给 LLM，从而生成更准确、更有依据的回答。</p>
+<h3 id="1-1-2-为什么需要-RAG？"><a href="#1-1-2-为什么需要-RAG？" class="headerlink" title="1.1.2 为什么需要 RAG？"></a>1.1.2 为什么需要 RAG？</h3><p>LLM 存在以下几个固有限制：</p>
+<table>
+<thead>
+<tr>
+<th>限制</th>
+<th>说明</th>
+<th>RAG 解决方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>知识截止</strong></td>
+<td>训练数据有时间截止点，无法获取最新信息</td>
+<td>通过检索实时数据源获取最新信息</td>
+</tr>
+<tr>
+<td><strong>幻觉问题</strong></td>
+<td>可能生成看似合理但不准确的内容</td>
+<td>基于检索到的事实生成，减少幻觉</td>
+</tr>
+<tr>
+<td><strong>领域知识缺乏</strong></td>
+<td>通用训练，缺乏特定领域深度知识</td>
+<td>接入领域专有知识库</td>
+</tr>
+<tr>
+<td><strong>私有数据不可访问</strong></td>
+<td>无法访问企业私有数据</td>
+<td>安全地检索私有数据生成回答</td>
+</tr>
+<tr>
+<td><strong>无法溯源</strong></td>
+<td>难以追溯回答的信息来源</td>
+<td>提供检索来源，增强可信度</td>
+</tr>
+</tbody></table>
+<h3 id="1-1-3-机制拆解：RAG-到底”治”的是幻觉的哪一环"><a href="#1-1-3-机制拆解：RAG-到底”治”的是幻觉的哪一环" class="headerlink" title="1.1.3 机制拆解：RAG 到底”治”的是幻觉的哪一环"></a>1.1.3 机制拆解：RAG 到底”治”的是幻觉的哪一环</h3><p>上面的表格容易让人误以为 RAG 是”给模型装了个数据库”，插上就不幻觉了。要理解它为什么有用、以及什么时候没用，得先看清 LLM 生成回答的机制。</p>
+<p><strong>第一步：LLM 本质上在做什么。</strong> 自回归语言模型的工作是：给定前面所有 token，输出下一个 token 的概率分布，采样一个，拼回去，重复。它没有”事实核查”模块，也没有”我不知道”的默认动作——只要你提问，它就必须沿着概率最高的路径往下写。所谓幻觉，不是模型在撒谎，而是<strong>在缺乏依据时，它仍然会用最”像答案”的方式把句子补完</strong>。训练语料里”某某成立于__年”后面跟着年份的概率分布很平滑，模型选一个最顺的数字，读起来就像真的。</p>
+<p><strong>第二步：RAG 改的不是模型，是”前文”。</strong> 模型参数在推理时是冻结的，RAG 做的是把检索到的证据 D 拼进输入，把条件概率从</p>
+<p>$$<br>P(y \mid x)<br>$$</p>
+<p>变成</p>
+<p>$$<br>P(y \mid x, D)<br>$$</p>
+<p>其中 $x$ 是用户问题，$D$ 是检索到的文档片段，$y$ 是回答。这个式子的含义很朴素：<strong>同一个模型，看到的”前文”不同，续写出来的东西就不同</strong>。当上下文中明确写着”该政策自 2025 年 3 月 1 日起施行”，模型继续写”自 2025 年 3 月 1 日起施行”的概率就会远高于它凭记忆编一个日期——因为前者是字面可抄的高概率续写，后者需要在参数里”回忆”。</p>
+<p><strong>第三步：为什么说 RAG 是在做边缘化。</strong> 更严格地看，检索到的 D 本身是不确定的（可能检索错），模型实际优化的是对所有可能证据的加权：</p>
+<p>$$<br>P(y \mid x) &#x3D; \sum_{D \in \mathcal{D}} P(D \mid x), P(y \mid x, D)<br>$$</p>
+<ul>
+<li>$\mathcal{D}$：整个知识库（实际是检索器能触达的那部分）</li>
+<li>$P(D \mid x)$：检索器认为”这段证据与问题相关”的概率——由 Embedding 相似度、Rerank 分数等决定</li>
+<li>$P(y \mid x, D)$：拿到这段证据后，模型写出答案 $y$ 的概率</li>
+</ul>
+<p>这个分解解释了三件工程上极其重要的事：</p>
+<ol>
+<li><strong>如果 $P(D \mid x)$ 在正确的文档上是 0（召回失败），后面的生成再强也没用</strong>。这是 RAG 系统最常见的故障：答案就在库里，但没被检索出来，模型于是拿错误上下文硬答。所以后面第 15、16 章反复强调 recall 指标。</li>
+<li><strong>如果 $P(y \mid x, D)$ 很尖（模型固执），检索对了也可能答错</strong>。上下文与模型参数记忆冲突时，模型未必听话，这属于”忠实度”问题（第 19 章）。</li>
+<li><strong>$|\mathcal{D}|$ 变大不等于更好</strong>。召回太多、太杂，会稀释 $P(D \mid x)$ 的区分度，还挤占上下文预算——这是 Top-K 和 Rerank 存在的理由。</li>
+</ol>
+<p><strong>一个类比的边界。</strong> 常把 RAG 比作”开卷考试”：闭卷靠记忆，开卷靠翻书。这个类比能帮你抓住”用外部资料替代参数记忆”这层，但它会误导两点：开卷考试里学生知道该翻哪一页，而检索器经常翻错页；开卷考试里书是权威的，而 RAG 检索到的片段可能过期、互相矛盾、甚至被注入恶意指令（第 24 章）。所以真实系统里，”检索质量”和”证据可信度”往往比”生成模型有多强”更决定最终效果。</p>
+<h3 id="1-1-4-RAG-的价值主张"><a href="#1-1-4-RAG-的价值主张" class="headerlink" title="1.1.4 RAG 的价值主张"></a>1.1.4 RAG 的价值主张</h3><pre class="mermaid">graph TD
+    A[RAG 核心价值]
+    A --> B[准确性提升：基于真实数据生成，减少幻觉]
+    A --> C[时效性强：可接入实时数据源]
+    A --> D[可解释性好：提供信息来源，便于验证]
+    A --> E[成本效益：无需重新训练即可更新知识]
+    A --> F[数据安全：私有数据不出域，仅用于检索]</pre>
+
+<hr>
+<h2 id="1-2-RAG-的工作原理和核心组件"><a href="#1-2-RAG-的工作原理和核心组件" class="headerlink" title="1.2 RAG 的工作原理和核心组件"></a>1.2 RAG 的工作原理和核心组件</h2><h3 id="1-2-1-RAG-工作流程"><a href="#1-2-1-RAG-工作流程" class="headerlink" title="1.2.1 RAG 工作流程"></a>1.2.1 RAG 工作流程</h3><pre class="mermaid">graph LR
+    A[用户查询] --> B[查询处理]
+    B --> C[向量检索]
+    C --> D[文档召回]
+    D --> E[上下文构建]
+    E --> F[LLM 生成]
+    F --> G[回答输出]
+    B --> H[Embedding]
+    C --> I[向量数据库]
+    E --> J[Prompt 模板]</pre>
+
+<h3 id="1-2-2-核心组件详解"><a href="#1-2-2-核心组件详解" class="headerlink" title="1.2.2 核心组件详解"></a>1.2.2 核心组件详解</h3><p>下面按”数据从哪来 → 怎么变成可检索的东西 → 怎么被找出来 → 怎么变成回答”的顺序拆。每一步我都写清楚三件事：<strong>它在解决什么问题、内部发生了什么、做错了会怎样</strong>。这三件事比记住组件名重要得多。</p>
+<h4 id="1️⃣-文档处理管道（Document-Pipeline）"><a href="#1️⃣-文档处理管道（Document-Pipeline）" class="headerlink" title="1️⃣ 文档处理管道（Document Pipeline）"></a>1️⃣ 文档处理管道（Document Pipeline）</h4><figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs">原始文档 → 清洗 → 分块 → Embedding → 向量存储<br></code></pre></td></tr></table></figure>
+
+<p><strong>为什么需要这一步。</strong> 模型无法直接”读”一个 200 页的 PDF。它只能吃 token，而且有长度上限。所以必须把非结构化文档变成一批<strong>长度受控、语义自洽、带元数据、可计算相似度</strong>的片段，连同它们的向量一起存起来。这条管道就是”把书变成可检索的卡片盒”。</p>
+<ul>
+<li><strong>数据收集</strong>：从 PDF、Word、网页、数据库、Confluence、工单系统等抓取原文。难点不在抓，而在<strong>保留结构</strong>：PDF 的表格、双栏排版、页眉页脚、扫描件的 OCR 噪声，都会在这里进入下游。这一层的错误几乎无法在后续环节修复——所谓”垃圾进，垃圾出”。</li>
+<li><strong>文本清洗</strong>：去掉导航栏、重复页脚、乱码、控制字符；统一全半角、繁简、空白；把表格还原成 Markdown 或”字段：值”的线性文本。<strong>清洗的目标不是”干净”，而是”别把语义洗掉”</strong>：过度清洗会把标题层级、编号、代码块吃光，后面分块就失去了边界信号。</li>
+<li><strong>文本分块（Chunking）</strong>：把长文档切成检索单元。这是全流程里<strong>最影响效果、又最容易被忽视</strong>的一步，原因在于它同时决定了三件事的粒度：向量能不能表达单一语义、检索命中后上下文是否完整、Prompt 里能塞几块。切太大 → 一块里混着多个主题，向量被”平均”掉，相似度对谁都不高；切太小 → 语义不完整，”第三条规定”这种片段离开上下文就没法用。第 04 章会专门拆解。</li>
+<li><strong>向量化（Embedding）</strong>：把每个片段映射成一个定长稠密向量，使”语义相近”变成”向量夹角小”。关键认知是：<strong>向量不是文本的压缩包，而是文本在语义空间里的坐标</strong>，坐标本身不可读，只在比较时才有意义。</li>
+<li><strong>向量存储</strong>：把向量 + 原文 + 元数据存进向量数据库，并建立近似最近邻索引（HNSW&#x2F;IVF 等）。元数据（来源、页码、更新时间、权限标签）不是附属品——过滤、引用溯源、权限隔离全靠它。</li>
+</ul>
+<h4 id="2️⃣-检索模块（Retrieval-Module）"><a href="#2️⃣-检索模块（Retrieval-Module）" class="headerlink" title="2️⃣ 检索模块（Retrieval Module）"></a>2️⃣ 检索模块（Retrieval Module）</h4><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs mathematica">用户查询 → <span class="hljs-variable">Embedding</span> → 相似度搜索 → <span class="hljs-built_in">Top</span><span class="hljs-operator">-</span><span class="hljs-built_in">K</span> 结果 → <span class="hljs-punctuation">(</span>可选<span class="hljs-punctuation">)</span> <span class="hljs-variable">Rerank</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>为什么不能”直接全文搜索”。</strong> 关键词检索要求字面重合，用户问”报销流程怎么走”，文档里写”费用核销操作指引”，一个字都不搭，但语义完全对应。向量检索用同一套 Embedding 把查询也变成坐标，再在空间里找最近的片段，从而绕开字面差异。</p>
+<ul>
+<li><strong>查询嵌入</strong>：用<strong>与建库时同一个</strong> Embedding 模型编码用户问题。这里有个高频事故：建库用 BGE、查询用 OpenAI，两个模型的向量空间毫无关系，检索结果等同于随机。模型版本、是否归一化、是否加指令前缀，都必须两侧一致。</li>
+<li><strong>相似度搜索</strong>：在索引里找 Top-K 最近邻。注意这是<strong>近似</strong>搜索：为了在百万级向量上做到毫秒级，索引会牺牲少量召回（第 06 章讲 HNSW&#x2F;IVF 的取舍）。</li>
+<li><strong>结果过滤</strong>：按相似度阈值、时间、权限、文档类型筛。阈值的作用是给”库里根本没有答案”这种情况一个出口——否则无论多不相关，Top-K 总会凑满 K 条，模型就会拿着垃圾硬答。</li>
+<li><strong>重排序（可选）</strong>：用 Cross-Encoder 把”查询-片段”成对输入，做一次精细打分。为什么要两阶段：双塔（Bi-Encoder）能预先算好文档向量、支持毫秒级粗筛，但查询和文档在编码时彼此看不见；Cross-Encoder 让两者在注意力层里直接交互，判断更准却无法预计算。于是用”粗筛 50 条 → 精排 5 条”兼顾速度与精度（第 08 章）。</li>
+</ul>
+<h4 id="3️⃣-生成模块（Generation-Module）"><a href="#3️⃣-生成模块（Generation-Module）" class="headerlink" title="3️⃣ 生成模块（Generation Module）"></a>3️⃣ 生成模块（Generation Module）</h4><figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs mipsasm">Prompt 模板 + 检索结果 + 用户查询 → <span class="hljs-keyword">LLM </span>→ 生成回答<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>Prompt 构建</strong>：把片段按相关性排序、编号、附来源，拼成结构化上下文，并明确约束”只能依据给定资料回答，资料不足时说明不足”。这一步的措辞直接决定模型是”引用证据”还是”自由发挥”。</li>
+<li><strong>LLM 调用</strong>：调用模型生成。需要关注的不只是模型选型，还有 temperature（事实型问答应偏低）、上下文长度、以及长上下文下的”中间遗忘”现象：放在上下文正中间的片段，被模型利用的概率明显低于开头和结尾。</li>
+<li><strong>结果后处理</strong>：抽引用编号、校验引用是否真实存在于片段中、格式化、脱敏。<strong>引用校验是抑制”假引用”的最后一道闸</strong>——模型经常编一个 [3]，而 [3] 里根本没有它说的那句话。</li>
+</ul>
+<h3 id="1-2-3-技术架构图"><a href="#1-2-3-技术架构图" class="headerlink" title="1.2.3 技术架构图"></a>1.2.3 技术架构图</h3><pre class="mermaid">graph TD
+    subgraph sg1["数据层"]
+        D1[文档库] --> D2[分块策略]
+        D2 --> D3[Embedding]
+        D3 --> D4[向量数据库]
+    end
+    subgraph sg2["检索层"]
+        R1[查询处理] --> R2[向量检索]
+        R2 --> R3[Rerank]
+    end
+    subgraph sg3["生成层"]
+        G1[Prompt工程] --> G2[LLM生成]
+        G2 --> G3[后处理]
+    end
+    D3 --> R2
+    R3 --> G1</pre>
+
+<h3 id="1-2-4-把一次问答拆成数据：从字符串到回答的完整旅程"><a href="#1-2-4-把一次问答拆成数据：从字符串到回答的完整旅程" class="headerlink" title="1.2.4 把一次问答拆成数据：从字符串到回答的完整旅程"></a>1.2.4 把一次问答拆成数据：从字符串到回答的完整旅程</h3><p>组件图容易让人停在”框和箭头”的层面。真正建立起工程直觉，需要跟着一条数据走一遍，看见它在每一步变成什么形状、多大、花多少时间。</p>
+<p>假设你要给一份 100 页的产品手册做问答，文档约 20 万字。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>数据的形态</th>
+<th>量级估算</th>
+<th>这一步的时间&#x2F;成本花在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>解析</td>
+<td>20 万字的纯文本 + 页码、标题等结构</td>
+<td>约 400 KB</td>
+<td>解析器 CPU 开销；扫描件还要 OCR</td>
+</tr>
+<tr>
+<td>分块</td>
+<td>约 500 条片段，每条 400 字，相邻重叠 50 字</td>
+<td>500 条</td>
+<td>可忽略</td>
+</tr>
+<tr>
+<td>向量化</td>
+<td>500 个 1024 维 float32 向量</td>
+<td>$500 \times 1024 \times 4 \approx 2$ MB</td>
+<td>一次性 Embedding 调用，通常几秒到几十秒</td>
+</tr>
+<tr>
+<td>入库</td>
+<td>向量 + 原文 + 元数据写入索引</td>
+<td>2 MB 向量 + 200 KB 原文</td>
+<td>建索引（HNSW 图）有一次性构建开销</td>
+</tr>
+<tr>
+<td>查询编码</td>
+<td>用户问题 → 1 个 1024 维向量</td>
+<td>4 KB</td>
+<td>单次前向，几毫秒到几十毫秒</td>
+</tr>
+<tr>
+<td>召回</td>
+<td>Top-50 候选（ID + 分数）</td>
+<td>50 条</td>
+<td>ANN 搜索，毫秒级</td>
+</tr>
+<tr>
+<td>精排</td>
+<td>Top-5 片段原文</td>
+<td>约 2000 字</td>
+<td>Cross-Encoder 打分，几十到几百毫秒</td>
+</tr>
+<tr>
+<td>生成</td>
+<td>拼成约 2500 token 的 Prompt → 回答</td>
+<td>输出 300~800 字</td>
+<td>全流程的主要耗时，通常 1~5 秒</td>
+</tr>
+</tbody></table>
+<p>这张表里藏着几个后面章节会反复用到的结论：</p>
+<ol>
+<li><strong>建库是一次性重活，查询是高频轻活</strong>。所以”用大模型离线做增强”（如生成摘要、假设问题、上下文前缀）在经济上是可行的：一次投入，长期受益。反过来，在查询链路上加任何一步都要乘以 QPS。</li>
+<li><strong>向量的存储量与维度成正比</strong>。100 万条 1024 维 float32 向量约 4 GB，还没算索引的额外开销。这解释了为什么会出现量化（int8&#x2F;binary）、降维、PQ 压缩这些技术（第 18、20 章）。</li>
+<li><strong>瓶颈几乎总在生成</strong>。所以优化顺序通常是：先把检索做对（否则生成越快越错），再压生成成本和延迟（缓存、小模型、流式输出）。</li>
+<li><strong>每一步都可能静默失败</strong>。解析丢表格、分块切断条款、Embedding 模型不一致、阈值过高召回为空——这些都不会抛异常，只会表现为”答得不太对”，这也是 RAG 必须建立评估体系（第 15~17 章）的原因。</li>
+</ol>
+<hr>
+<h2 id="1-3-RAG-vs-Fine-tuning-vs-Prompt-Engineering"><a href="#1-3-RAG-vs-Fine-tuning-vs-Prompt-Engineering" class="headerlink" title="1.3 RAG vs Fine-tuning vs Prompt Engineering"></a>1.3 RAG vs Fine-tuning vs Prompt Engineering</h2><h3 id="1-3-1-三种技术对比"><a href="#1-3-1-三种技术对比" class="headerlink" title="1.3.1 三种技术对比"></a>1.3.1 三种技术对比</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Prompt Engineering</th>
+<th>Fine-tuning</th>
+<th>RAG</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>知识更新</strong></td>
+<td>即时</td>
+<td>需重新训练</td>
+<td>即时</td>
+</tr>
+<tr>
+<td><strong>训练成本</strong></td>
+<td>无</td>
+<td>高</td>
+<td>低</td>
+</tr>
+<tr>
+<td><strong>推理成本</strong></td>
+<td>低</td>
+<td>低</td>
+<td>中（需检索）</td>
+</tr>
+<tr>
+<td><strong>幻觉抑制</strong></td>
+<td>弱</td>
+<td>中</td>
+<td>强</td>
+</tr>
+<tr>
+<td><strong>可溯源性</strong></td>
+<td>无</td>
+<td>无</td>
+<td>有</td>
+</tr>
+<tr>
+<td><strong>私有数据</strong></td>
+<td>不支持</td>
+<td>需训练</td>
+<td>支持</td>
+</tr>
+<tr>
+<td><strong>实施难度</strong></td>
+<td>低</td>
+<td>高</td>
+<td>中</td>
+</tr>
+<tr>
+<td><strong>适用场景</strong></td>
+<td>通用任务</td>
+<td>风格&#x2F;格式固定</td>
+<td>知识密集型</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-2-这张表该怎么读"><a href="#1-3-2-这张表该怎么读" class="headerlink" title="1.3.2 这张表该怎么读"></a>1.3.2 这张表该怎么读</h3><p>表格容易被当成”背下来就行”的对照表，但它的每一行其实都由同一个根问题派生：<strong>你要改变的东西，究竟存在哪里？</strong></p>
+<ul>
+<li><strong>Prompt Engineering 改变的是”这一次的输入”</strong>。不碰参数，靠指令、示例、格式约束引导模型。它便宜、即时，但受限于上下文容量和模型已有的能力——你没法用提示词让模型知道它从没见过的公司制度。</li>
+<li><strong>Fine-tuning 改变的是”参数里的倾向”</strong>。用领域数据继续训练，把风格、格式、任务模式、术语习惯”压”进权重。它擅长的是<strong>行为</strong>（怎么说话、按什么结构输出、遵循什么判定标准），不擅长<strong>事实</strong>：想让模型记住 3000 条产品参数，微调既贵又不可靠，改一条还得重训。</li>
+<li><strong>RAG 改变的是”这一次能看到什么资料”</strong>。知识留在外部库，模型只负责阅读和归纳。所以知识更新是”改文档”而不是”重训”，可溯源，权限也能在检索层控制。</li>
+</ul>
+<p>由此可以推出几个常见判断：</p>
+<table>
+<thead>
+<tr>
+<th>你的困境</th>
+<th>该动哪里</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型不知道公司最新制度</td>
+<td>RAG</td>
+<td>属于事实性知识，且会持续变化</td>
+</tr>
+<tr>
+<td>模型回答总是太啰嗦、不符合公文格式</td>
+<td>Fine-tuning 或 Prompt</td>
+<td>属于输出行为，不是知识</td>
+</tr>
+<tr>
+<td>每次都要贴一大段背景资料</td>
+<td>RAG</td>
+<td>把”人工贴资料”自动化</td>
+</tr>
+<tr>
+<td>模型不懂行业黑话的细微差别</td>
+<td>领域 Embedding 微调 + RAG</td>
+<td>先让检索”听得懂”，再让生成”答得出”</td>
+</tr>
+<tr>
+<td>模型在特定任务上判断力不足（如分类边界）</td>
+<td>Fine-tuning</td>
+<td>属于决策模式，示例难以穷举</td>
+</tr>
+</tbody></table>
+<p>一个反直觉的点：<strong>微调常常让幻觉更严重</strong>。因为微调把”以自信语气作答”这种行为强化了，却没有同步注入事实校验能力。所以业界的常见组合不是”二选一”，而是”RAG 供事实 + 微调管风格”。</p>
+<h3 id="1-3-3-选择指南"><a href="#1-3-3-选择指南" class="headerlink" title="1.3.3 选择指南"></a>1.3.3 选择指南</h3><pre class="mermaid">graph TD
+    A["需要最新/私有知识？"]
+    A -->|是| B[选择 RAG]
+    A -->|否| C["需要特定输出格式/风格？"]
+    C -->|是| D[选择 Fine-tuning]
+    C -->|否| E[选择 Prompt Engineering]</pre>
+
+<h3 id="1-3-4-组合使用策略"><a href="#1-3-4-组合使用策略" class="headerlink" title="1.3.4 组合使用策略"></a>1.3.4 组合使用策略</h3><p>在实际生产中，常常组合使用：</p>
+<figure class="highlight fix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs fix"><span class="hljs-attr">RAG + Prompt Engineering </span>=<span class="hljs-string"> 最常见的组合</span><br><span class="hljs-string">RAG + Fine-tuning = 领域专属 RAG 系统</span><br><span class="hljs-string">三者结合 = 企业级 AI 助手</span><br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="1-4-RAG-的典型应用场景"><a href="#1-4-RAG-的典型应用场景" class="headerlink" title="1.4 RAG 的典型应用场景"></a>1.4 RAG 的典型应用场景</h2><p>这五个场景的<strong>技术骨架完全相同</strong>，差别只在三处：知识源的形态（PDF &#x2F; 网页 &#x2F; 数据库）、对”答错”的容忍度（客服答错要赔钱，代码助手答错只是浪费时间）、以及更新频率。看场景时不要记”有哪些应用”，要记”这个场景把哪个环节的压力放大了”。</p>
+<h3 id="1-4-1-企业知识库问答"><a href="#1-4-1-企业知识库问答" class="headerlink" title="1.4.1 企业知识库问答"></a>1.4.1 企业知识库问答</h3><figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs">场景：员工查询公司政策、流程、技术文档<br>数据源：内部文档、Wiki、邮件、会议纪要<br>价值：提升信息获取效率，减少重复咨询<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-4-2-客服智能问答"><a href="#1-4-2-客服智能问答" class="headerlink" title="1.4.2 客服智能问答"></a>1.4.2 客服智能问答</h3><figure class="highlight armasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs armasm">场景：自动回答客户问题<br>数据源：产品文档、FAQ、历史工单<br>价值：<span class="hljs-number">7</span><span class="hljs-built_in">x24</span> 小时服务，降低人工成本<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-4-3-法律-医疗专业问答"><a href="#1-4-3-法律-医疗专业问答" class="headerlink" title="1.4.3 法律&#x2F;医疗专业问答"></a>1.4.3 法律&#x2F;医疗专业问答</h3><figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs">场景：专业领域咨询<br>数据源：法规条文、病例库、医学文献<br>价值：提供有依据的专业建议，可溯源验证<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-4-4-代码助手"><a href="#1-4-4-代码助手" class="headerlink" title="1.4.4 代码助手"></a>1.4.4 代码助手</h3><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs mathematica">场景：代码查询、<span class="hljs-variable">bug</span> 排查、最佳实践<br>数据源：代码库、技术文档、<span class="hljs-built_in">Stack</span> <span class="hljs-built_in">Overflow</span><br>价值：提升开发效率，统一代码规范<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-4-5-学术研究助手"><a href="#1-4-5-学术研究助手" class="headerlink" title="1.4.5 学术研究助手"></a>1.4.5 学术研究助手</h3><figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs">场景：文献检索、研究问题解答<br>数据源：论文库、实验数据、学术数据库<br>价值：加速研究进程，提供准确引用<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="1-5-实操案例：使用-LangChain-构建第一个-RAG-应用"><a href="#1-5-实操案例：使用-LangChain-构建第一个-RAG-应用" class="headerlink" title="1.5 实操案例：使用 LangChain 构建第一个 RAG 应用"></a>1.5 实操案例：使用 LangChain 构建第一个 RAG 应用</h2><h3 id="1-5-1-环境准备"><a href="#1-5-1-环境准备" class="headerlink" title="1.5.1 环境准备"></a>1.5.1 环境准备</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 创建项目目录</span><br><span class="hljs-built_in">mkdir</span> rag-first-app &amp;&amp; <span class="hljs-built_in">cd</span> rag-first-app<br><br><span class="hljs-comment"># 创建虚拟环境</span><br>python -m venv venv<br><span class="hljs-built_in">source</span> venv/bin/activate  <span class="hljs-comment"># Windows: venv\Scripts\activate</span><br><br><span class="hljs-comment"># 安装依赖</span><br>pip install langchain langchain-openai chromadb python-dotenv<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-5-2-项目结构"><a href="#1-5-2-项目结构" class="headerlink" title="1.5.2 项目结构"></a>1.5.2 项目结构</h3><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs nix">rag-first-app<span class="hljs-symbol">/</span><br>├── .env                 <span class="hljs-comment"># 环境变量（API Key）</span><br>├── app.py               <span class="hljs-comment"># 主程序</span><br>├── documents<span class="hljs-symbol">/</span>           <span class="hljs-comment"># 文档目录</span><br>│   └── sample.txt<br>└── requirements.txt     <span class="hljs-comment"># 依赖列表</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="1-5-3-代码实现"><a href="#1-5-3-代码实现" class="headerlink" title="1.5.3 代码实现"></a>1.5.3 代码实现</h3><h4 id="步骤-1：准备环境文件-env"><a href="#步骤-1：准备环境文件-env" class="headerlink" title="步骤 1：准备环境文件 .env"></a>步骤 1：准备环境文件 <code>.env</code></h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">OPENAI_API_KEY=your_api_key_here<br></code></pre></td></tr></table></figure>
+
+<h4 id="步骤-2：准备示例文档-documents-sample-txt"><a href="#步骤-2：准备示例文档-documents-sample-txt" class="headerlink" title="步骤 2：准备示例文档 documents/sample.txt"></a>步骤 2：准备示例文档 <code>documents/sample.txt</code></h4><figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs markdown">RAG（Retrieval-Augmented Generation）是一种结合检索和生成的 AI 技术。<br><br>RAG 的核心思想是在生成回答之前，先从外部知识库中检索相关信息。<br>这些检索到的信息作为上下文提供给大语言模型，帮助模型生成更准确、<br>更有依据的回答。<br><br>RAG 技术的主要优势包括：<br><span class="hljs-bullet">1.</span> 可以访问最新信息，不受训练数据截止时间限制<br><span class="hljs-bullet">2.</span> 能够利用私有数据，同时保持数据安全<br><span class="hljs-bullet">3.</span> 生成的回答可以追溯来源，提高可信度<br><span class="hljs-bullet">4.</span> 相比重新训练，更新知识的成本更低<br><br>RAG 的典型应用场景包括企业知识库问答、智能客服、专业领域问答系统等。<br></code></pre></td></tr></table></figure>
+
+<h4 id="步骤-3：创建主程序-app-py"><a href="#步骤-3：创建主程序-app-py" class="headerlink" title="步骤 3：创建主程序 app.py"></a>步骤 3：创建主程序 <code>app.py</code></h4><p>在贴代码之前，先明确这段程序要串起来的数据流，否则很容易变成”照抄能跑、改一行就崩”：</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs css">读文件 → 切块 → 逐块算向量 → 存入 Chroma → 把问题算成向量 → 取 <span class="hljs-attribute">Top</span>-<span class="hljs-number">3</span> → 拼进 Prompt → 调模型 → 打印答案和来源<br></code></pre></td></tr></table></figure>
+
+<p>下面每一段代码我都会在注释里说明”为什么这么写”。有两点与很多旧教程不同，请注意：一是导入路径改成了 <code>langchain_community</code> &#x2F; <code>langchain_text_splitters</code> &#x2F; <code>langchain_openai</code>，旧版 <code>langchain.xxx</code> 的聚合导入在 0.2 之后已移除；二是用 <code>create_retrieval_chain</code> 替代了已废弃的 <code>RetrievalQA</code>，这样 Prompt 能真正生效（旧写法里定义了 <code>prompt</code> 却根本没传给链，是个典型”看着对、其实没生效”的坑）。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> os<br><span class="hljs-keyword">from</span> dotenv <span class="hljs-keyword">import</span> load_dotenv<br><br><span class="hljs-comment"># 文档加载 / 分块 / 向量化 / 向量库，各自独立成包：LangChain 0.2+ 的模块化拆分</span><br><span class="hljs-keyword">from</span> langchain_community.document_loaders <span class="hljs-keyword">import</span> TextLoader<br><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> RecursiveCharacterTextSplitter<br><span class="hljs-keyword">from</span> langchain_openai <span class="hljs-keyword">import</span> OpenAIEmbeddings, ChatOpenAI<br><span class="hljs-keyword">from</span> langchain_chroma <span class="hljs-keyword">import</span> Chroma<br><span class="hljs-keyword">from</span> langchain_core.prompts <span class="hljs-keyword">import</span> ChatPromptTemplate<br><span class="hljs-keyword">from</span> langchain.chains.combine_documents <span class="hljs-keyword">import</span> create_stuff_documents_chain<br><span class="hljs-keyword">from</span> langchain.chains <span class="hljs-keyword">import</span> create_retrieval_chain<br><br>load_dotenv()  <span class="hljs-comment"># 从 .env 读 API Key，避免把密钥写进代码</span><br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():<br>    <span class="hljs-comment"># 1. 加载文档：loader 只负责把文件读成 Document 对象（page_content + metadata）</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;📄 加载文档...&quot;</span>)<br>    documents = TextLoader(<span class="hljs-string">&quot;documents/sample.txt&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>).load()<br><br>    <span class="hljs-comment"># 2. 文本分块：中文没有空格，按字符数切比按词切更可控</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;✂️ 文本分块...&quot;</span>)<br>    splitter = RecursiveCharacterTextSplitter(<br>        chunk_size=<span class="hljs-number">200</span>,        <span class="hljs-comment"># 每块目标长度（字符数，中文约等于字数）</span><br>        chunk_overlap=<span class="hljs-number">40</span>,      <span class="hljs-comment"># 相邻块重叠，防止一句话被切断后两边都读不懂</span><br>        separators=[<span class="hljs-string">&quot;\n\n&quot;</span>, <span class="hljs-string">&quot;\n&quot;</span>, <span class="hljs-string">&quot;。&quot;</span>, <span class="hljs-string">&quot;！&quot;</span>, <span class="hljs-string">&quot;？&quot;</span>, <span class="hljs-string">&quot;；&quot;</span>, <span class="hljs-string">&quot;，&quot;</span>, <span class="hljs-string">&quot; &quot;</span>, <span class="hljs-string">&quot;&quot;</span>],<br>    )<br>    chunks = splitter.split_documents(documents)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(chunks)&#125;</span>&quot;</span>)<br><br>    <span class="hljs-comment"># 3. 建向量库：对每个 chunk 调一次 Embedding，并把向量+原文+元数据写进 Chroma</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;🔢 创建向量索引...&quot;</span>)<br>    embeddings = OpenAIEmbeddings(model=<span class="hljs-string">&quot;text-embedding-3-small&quot;</span>)<br>    vectorstore = Chroma.from_documents(<br>        documents=chunks,<br>        embedding=embeddings,<br>        persist_directory=<span class="hljs-string">&quot;./chroma_db&quot;</span>,   <span class="hljs-comment"># 落盘，下次启动不必重复算向量</span><br>    )<br><br>    <span class="hljs-comment"># 4. 检索器：similarity = 纯向量相似度；k = 返回几条</span><br>    retriever = vectorstore.as_retriever(<br>        search_type=<span class="hljs-string">&quot;similarity&quot;</span>,<br>        search_kwargs=&#123;<span class="hljs-string">&quot;k&quot;</span>: <span class="hljs-number">3</span>&#125;,<br>    )<br><br>    <span class="hljs-comment"># 5. LLM：事实型问答把 temperature 压低，减少&quot;自由发挥&quot;</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;🤖 初始化 LLM...&quot;</span>)<br>    llm = ChatOpenAI(model=<span class="hljs-string">&quot;gpt-4o-mini&quot;</span>, temperature=<span class="hljs-number">0.2</span>)<br><br>    <span class="hljs-comment"># 6. Prompt：明确&quot;只用资料回答&quot;和&quot;资料不足就说不足&quot;，这是抑制幻觉的关键约束</span><br>    prompt = ChatPromptTemplate.from_template(<br>        <span class="hljs-string">&quot;&quot;&quot;你是一个严谨的文档助手。只能依据下面的资料回答问题；</span><br><span class="hljs-string">资料中没有的信息，直接回答&quot;资料中未提及&quot;，不要凭常识补充。</span><br><span class="hljs-string"></span><br><span class="hljs-string">资料：</span><br><span class="hljs-string">&#123;context&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">问题：&#123;question&#125;</span><br><span class="hljs-string"></span><br><span class="hljs-string">回答（并在句末用 [编号] 标注依据）：&quot;&quot;&quot;</span><br>    )<br><br>    <span class="hljs-comment"># 7. 组装链：stuff = 把所有片段拼进一个 &#123;context&#125;；retrieval = 先检索再调链</span><br>    qa_chain = create_retrieval_chain(<br>        retriever,<br>        create_stuff_documents_chain(llm, prompt),<br>    )<br><br>    <span class="hljs-comment"># 8. 交互问答</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n✅ RAG 系统已就绪！输入问题开始使用（输入 &#x27;quit&#x27; 退出）\n&quot;</span>)<br>    <span class="hljs-keyword">while</span> <span class="hljs-literal">True</span>:<br>        query = <span class="hljs-built_in">input</span>(<span class="hljs-string">&quot;问：&quot;</span>)<br>        <span class="hljs-keyword">if</span> query.lower() <span class="hljs-keyword">in</span> [<span class="hljs-string">&quot;quit&quot;</span>, <span class="hljs-string">&quot;exit&quot;</span>, <span class="hljs-string">&quot;退出&quot;</span>]:<br>            <span class="hljs-keyword">break</span><br><br>        result = qa_chain.invoke(&#123;<span class="hljs-string">&quot;input&quot;</span>: query&#125;)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n答：<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;answer&#x27;</span>]&#125;</span>\n&quot;</span>)<br><br>        <span class="hljs-comment"># 打印来源，便于人工核对&quot;答案是否真有依据&quot;</span><br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;📚 来源：&quot;</span>)<br>        <span class="hljs-keyword">for</span> i, doc <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(result[<span class="hljs-string">&quot;context&quot;</span>], <span class="hljs-number">1</span>):<br>            snippet = doc.page_content[:<span class="hljs-number">100</span>].replace(<span class="hljs-string">&quot;\n&quot;</span>, <span class="hljs-string">&quot; &quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   [<span class="hljs-subst">&#123;i&#125;</span>] <span class="hljs-subst">&#123;snippet&#125;</span>...&quot;</span>)<br>        <span class="hljs-built_in">print</span>()<br><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    main()<br></code></pre></td></tr></table></figure>
+
+<h4 id="步骤-4：创建依赖文件-requirements-txt"><a href="#步骤-4：创建依赖文件-requirements-txt" class="headerlink" title="步骤 4：创建依赖文件 requirements.txt"></a>步骤 4：创建依赖文件 <code>requirements.txt</code></h4><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">langchain</span>&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">3</span>.<span class="hljs-number">0</span><br><span class="hljs-attribute">langchain</span>-community&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">3</span>.<span class="hljs-number">0</span>      # 各类文档加载器<br><span class="hljs-attribute">langchain</span>-text-splitters&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">3</span>.<span class="hljs-number">0</span> # 分块器<br><span class="hljs-attribute">langchain</span>-openai&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">2</span>.<span class="hljs-number">0</span>         # OpenAI 的 Embedding / Chat 封装<br><span class="hljs-attribute">langchain</span>-chroma&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">1</span>.<span class="hljs-number">0</span>         # Chroma 的向量库封装<br><span class="hljs-attribute">chromadb</span>&gt;=<span class="hljs-number">0</span>.<span class="hljs-number">5</span>.<span class="hljs-number">0</span><br><span class="hljs-attribute">python</span>-dotenv&gt;=<span class="hljs-number">1</span>.<span class="hljs-number">0</span>.<span class="hljs-number">0</span><br></code></pre></td></tr></table></figure>
+
+<p>依赖看起来零碎，是因为 LangChain 把”每个外部系统”都拆成了独立包：主包只留抽象接口（<code>Document</code>、<code>Runnable</code>），具体后端（OpenAI、Chroma）和工具（加载器、分块器）按需安装。好处是装得少，代价是<strong>版本必须配套</strong>——<code>langchain-core</code> 不匹配时会出现大量 <code>ImportError</code> 或 <code>TypeError</code>，遇到时先 <code>pip install -U</code> 整套，而不是单独升某一个。</p>
+<h3 id="1-5-4-运行测试"><a href="#1-5-4-运行测试" class="headerlink" title="1.5.4 运行测试"></a>1.5.4 运行测试</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 运行应用</span><br>python app.py<br><br><span class="hljs-comment"># 示例问题：</span><br><span class="hljs-comment"># - RAG 是什么？</span><br><span class="hljs-comment"># - RAG 有哪些优势？</span><br><span class="hljs-comment"># - RAG 的应用场景有哪些？</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="1-5-5-逐段拆解：每一步内部到底发生了什么"><a href="#1-5-5-逐段拆解：每一步内部到底发生了什么" class="headerlink" title="1.5.5 逐段拆解：每一步内部到底发生了什么"></a>1.5.5 逐段拆解：每一步内部到底发生了什么</h3><p>上一版这里只有一张”组件 → 作用 → 关键代码”的对照表，那只能帮你认 API，不能帮你判断问题出在哪。真正需要建立的是下面这几层理解。</p>
+<p><strong>① <code>TextLoader(...).load()</code> 返回的不是字符串，而是 <code>Document</code> 列表。</strong><br>每个 <code>Document</code> 有两个字段：<code>page_content</code>（正文）和 <code>metadata</code>（来源文件、页码、标题等）。为什么非要包一层？因为<strong>分块之后你再也分不清哪句话来自哪一页</strong>，除非元数据一路跟着走。后面的引用溯源、按文档过滤、增量更新，全靠这层元数据。<code>TextLoader</code> 只能读纯文本，PDF 要换 <code>PyPDFLoader</code>，Word 要换 <code>Docx2txtLoader</code>，网页用 <code>WebBaseLoader</code>——<strong>换加载器，后续流程一行都不用改</strong>，这就是抽象的价值。</p>
+<p><strong>② 分块器决定的不只是长度，而是”检索单元里有没有完整语义”。</strong><br><code>RecursiveCharacterTextSplitter</code> 的”递归”指的是：先按 <code>\n\n</code>（段落）切，如果某段还超长，就降级按 <code>\n</code>、再按 <code>。</code>、依次到单字。这个降级顺序的意义是<strong>优先在语义边界断开</strong>，只有实在切不开才硬切。对比 <code>CharacterTextSplitter</code>（只认一个分隔符）：中文文本里按 <code>&quot;\n&quot;</code> 切，遇到整篇没有换行的文档会直接切不动，最后被迫按字符硬切，条款被拦腰截断。</p>
+<p>两个参数的直觉：</p>
+<ul>
+<li><code>chunk_size</code>：不是”越大越好”或”越小越准”。它同时被三件事约束——<strong>语义纯度</strong>（块里最好只讲一件事，否则向量被平均掉）、<strong>自包含性</strong>（块离开上下文还能读懂，否则检索到了也没用）、<strong>预算</strong>（k 条 × 块长 &#x3D; Prompt token 数）。</li>
+<li><code>chunk_overlap</code>：重叠是为了修复”边界损伤”。设 10%~20% 是经验值：太小修不了跨句的指代（”该条规定”在上一块里），太大则同一段内容被重复召回，白白占预算。</li>
+</ul>
+<p><strong>③ <code>Chroma.from_documents()</code> 内部做了三件事</strong>：对每个 chunk 调一次 Embedding API（这是建库时唯一花钱的地方）、把 <code>(id, 向量, 原文, metadata)</code> 写入集合、在新集合上建 HNSW 索引。所以这一步的耗时与文档量成正比，而<strong>查询时不再调用 Embedding 模型处理文档</strong>——这正是”双塔”结构的核心优势：文档侧可以离线算完。</p>
+<p><strong>④ <code>as_retriever(k=3)</code> 里的 k 是最容易被拍脑袋设定的参数。</strong><br>k 太小，正确答案可能排在第 4 位而被丢掉；k 太大，噪声片段会稀释模型的注意力，还增加 token 成本。判断依据应该是<strong>召回率曲线</strong>：拿一批标注好的问题，看”正确答案出现在 Top-k”的比例随 k 怎么变。如果 k&#x3D;3 时召回只有 60%，k&#x3D;10 时到 92%，那正确做法通常是”召回 k&#x3D;10 再精排留 3”（第 08 章），而不是直接把 k 设成 10。</p>
+<p><strong>⑤ <code>temperature=0.2</code> 不是随手写的。</strong><br>RAG 要的是”忠实转述证据”，不是创作。温度越高，采样越发散，模型越容易在证据之外补内容。事实型问答通常取 0~0.3；需要归纳、改写成不同语气时再调高。</p>
+<p><strong>⑥ Prompt 里那句”资料中没有的信息，直接说未提及”为什么必须有。</strong><br>模型的默认行为是”尽量给出一个答案”。如果不显式给它一个”拒答”的合法出口，它在检索为空或无关时也会硬编。这句话的作用是<strong>把”承认不知道”变成高概率续写</strong>。更稳的做法是配套结构化输出（先输出 <code>support: yes/no</code>，再输出答案），第 19 章会展开。</p>
+<p><strong>⑦ <code>create_stuff_documents_chain</code> 的 “stuff” 是策略名，不是动词。</strong><br>它指”把所有检索到的片段一次性塞进同一个 Prompt”。优点是简单、模型能看到全部证据；缺点是 k 一大就撑爆上下文。对应的其他策略：<code>map_reduce</code>（逐块总结再汇总）、<code>refine</code>（逐块迭代修正答案）、<code>map_rerank</code>（逐块打分选最优）。选择依据是<strong>文档总量 vs 上下文窗口</strong>：能塞下就用 stuff，塞不下才考虑分治——因为分治会丢跨块的关联信息。</p>
+<p><strong>⑧ 打印 <code>result[&quot;context&quot;]</code> 是这套代码里最有价值的一行。</strong><br>RAG 出错时，80% 的情况是”检索错了但生成很流畅”。只看答案你无法判断是检索问题还是生成问题；把命中的原文打出来，一眼就能分清：<strong>如果 context 里没有答案，别去调 Prompt，去修检索</strong>。</p>
+<p><strong>这套最小实现最容易踩的坑：</strong></p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>真实原因</th>
+<th>怎么排查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>报 <code>OpenAIError: invalid_api_key</code></td>
+<td><code>.env</code> 没被读到，或环境变量名拼错</td>
+<td><code>print(os.getenv(&quot;OPENAI_API_KEY&quot;)[:8])</code> 确认非空</td>
+</tr>
+<tr>
+<td>每次启动都重新算向量、很慢</td>
+<td>用了 <code>Chroma(...)</code> 新建而非加载持久化目录</td>
+<td>首次 <code>from_documents(persist_directory=...)</code>，之后 <code>Chroma(persist_directory=..., embedding_function=...)</code></td>
+</tr>
+<tr>
+<td>答”资料中未提及”，但文档里明明有</td>
+<td>分块把答案切碎，或 k 太小，或查询与文档措辞差异大</td>
+<td>打印 <code>context</code>，再试 k&#x3D;10；仍不行考虑混合检索（第 07 章）</td>
+</tr>
+<tr>
+<td>中文检索效果差</td>
+<td>用了英文为主的 Embedding 模型</td>
+<td>换 <code>BAAI/bge-*</code> 或 <code>text-embedding-3-*</code>（第 05 章）</td>
+</tr>
+<tr>
+<td>引用编号对不上原文</td>
+<td>模型自行编号，未与片段顺序绑定</td>
+<td>在 Prompt 中显式给出 <code>[1]...[k]</code> 与片段对应关系，并做后校验</td>
+</tr>
+</tbody></table>
+<h3 id="1-5-6-扩展练习"><a href="#1-5-6-扩展练习" class="headerlink" title="1.5.6 扩展练习"></a>1.5.6 扩展练习</h3><ol>
+<li><strong>修改分块参数</strong>：尝试不同的 <code>chunk_size</code> 和 <code>chunk_overlap</code>，观察效果变化</li>
+<li><strong>更换 Embedding 模型</strong>：尝试 <code>text-embedding-3-large</code></li>
+<li><strong>添加更多文档</strong>：在 <code>documents/</code> 目录添加更多 txt 文件</li>
+<li><strong>修改 Prompt 模板</strong>：添加回答格式要求、字数限制等</li>
+</ol>
+<hr>
+<h2 id="1-6-本章小结"><a href="#1-6-本章小结" class="headerlink" title="1.6 本章小结"></a>1.6 本章小结</h2><h3 id="核心要点"><a href="#核心要点" class="headerlink" title="核心要点"></a>核心要点</h3><ul>
+<li>✅ RAG &#x3D; 检索（Retrieval）+ 生成（Generation）</li>
+<li>✅ RAG 解决 LLM 的知识截止、幻觉、私有数据等问题</li>
+<li>✅ 核心组件：文档处理、检索模块、生成模块</li>
+<li>✅ 相比 Fine-tuning，RAG 更适合知识密集型任务</li>
+</ul>
+<h3 id="关键术语"><a href="#关键术语" class="headerlink" title="关键术语"></a>关键术语</h3><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Embedding</td>
+<td>将文本转换为向量的过程</td>
+</tr>
+<tr>
+<td>向量数据库</td>
+<td>存储和检索向量数据的数据库</td>
+</tr>
+<tr>
+<td>相似度搜索</td>
+<td>查找与查询向量最相似的向量</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>将长文本切分成小块的过程</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>检索器，负责从向量库中查找相关文档</td>
+</tr>
+</tbody></table>
+<h3 id="下一章预告"><a href="#下一章预告" class="headerlink" title="下一章预告"></a>下一章预告</h3><p>在下一章中，我们将搭建完整的 RAG 开发环境，包括：</p>
+<ul>
+<li>Python 环境和核心库安装</li>
+<li>向量数据库选型与部署</li>
+<li>Embedding 模型和 LLM 接入</li>
+<li>开发工具配置</li>
+</ul>
+<hr>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://python.langchain.com/">LangChain 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2005.11401">RAG 原始论文 (Lewis et al., 2020)</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.trychroma.com/">Chroma 向量数据库</a></li>
+<li><a target="_blank" rel="noopener" href="https://huggingface.co/models?pipeline_tag=sentence-similarity">Hugging Face Embedding 模型</a></li>
+</ul>
+<hr>
+<p><strong>下一章</strong>: 02-环境搭建与工具选型.md</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/RAG/" class="category-chain-item">RAG</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/" class="print-no-link">#向量数据库</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>RAG 基础概念</div>
+      <div>https://c-onstantine.github.io/2025/09/04/RAG-基础概念/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年9月4日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/08/28/RAG-检索增强生成/">RAG 检索增强生成</a><time>08-28</time></li><li><a href="/2025/09/03/综合实战-智能客服-Agent-系统/">综合实战 - 智能客服 Agent 系统</a><time>09-03</time></li><li><a href="/2025/09/01/企业级-Agent-框架-Spring-AI/">企业级 Agent 框架 Spring AI</a><time>09-01</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/09/03/%E7%BB%BC%E5%90%88%E5%AE%9E%E6%88%98-%E6%99%BA%E8%83%BD%E5%AE%A2%E6%9C%8D-Agent-%E7%B3%BB%E7%BB%9F/" title="综合实战 - 智能客服 Agent 系统">
+                        <span class="hidden-mobile">综合实战 - 智能客服 Agent 系统</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
