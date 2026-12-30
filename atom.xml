@@ -709,7 +709,7 @@
 <li><a href="https://www.sbert.net/">Sentence Transformers</a></li>
 <li><a href="https://docs.llamaindex.ai/en/stable/module_guides/loading/node_parsers/modules/">Chunking Strategies for RAG</a></li>
 </ul>
-]]></content></entry><entry><title>数据收集与预处理</title><link href="https://c-onstantine.github.io/2025/09/06/数据收集与预处理/"/><id>https://c-onstantine.github.io/2025/09/06/数据收集与预处理/</id><published>2025-09-06T13:49:00.000Z</published><updated>2026-12-30T02:23:16.343Z</updated><summary type="html"><![CDATA[在构建 RAG 系统时，我们面临的数据源多种多样。了解不同数据源的特点对于设计合理的数据处理管道至关重要。]]></summary><content type="html"><![CDATA[<blockquote>
+]]></content></entry><entry><title>数据收集与预处理</title><link href="https://c-onstantine.github.io/2025/09/06/数据收集与预处理/"/><id>https://c-onstantine.github.io/2025/09/06/数据收集与预处理/</id><published>2025-09-06T13:49:00.000Z</published><updated>2026-12-30T02:45:25.496Z</updated><summary type="html"><![CDATA[在构建 RAG 系统时，我们面临的数据源多种多样。了解不同数据源的特点对于设计合理的数据处理管道至关重要。]]></summary><content type="html"><![CDATA[<blockquote>
 <p>RAG（检索增强生成）系统的数据管道是整个系统的基石。本章将详细介绍如何收集、加载和清洗各种类型的数据，为后续的向量化和检索打下坚实基础。</p>
 </blockquote>
 <h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>

@@ -82,9 +82,9 @@
       
       <tag>RAG</tag>
       
-      <tag>向量数据库</tag>
-      
       <tag>LangChain</tag>
+      
+      <tag>数据预处理</tag>
       
     </tags>
     
@@ -231,9 +231,9 @@
       
       <tag>Agent</tag>
       
-      <tag>RAG</tag>
-      
       <tag>LangChain4j</tag>
+      
+      <tag>RAG</tag>
       
     </tags>
     
