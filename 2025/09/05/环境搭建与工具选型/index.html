@@ -1,0 +1,1455 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="RAG 项目的依赖链条特别长：Python 运行时 → 科学计算库（numpy&#x2F;torch）→ 推理框架 → 向量库的二进制扩展（hnswlib&#x2F;faiss）→ 各家 SDK。这条…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="环境搭建与工具选型">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/09/05/%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E4%B8%8E%E5%B7%A5%E5%85%B7%E9%80%89%E5%9E%8B/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="RAG 项目的依赖链条特别长：Python 运行时 → 科学计算库（numpy&#x2F;torch）→ 推理框架 → 向量库的二进制扩展（hnswlib&#x2F;faiss）→ 各家 SDK。这条…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-09-05T11:04:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T02:23:16.333Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="LangChain">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="向量数据库">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>环境搭建与工具选型 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/09/05/环境搭建与工具选型/"><meta property="og:type" content="article"><meta property="og:title" content="环境搭建与工具选型 - 康康的博客"><meta property="og:description" content="RAG 项目的依赖链条特别长：Python 运行时 → 科学计算库（numpy&amp;#x2F;torch）→ 推理框架 → 向量库的二进制扩展（hnswlib&amp;#x2F;faiss）→ 各家 SDK。这条…"><meta property="og:url" content="https://c-onstantine.github.io/2025/09/05/环境搭建与工具选型/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="环境搭建与工具选型 - 康康的博客"><meta name="twitter:description" content="RAG 项目的依赖链条特别长：Python 运行时 → 科学计算库（numpy&amp;#x2F;torch）→ 推理框架 → 向量库的二进制扩展（hnswlib&amp;#x2F;faiss）→ 各家 SDK。这条…"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">环境搭建与工具选型</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-09-05 19:04" pubdate>
+          2025年9月5日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          16k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          39 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">环境搭建与工具选型</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/RAG/">RAG</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">环境搭建与工具选型</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/RAG/">系列 · RAG</a><span class="kk-series-meta">共 5 篇 · 第 2 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>学习目标：搭建完整的 RAG 开发环境，理解各组件的选型依据，能够根据项目需求选择合适的工具</p>
+</blockquote>
+<hr>
+<h2 id="2-1-Python-环境配置"><a href="#2-1-Python-环境配置" class="headerlink" title="2.1 Python 环境配置"></a>2.1 Python 环境配置</h2><h3 id="2-1-0-为什么这一层值得较真"><a href="#2-1-0-为什么这一层值得较真" class="headerlink" title="2.1.0 为什么这一层值得较真"></a>2.1.0 为什么这一层值得较真</h3><p>RAG 项目的依赖链条特别长：Python 运行时 → 科学计算库（numpy&#x2F;torch）→ 推理框架 → 向量库的二进制扩展（hnswlib&#x2F;faiss）→ 各家 SDK。这条链上任何一层版本错位，报错信息都会指向一个你根本没写过的文件。隔离环境不是为了”干净”，而是为了<strong>让错误可复现、可回退</strong>：出问题时删掉环境重建，比在全局环境里逐个降级包快得多。</p>
+<p>判断一个环境是否健康，看三件事：<code>python -V</code> 与项目声明一致、<code>pip list</code> 里没有同一包的多版本残留、模型缓存目录（<code>HF_HOME</code>）可写且空间足够——最后一条最容易被忽略，下载 10 GB 模型时磁盘满了，报错却是”连接超时”。</p>
+<h3 id="2-1-1-推荐环境配置"><a href="#2-1-1-推荐环境配置" class="headerlink" title="2.1.1 推荐环境配置"></a>2.1.1 推荐环境配置</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># Python 版本要求：3.10+</span><br>python --version<br><br><span class="hljs-comment"># 创建项目专用虚拟环境</span><br>python -m venv rag-env<br><br><span class="hljs-comment"># 激活环境</span><br><span class="hljs-comment"># Windows:</span><br>rag-env\Scripts\activate<br><span class="hljs-comment"># macOS/Linux:</span><br><span class="hljs-built_in">source</span> rag-env/bin/activate<br><br><span class="hljs-comment"># 验证激活</span><br><span class="hljs-built_in">which</span> python  <span class="hljs-comment"># macOS/Linux</span><br><span class="hljs-built_in">where</span> python  <span class="hljs-comment"># Windows</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="2-1-2-包管理器选择"><a href="#2-1-2-包管理器选择" class="headerlink" title="2.1.2 包管理器选择"></a>2.1.2 包管理器选择</h3><table>
+<thead>
+<tr>
+<th>包管理器</th>
+<th>特点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>pip</strong></td>
+<td>Python 官方，兼容性最好</td>
+<td>通用场景</td>
+</tr>
+<tr>
+<td><strong>poetry</strong></td>
+<td>依赖管理更优雅，锁定文件</td>
+<td>项目管理</td>
+</tr>
+<tr>
+<td><strong>conda</strong></td>
+<td>科学计算友好，跨语言</td>
+<td>ML&#x2F;DL 项目</td>
+</tr>
+<tr>
+<td><strong>uv</strong></td>
+<td>超快，Rust 编写</td>
+<td>大型项目</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-3-使用-Poetry-管理项目（推荐）"><a href="#2-1-3-使用-Poetry-管理项目（推荐）" class="headerlink" title="2.1.3 使用 Poetry 管理项目（推荐）"></a>2.1.3 使用 Poetry 管理项目（推荐）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 安装 Poetry</span><br>curl -sSL https://install.python-poetry.org | python3 -<br><br><span class="hljs-comment"># 创建新项目</span><br>poetry new rag-project<br><span class="hljs-built_in">cd</span> rag-project<br><br><span class="hljs-comment"># 添加依赖</span><br>poetry add langchain langchain-openai chromadb<br><br><span class="hljs-comment"># 添加开发依赖</span><br>poetry add --group dev pytest black ruff<br><br><span class="hljs-comment"># 安装所有依赖</span><br>poetry install<br><br><span class="hljs-comment"># 运行命令</span><br>poetry run python app.py<br><span class="hljs-comment"># 或</span><br>poetry shell  <span class="hljs-comment"># 激活虚拟环境</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="2-1-4-项目结构模板"><a href="#2-1-4-项目结构模板" class="headerlink" title="2.1.4 项目结构模板"></a>2.1.4 项目结构模板</h3><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs nix">rag-project<span class="hljs-symbol">/</span><br>├── pyproject.toml       <span class="hljs-comment"># 项目配置和依赖</span><br>├── README.md<br>├── .env.example         <span class="hljs-comment"># 环境变量模板</span><br>├── .gitignore<br>├── src<span class="hljs-symbol">/</span><br>│   └── rag_project<span class="hljs-symbol">/</span><br>│       ├── __init__.py<br>│       ├── config.py    <span class="hljs-comment"># 配置管理</span><br>│       ├── ingestion<span class="hljs-symbol">/</span>   <span class="hljs-comment"># 数据摄入</span><br>│       ├── retrieval<span class="hljs-symbol">/</span>   <span class="hljs-comment"># 检索模块</span><br>│       └── generation<span class="hljs-symbol">/</span>  <span class="hljs-comment"># 生成模块</span><br>├── tests<span class="hljs-symbol">/</span><br>│   ├── __init__.py<br>│   └── test_retrieval.py<br>├── docs<span class="hljs-symbol">/</span>                <span class="hljs-comment"># 文档</span><br>├── data<span class="hljs-symbol">/</span><br>│   ├── raw<span class="hljs-symbol">/</span>            <span class="hljs-comment"># 原始数据</span><br>│   ├── processed<span class="hljs-symbol">/</span>      <span class="hljs-comment"># 处理后的数据</span><br>│   └── vectors<span class="hljs-symbol">/</span>        <span class="hljs-comment"># 向量索引</span><br>└── scripts<span class="hljs-symbol">/</span>            <span class="hljs-comment"># 工具脚本</span><br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-2-核心库安装"><a href="#2-2-核心库安装" class="headerlink" title="2.2 核心库安装"></a>2.2 核心库安装</h2><h3 id="2-2-1-LangChain-生态"><a href="#2-2-1-LangChain-生态" class="headerlink" title="2.2.1 LangChain 生态"></a>2.2.1 LangChain 生态</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># LangChain 核心</span><br>pip install langchain-core<br><br><span class="hljs-comment"># LangChain 社区版（集成各种工具）</span><br>pip install langchain-community<br><br><span class="hljs-comment"># LangChain OpenAI 集成</span><br>pip install langchain-openai<br><br><span class="hljs-comment"># LangChain HuggingFace 集成</span><br>pip install langchain-huggingface<br><br><span class="hljs-comment"># 完整安装（不推荐，体积大）</span><br>pip install langchain<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-2-2-LlamaIndex"><a href="#2-2-2-LlamaIndex" class="headerlink" title="2.2.2 LlamaIndex"></a>2.2.2 LlamaIndex</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># LlamaIndex 核心</span><br>pip install llama-index<br><br><span class="hljs-comment"># LlamaIndex 集成</span><br>pip install llama-index-core<br>pip install llama-index-llms-openai<br>pip install llama-index-embeddings-openai<br>pip install llama-index-vector-stores-chroma<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-2-3-Haystack（可选）"><a href="#2-2-3-Haystack（可选）" class="headerlink" title="2.2.3 Haystack（可选）"></a>2.2.3 Haystack（可选）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># Haystack 2.0+</span><br>pip install haystack-ai<br><br><span class="hljs-comment"># 额外组件</span><br>pip install haystack-ai[openai]<br>pip install haystack-ai[chroma]<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-2-4-依赖对比"><a href="#2-2-4-依赖对比" class="headerlink" title="2.2.4 依赖对比"></a>2.2.4 依赖对比</h3><table>
+<thead>
+<tr>
+<th>框架</th>
+<th>优势</th>
+<th>劣势</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LangChain</strong></td>
+<td>生态最丰富，集成最多</td>
+<td>依赖庞大，版本更新快</td>
+<td>快速原型，多组件集成</td>
+</tr>
+<tr>
+<td><strong>LlamaIndex</strong></td>
+<td>RAG 专用，性能优化好</td>
+<td>生态相对较小</td>
+<td>生产级 RAG 应用</td>
+</tr>
+<tr>
+<td><strong>Haystack</strong></td>
+<td>模块化设计，易扩展</td>
+<td>社区较小</td>
+<td>定制化 RAG 系统</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-3-向量数据库选型对比"><a href="#2-3-向量数据库选型对比" class="headerlink" title="2.3 向量数据库选型对比"></a>2.3 向量数据库选型对比</h2><h3 id="2-3-0-先搞清楚向量数据库到底在做什么"><a href="#2-3-0-先搞清楚向量数据库到底在做什么" class="headerlink" title="2.3.0 先搞清楚向量数据库到底在做什么"></a>2.3.0 先搞清楚向量数据库到底在做什么</h3><p>选型表只能告诉你”哪个快”，但选错的真正原因通常是<strong>没搞清自己要哪些能力</strong>。一个向量库内部只有三件事，判断任何产品都从这三件事入手。</p>
+<p><strong>① 存什么。</strong> 一条记录由四部分组成：向量、原文（或原文指针）、元数据（来源、时间、权限标签）、ID。第 2、3 项决定了它和”纯向量文件”的本质区别——你需要按”只查 2025 年之后的财务部文档”来过滤，也需要在答案里回链到原文。<strong>如果产品不支持元数据过滤，它就不是数据库，只是索引</strong>。</p>
+<p><strong>② 怎么找。</strong> 暴力算法是把查询向量与全部 N 条逐一算距离，复杂度 $O(N \cdot d)$，100 万条 × 1024 维在 CPU 上要几十到上百毫秒，且随数据量线性增长。ANN（近似最近邻）用索引把复杂度降到近似 $O(\log N)$，代价是<strong>牺牲少量召回</strong>——可能漏掉真正的第一名。HNSW、IVF、PQ 都是这条权衡曲线上的不同取法（第 06 章会逐个拆）。</p>
+<p>这里有个容易被忽略的实践推论：<strong>数据量小时，暴力检索反而更优</strong>。几千条文档的场景，IVF&#x2F;HNSW 的建索引开销和参数调优成本超过收益，用 FAISS 的 <code>IndexFlat</code> 就够。</p>
+<p><strong>③ 怎么运维。</strong> 这层最容易被技术选型表忽略，却最影响上线后的日子：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>没有它会怎样</th>
+<th>谁在这上面栽跟头最多</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>持久化</td>
+<td>重启后索引消失，得全量重算</td>
+<td>用 FAISS 内存索引做服务，发布即清空</td>
+</tr>
+<tr>
+<td>增量写入&#x2F;删除</td>
+<td>改一份文档要重建全库</td>
+<td>知识库每天更新</td>
+</tr>
+<tr>
+<td>元数据过滤（带索引）</td>
+<td>只能先召回再过滤，导致”过滤后不足 k 条”</td>
+<td>多租户、按部门隔离</td>
+</tr>
+<tr>
+<td>水平扩展</td>
+<td>单机内存顶到上限</td>
+<td>千万级向量</td>
+</tr>
+<tr>
+<td>事务&#x2F;一致性</td>
+<td>文档更新与向量更新不同步，出现”幽灵答案”</td>
+<td>有删改需求的业务库</td>
+</tr>
+</tbody></table>
+<p><strong>所以选型的正确顺序不是”哪个名气大”，而是</strong>：先估数据量与 QPS（决定要不要分布式）→ 再看是否必须与现有数据库共存（决定 pgvector）→ 再看过滤和多租户需求（决定 Chroma&#x2F;Weaviate）→ 最后才比检索性能。下面的对比表在这个框架下读才有意义。</p>
+<h3 id="2-3-1-主流向量数据库对比"><a href="#2-3-1-主流向量数据库对比" class="headerlink" title="2.3.1 主流向量数据库对比"></a>2.3.1 主流向量数据库对比</h3><table>
+<thead>
+<tr>
+<th>数据库</th>
+<th>类型</th>
+<th>优势</th>
+<th>劣势</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Chroma</strong></td>
+<td>嵌入式&#x2F;服务端</td>
+<td>轻量，易上手，Python 原生</td>
+<td>大规模性能一般</td>
+<td>开发、小型项目</td>
+</tr>
+<tr>
+<td><strong>FAISS</strong></td>
+<td>嵌入式</td>
+<td>Meta 出品，性能最好</td>
+<td>仅内存，无持久化</td>
+<td>高性能检索</td>
+</tr>
+<tr>
+<td><strong>Pinecone</strong></td>
+<td>云服务</td>
+<td>全托管，易扩展</td>
+<td>付费，数据出境</td>
+<td>生产环境</td>
+</tr>
+<tr>
+<td><strong>Weaviate</strong></td>
+<td>自建&#x2F;云</td>
+<td>功能丰富，支持混合检索</td>
+<td>资源占用较大</td>
+<td>企业级应用</td>
+</tr>
+<tr>
+<td><strong>Milvus</strong></td>
+<td>自建&#x2F;云</td>
+<td>开源，可扩展性强</td>
+<td>部署复杂</td>
+<td>大规模应用</td>
+</tr>
+<tr>
+<td><strong>Qdrant</strong></td>
+<td>自建&#x2F;云</td>
+<td>Rust 编写，性能好</td>
+<td>相对较新</td>
+<td>高性能需求</td>
+</tr>
+<tr>
+<td><strong>pgvector</strong></td>
+<td>PostgreSQL 扩展</td>
+<td>与关系型数据集成</td>
+<td>性能一般</td>
+<td>已有 PG 架构</td>
+</tr>
+</tbody></table>
+<h3 id="2-3-2-选型决策树"><a href="#2-3-2-选型决策树" class="headerlink" title="2.3.2 选型决策树"></a>2.3.2 选型决策树</h3><pre class="mermaid">graph TD
+    A["需要本地开发/原型？"]
+    A --&gt;|是| B["简单易用？"]
+    B --&gt;|是| C[Chroma]
+    B --&gt;|否| D["极致性能 → FAISS"]
+    A --&gt;|否| E["需要云服务？"]
+    E --&gt;|是| F["Pinecone 最省心 / Qdrant Cloud"]
+    E --&gt;|否| G[自建]
+    G --&gt; H["已有 PostgreSQL → pgvector"]
+    G --&gt; I["需要混合检索 → Weaviate"]
+    G --&gt; J["大规模数据 → Milvus"]
+    G --&gt; K["高性能单检索 → Qdrant"]</pre>
+
+<h3 id="2-3-3-Chroma-安装与使用"><a href="#2-3-3-Chroma-安装与使用" class="headerlink" title="2.3.3 Chroma 安装与使用"></a>2.3.3 Chroma 安装与使用</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">pip install chromadb<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> chromadb<br><br><span class="hljs-comment"># 方式 1：内存模式（临时）</span><br>client = chromadb.Client()<br><br><span class="hljs-comment"># 方式 2：持久化到本地</span><br>client = chromadb.PersistentClient(path=<span class="hljs-string">&quot;./chroma_data&quot;</span>)<br><br><span class="hljs-comment"># 方式 3：服务端模式</span><br><span class="hljs-comment"># 启动：chroma run --path ./chroma_data</span><br>client = chromadb.HttpClient(host=<span class="hljs-string">&quot;localhost&quot;</span>, port=<span class="hljs-number">8000</span>)<br><br><span class="hljs-comment"># 创建集合</span><br>collection = client.create_collection(name=<span class="hljs-string">&quot;my_docs&quot;</span>)<br><br><span class="hljs-comment"># 添加文档</span><br>collection.add(<br>    documents=[<span class="hljs-string">&quot;Hello world&quot;</span>, <span class="hljs-string">&quot;This is a test&quot;</span>],<br>    ids=[<span class="hljs-string">&quot;doc1&quot;</span>, <span class="hljs-string">&quot;doc2&quot;</span>]<br>)<br><br><span class="hljs-comment"># 查询</span><br>results = collection.query(<br>    query_texts=[<span class="hljs-string">&quot;test&quot;</span>],<br>    n_results=<span class="hljs-number">1</span><br>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-3-4-FAISS-安装与使用"><a href="#2-3-4-FAISS-安装与使用" class="headerlink" title="2.3.4 FAISS 安装与使用"></a>2.3.4 FAISS 安装与使用</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># CPU 版本</span><br>pip install faiss-cpu<br><br><span class="hljs-comment"># GPU 版本（需要 CUDA）</span><br>pip install faiss-gpu<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">from</span> sentence_transformers <span class="hljs-keyword">import</span> SentenceTransformer<br><br><span class="hljs-comment"># 加载模型</span><br>model = SentenceTransformer(<span class="hljs-string">&#x27;all-MiniLM-L6-v2&#x27;</span>)<br><br><span class="hljs-comment"># 准备数据</span><br>documents = [<span class="hljs-string">&quot;doc1&quot;</span>, <span class="hljs-string">&quot;doc2&quot;</span>, <span class="hljs-string">&quot;doc3&quot;</span>]<br>embeddings = model.encode(documents)<br><br><span class="hljs-comment"># 创建索引</span><br>dimension = embeddings.shape[<span class="hljs-number">1</span>]<br>index = faiss.IndexFlatL2(dimension)  <span class="hljs-comment"># L2 距离</span><br>index.add(embeddings)<br><br><span class="hljs-comment"># 搜索</span><br>query = model.encode([<span class="hljs-string">&quot;query&quot;</span>])<br>distances, indices = index.search(query, k=<span class="hljs-number">2</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-3-5-各数据库-LangChain-集成"><a href="#2-3-5-各数据库-LangChain-集成" class="headerlink" title="2.3.5 各数据库 LangChain 集成"></a>2.3.5 各数据库 LangChain 集成</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># Chroma</span><br><span class="hljs-keyword">from</span> langchain.vectorstores <span class="hljs-keyword">import</span> Chroma<br>vectorstore = Chroma(embedding_function=embeddings, persist_directory=<span class="hljs-string">&quot;./chroma&quot;</span>)<br><br><span class="hljs-comment"># FAISS</span><br><span class="hljs-keyword">from</span> langchain.vectorstores <span class="hljs-keyword">import</span> FAISS<br>vectorstore = FAISS.from_documents(documents, embeddings)<br>vectorstore.save_local(<span class="hljs-string">&quot;./faiss_index&quot;</span>)<br><br><span class="hljs-comment"># Pinecone</span><br><span class="hljs-keyword">from</span> langchain_pinecone <span class="hljs-keyword">import</span> PineconeVectorStore<br>vectorstore = PineconeVectorStore(<br>    index_name=<span class="hljs-string">&quot;my-index&quot;</span>,<br>    embedding=embeddings,<br>    api_key=<span class="hljs-string">&quot;xxx&quot;</span><br>)<br><br><span class="hljs-comment"># Weaviate</span><br><span class="hljs-keyword">from</span> langchain_weaviate <span class="hljs-keyword">import</span> WeaviateVectorStore<br>vectorstore = WeaviateVectorStore(<br>    url=<span class="hljs-string">&quot;http://localhost:8080&quot;</span>,<br>    embedding=embeddings<br>)<br><br><span class="hljs-comment"># Qdrant</span><br><span class="hljs-keyword">from</span> langchain_qdrant <span class="hljs-keyword">import</span> QdrantVectorStore<br>vectorstore = QdrantVectorStore(<br>    url=<span class="hljs-string">&quot;http://localhost:6333&quot;</span>,<br>    collection_name=<span class="hljs-string">&quot;my_docs&quot;</span>,<br>    embedding=embeddings<br>)<br><br><span class="hljs-comment"># pgvector</span><br><span class="hljs-keyword">from</span> langchain_postgres <span class="hljs-keyword">import</span> PGVector<br>vectorstore = PGVector(<br>    connection_string=<span class="hljs-string">&quot;postgresql://...&quot;</span>,<br>    embedding_function=embeddings<br>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-4-Embedding-模型选择"><a href="#2-4-Embedding-模型选择" class="headerlink" title="2.4 Embedding 模型选择"></a>2.4 Embedding 模型选择</h2><h3 id="2-4-0-先看约束，再看分数"><a href="#2-4-0-先看约束，再看分数" class="headerlink" title="2.4.0 先看约束，再看分数"></a>2.4.0 先看约束，再看分数</h3><p>下面表格里的 MTEB 分数是最容易误导人的一列。它是在一批<strong>通用英文&#x2F;多语言公开数据集</strong>上算出的平均值，而你的场景通常是”中文 + 某个垂直领域 + 短查询对长文档”。两类差距经常出现：MTEB 领先 2 分的模型，在医疗术语检索上可能不如一个专门微调过的小模型；反过来，通用分数平平的模型，在你的领域里反而更稳。<strong>分数只用于排除明显不合格的候选，最终必须用自己的 200~500 条标注样本做实测</strong>（第 05 章给了评估脚本）。</p>
+<p>真正决定能不能用的，是四个硬约束：</p>
+<ol>
+<li><strong>最大输入长度</strong>。文档块超过模型上限会被截断，且<strong>截断是静默的</strong>——你传给它的 1000 字它只编码了前 512 字，向量看起来正常，但后半段信息完全丢失。若你的分块是 800 字，就必须选 512 以上的模型（bge-m3 支持 8192）。</li>
+<li><strong>维度与存储成本</strong>。维度 $d$ 的 float32 向量占 $4d$ 字节：1024 维 &#x3D; 4 KB&#x2F;条。100 万条就是 4 GB，加索引翻倍。高维通常更强，但不是线性收益；支持 MRL（Matryoshka）的模型可以截断到 256&#x2F;512 维而保留大部分效果，这是低成本方案的首选。</li>
+<li><strong>部署形态</strong>。API 模型（OpenAI）省运维，但每次建库都要上传全文，存在合规问题；本地模型（BGE）数据不出域，代价是显存与冷启动。<strong>离线内网场景基本只能选本地模型</strong>。</li>
+<li><strong>是否区分 query&#x2F;document</strong>。部分模型（BGE、E5）训练时对查询和文档用了不同前缀或不同编码方式。用错一侧，效果会明显下降却不报错。表里看不出来，必须查模型卡。</li>
+</ol>
+<p>顺便说明”归一化”这件事为什么反复出现：多数相似度用余弦，等价于把向量投影到单位球面再算内积。提前 <code>normalize_embeddings=True</code> 后，内积就等于余弦，向量库可以省掉每次开方的开销，也避免不同实现之间”到底除不除模长”的口径差异。</p>
+<h3 id="2-4-1-主流-Embedding-模型对比"><a href="#2-4-1-主流-Embedding-模型对比" class="headerlink" title="2.4.1 主流 Embedding 模型对比"></a>2.4.1 主流 Embedding 模型对比</h3><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>维度</th>
+<th>最大长度</th>
+<th>语言</th>
+<th>MTEB 分数</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>text-embedding-3-small</strong></td>
+<td>1536</td>
+<td>8191</td>
+<td>多语言</td>
+<td>~62%</td>
+<td>OpenAI，性价比高</td>
+</tr>
+<tr>
+<td><strong>text-embedding-3-large</strong></td>
+<td>3072</td>
+<td>8191</td>
+<td>多语言</td>
+<td>~65%</td>
+<td>OpenAI，效果最好</td>
+</tr>
+<tr>
+<td><strong>bge-large-zh-v1.5</strong></td>
+<td>1024</td>
+<td>512</td>
+<td>中英文</td>
+<td>~64%</td>
+<td>中文优化</td>
+</tr>
+<tr>
+<td><strong>bge-m3</strong></td>
+<td>1024</td>
+<td>8192</td>
+<td>多语言</td>
+<td>~65%</td>
+<td>多语言，长文本</td>
+</tr>
+<tr>
+<td><strong>m3e-base</strong></td>
+<td>768</td>
+<td>512</td>
+<td>中文</td>
+<td>~63%</td>
+<td>中文场景</td>
+</tr>
+<tr>
+<td><strong>jina-embeddings-v3</strong></td>
+<td>1024</td>
+<td>8192</td>
+<td>多语言</td>
+<td>~64%</td>
+<td>长文本友好</td>
+</tr>
+<tr>
+<td><strong>all-MiniLM-L6-v2</strong></td>
+<td>384</td>
+<td>256</td>
+<td>英文</td>
+<td>~59%</td>
+<td>轻量快速</td>
+</tr>
+</tbody></table>
+<h3 id="2-4-2-选型建议"><a href="#2-4-2-选型建议" class="headerlink" title="2.4.2 选型建议"></a>2.4.2 选型建议</h3><pre class="mermaid">graph TD
+    A["中文场景？"]
+    A --&gt;|是| B["bge-large-zh-v1.5 / m3e-base"]
+    A --&gt;|否| C["多语言需求？"]
+    C --&gt;|是| D["bge-m3 / jina-embeddings-v3"]
+    C --&gt;|否| E["使用 OpenAI？"]
+    E --&gt;|是| F["text-embedding-3-small 性价比"]
+    E --&gt;|否| G["all-MiniLM-L6-v2 本地"]</pre>
+
+<h3 id="2-4-3-LangChain-中使用各模型"><a href="#2-4-3-LangChain-中使用各模型" class="headerlink" title="2.4.3 LangChain 中使用各模型"></a>2.4.3 LangChain 中使用各模型</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># OpenAI Embedding</span><br><span class="hljs-keyword">from</span> langchain_openai <span class="hljs-keyword">import</span> OpenAIEmbeddings<br>embeddings = OpenAIEmbeddings(model=<span class="hljs-string">&quot;text-embedding-3-small&quot;</span>)<br><br><span class="hljs-comment"># HuggingFace 模型（本地）</span><br><span class="hljs-keyword">from</span> langchain_huggingface <span class="hljs-keyword">import</span> HuggingFaceEmbeddings<br>embeddings = HuggingFaceEmbeddings(<br>    model_name=<span class="hljs-string">&quot;BAAI/bge-large-zh-v1.5&quot;</span>,<br>    model_kwargs=&#123;<span class="hljs-string">&#x27;device&#x27;</span>: <span class="hljs-string">&#x27;cpu&#x27;</span>&#125;,<br>    encode_kwargs=&#123;<span class="hljs-string">&#x27;normalize_embeddings&#x27;</span>: <span class="hljs-literal">True</span>&#125;<br>)<br><br><span class="hljs-comment"># 中文优化模型</span><br>embeddings = HuggingFaceEmbeddings(<br>    model_name=<span class="hljs-string">&quot;BAAI/bge-m3&quot;</span>,<br>    model_kwargs=&#123;<span class="hljs-string">&#x27;device&#x27;</span>: <span class="hljs-string">&#x27;cpu&#x27;</span>&#125;,<br>    encode_kwargs=&#123;<span class="hljs-string">&#x27;normalize_embeddings&#x27;</span>: <span class="hljs-literal">True</span>&#125;<br>)<br><br><span class="hljs-comment"># Jina AI</span><br>embeddings = HuggingFaceEmbeddings(<br>    model_name=<span class="hljs-string">&quot;jinaai/jina-embeddings-v3&quot;</span><br>)<br><br><span class="hljs-comment"># 自定义 Embedding（通过 API）</span><br><span class="hljs-keyword">from</span> langchain_core.embeddings <span class="hljs-keyword">import</span> Embeddings<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">CustomEmbeddings</span>(<span class="hljs-title class_ inherited__">Embeddings</span>):<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">embed_documents</span>(<span class="hljs-params">self, texts</span>):<br>        <span class="hljs-comment"># 调用自定义 API</span><br>        <span class="hljs-keyword">pass</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">embed_query</span>(<span class="hljs-params">self, text</span>):<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.embed_documents([text])[<span class="hljs-number">0</span>]<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-4-4-Embedding-模型-benchmark-测试"><a href="#2-4-4-Embedding-模型-benchmark-测试" class="headerlink" title="2.4.4 Embedding 模型 benchmark 测试"></a>2.4.4 Embedding 模型 benchmark 测试</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 使用 MTEB 基准测试</span><br><span class="hljs-keyword">from</span> mteb <span class="hljs-keyword">import</span> MTEB<br><br><span class="hljs-comment"># 评估模型</span><br>evaluation = MTEB(tasks=[<span class="hljs-string">&quot;STS12&quot;</span>, <span class="hljs-string">&quot;STS13&quot;</span>, <span class="hljs-string">&quot;STSBenchmark&quot;</span>])<br>results = evaluation.run(model_name=<span class="hljs-string">&quot;BAAI/bge-large-zh-v1.5&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-5-LLM-接入"><a href="#2-5-LLM-接入" class="headerlink" title="2.5 LLM 接入"></a>2.5 LLM 接入</h2><h3 id="2-5-1-主流-LLM-对比"><a href="#2-5-1-主流-LLM-对比" class="headerlink" title="2.5.1 主流 LLM 对比"></a>2.5.1 主流 LLM 对比</h3><table>
+<thead>
+<tr>
+<th>提供商</th>
+<th>模型</th>
+<th>价格 ($&#x2F;1M tokens)</th>
+<th>上下文</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>OpenAI</strong></td>
+<td>gpt-4o-mini</td>
+<td>0.15 &#x2F; 0.6</td>
+<td>128K</td>
+<td>性价比高</td>
+</tr>
+<tr>
+<td><strong>OpenAI</strong></td>
+<td>gpt-4o</td>
+<td>2.5 &#x2F; 10</td>
+<td>128K</td>
+<td>效果最好</td>
+</tr>
+<tr>
+<td><strong>Anthropic</strong></td>
+<td>claude-sonnet-4</td>
+<td>3 &#x2F; 15</td>
+<td>200K</td>
+<td>长上下文</td>
+</tr>
+<tr>
+<td><strong>Anthropic</strong></td>
+<td>claude-opus-4</td>
+<td>15 &#x2F; 75</td>
+<td>200K</td>
+<td>最强推理</td>
+</tr>
+<tr>
+<td><strong>Google</strong></td>
+<td>gemini-pro</td>
+<td>0.125 &#x2F; 0.5</td>
+<td>128K</td>
+<td>Google 生态</td>
+</tr>
+<tr>
+<td><strong>xAI</strong></td>
+<td>grok-2</td>
+<td>-</td>
+<td>-</td>
+<td>最新</td>
+</tr>
+<tr>
+<td><strong>本地</strong></td>
+<td>llama-3.1-8b</td>
+<td>硬件成本</td>
+<td>8K</td>
+<td>免费</td>
+</tr>
+<tr>
+<td><strong>本地</strong></td>
+<td>qwen-2.5-72b</td>
+<td>硬件成本</td>
+<td>32K</td>
+<td>开源最强</td>
+</tr>
+</tbody></table>
+<h3 id="2-5-2-OpenAI-接入"><a href="#2-5-2-OpenAI-接入" class="headerlink" title="2.5.2 OpenAI 接入"></a>2.5.2 OpenAI 接入</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">pip install langchain-openai<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_openai <span class="hljs-keyword">import</span> ChatOpenAI<br><span class="hljs-keyword">from</span> dotenv <span class="hljs-keyword">import</span> load_dotenv<br>load_dotenv()<br><br><span class="hljs-comment"># 基础使用</span><br>llm = ChatOpenAI(<br>    model=<span class="hljs-string">&quot;gpt-4o-mini&quot;</span>,<br>    temperature=<span class="hljs-number">0.7</span>,<br>    max_tokens=<span class="hljs-number">1000</span><br>)<br><br><span class="hljs-comment"># 高级配置</span><br>llm = ChatOpenAI(<br>    model=<span class="hljs-string">&quot;gpt-4o&quot;</span>,<br>    temperature=<span class="hljs-number">0.7</span>,<br>    max_tokens=<span class="hljs-number">2000</span>,<br>    timeout=<span class="hljs-number">30</span>,<br>    max_retries=<span class="hljs-number">2</span>,<br>)<br><br><span class="hljs-comment"># 流式输出</span><br><span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> llm.stream(<span class="hljs-string">&quot;Hello&quot;</span>):<br>    <span class="hljs-built_in">print</span>(chunk.content, end=<span class="hljs-string">&quot;&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-5-3-Anthropic-接入"><a href="#2-5-3-Anthropic-接入" class="headerlink" title="2.5.3 Anthropic 接入"></a>2.5.3 Anthropic 接入</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">pip install langchain-anthropic<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_anthropic <span class="hljs-keyword">import</span> ChatAnthropic<br><span class="hljs-keyword">from</span> dotenv <span class="hljs-keyword">import</span> load_dotenv<br>load_dotenv()<br><br>llm = ChatAnthropic(<br>    model=<span class="hljs-string">&quot;claude-sonnet-4-20250514&quot;</span>,<br>    temperature=<span class="hljs-number">0.7</span>,<br>    max_tokens=<span class="hljs-number">1024</span><br>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-5-4-本地模型部署"><a href="#2-5-4-本地模型部署" class="headerlink" title="2.5.4 本地模型部署"></a>2.5.4 本地模型部署</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 使用 Ollama</span><br>ollama serve<br><br><span class="hljs-comment"># 安装 LangChain Ollama 集成</span><br>pip install langchain-ollama<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_ollama <span class="hljs-keyword">import</span> ChatOllama<br><br><span class="hljs-comment"># 本地运行</span><br>llm = ChatOllama(<br>    model=<span class="hljs-string">&quot;qwen2.5:72b&quot;</span>,<br>    base_url=<span class="hljs-string">&quot;http://localhost:11434&quot;</span>,<br>    temperature=<span class="hljs-number">0.7</span><br>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-5-5-多模型路由"><a href="#2-5-5-多模型路由" class="headerlink" title="2.5.5 多模型路由"></a>2.5.5 多模型路由</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_core.language_models <span class="hljs-keyword">import</span> BaseLanguageModel<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">Optional</span><br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">MultiModelRouter</span>:<br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self</span>):<br>        <span class="hljs-variable language_">self</span>.models = &#123;<br>            <span class="hljs-string">&quot;fast&quot;</span>: ChatOpenAI(model=<span class="hljs-string">&quot;gpt-4o-mini&quot;</span>),<br>            <span class="hljs-string">&quot;quality&quot;</span>: ChatOpenAI(model=<span class="hljs-string">&quot;gpt-4o&quot;</span>),<br>            <span class="hljs-string">&quot;long-context&quot;</span>: ChatAnthropic(model=<span class="hljs-string">&quot;claude-sonnet-4&quot;</span>),<br>        &#125;<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">get_model</span>(<span class="hljs-params">self, task_type: <span class="hljs-built_in">str</span></span>) -&gt; BaseLanguageModel:<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.models.get(task_type, <span class="hljs-variable language_">self</span>.models[<span class="hljs-string">&quot;fast&quot;</span>])<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">route_by_input_length</span>(<span class="hljs-params">self, input_text: <span class="hljs-built_in">str</span></span>) -&gt; BaseLanguageModel:<br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(input_text) &gt; <span class="hljs-number">50000</span>:<br>            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.models[<span class="hljs-string">&quot;long-context&quot;</span>]<br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.models[<span class="hljs-string">&quot;fast&quot;</span>]<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-6-开发工具配置"><a href="#2-6-开发工具配置" class="headerlink" title="2.6 开发工具配置"></a>2.6 开发工具配置</h2><h3 id="2-6-1-代码编辑器"><a href="#2-6-1-代码编辑器" class="headerlink" title="2.6.1 代码编辑器"></a>2.6.1 代码编辑器</h3><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>特点</th>
+<th>推荐插件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>VS Code</strong></td>
+<td>轻量，插件丰富</td>
+<td>Python, Pylance, Ruff</td>
+</tr>
+<tr>
+<td><strong>PyCharm</strong></td>
+<td>专业 Python IDE</td>
+<td>内置支持</td>
+</tr>
+<tr>
+<td><strong>Cursor</strong></td>
+<td>AI 辅助编程</td>
+<td>内置 AI</td>
+</tr>
+<tr>
+<td><strong>Windsurf</strong></td>
+<td>AI 原生编辑器</td>
+<td>Codeium</td>
+</tr>
+</tbody></table>
+<h3 id="2-6-2-代码质量工具"><a href="#2-6-2-代码质量工具" class="headerlink" title="2.6.2 代码质量工具"></a>2.6.2 代码质量工具</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 代码格式化</span><br>pip install black<br>black src/<br><br><span class="hljs-comment"># 代码检查</span><br>pip install ruff<br>ruff check src/<br><br><span class="hljs-comment"># 类型检查</span><br>pip install mypy<br>mypy src/<br><br><span class="hljs-comment"># 测试</span><br>pip install pytest pytest-cov<br>pytest tests/ --cov=src<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-6-3-配置文件示例"><a href="#2-6-3-配置文件示例" class="headerlink" title="2.6.3 配置文件示例"></a>2.6.3 配置文件示例</h3><figure class="highlight toml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><code class="hljs toml"><span class="hljs-comment"># pyproject.toml</span><br><span class="hljs-section">[tool.poetry]</span><br><span class="hljs-attr">name</span> = <span class="hljs-string">&quot;rag-project&quot;</span><br><span class="hljs-attr">version</span> = <span class="hljs-string">&quot;0.1.0&quot;</span><br><span class="hljs-attr">description</span> = <span class="hljs-string">&quot;RAG Application&quot;</span><br><span class="hljs-attr">authors</span> = [<span class="hljs-string">&quot;Your Name&quot;</span>]<br><br><span class="hljs-section">[tool.poetry.dependencies]</span><br><span class="hljs-attr">python</span> = <span class="hljs-string">&quot;^3.10&quot;</span><br><span class="hljs-attr">langchain</span> = <span class="hljs-string">&quot;^0.3.0&quot;</span><br><span class="hljs-attr">chromadb</span> = <span class="hljs-string">&quot;^0.5.0&quot;</span><br><br><span class="hljs-section">[tool.black]</span><br><span class="hljs-attr">line-length</span> = <span class="hljs-number">88</span><br><span class="hljs-attr">target-version</span> = [<span class="hljs-string">&#x27;py310&#x27;</span>]<br><br><span class="hljs-section">[tool.ruff]</span><br><span class="hljs-attr">line-length</span> = <span class="hljs-number">88</span><br><span class="hljs-attr">select</span> = [<span class="hljs-string">&quot;E&quot;</span>, <span class="hljs-string">&quot;F&quot;</span>, <span class="hljs-string">&quot;I&quot;</span>]<br><br><span class="hljs-section">[tool.mypy]</span><br><span class="hljs-attr">python_version</span> = <span class="hljs-string">&quot;3.10&quot;</span><br><span class="hljs-attr">strict</span> = <span class="hljs-literal">true</span><br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-7-实操案例：搭建完整的-RAG-开发环境"><a href="#2-7-实操案例：搭建完整的-RAG-开发环境" class="headerlink" title="2.7 实操案例：搭建完整的 RAG 开发环境"></a>2.7 实操案例：搭建完整的 RAG 开发环境</h2><h3 id="2-7-1-完整环境搭建脚本"><a href="#2-7-1-完整环境搭建脚本" class="headerlink" title="2.7.1 完整环境搭建脚本"></a>2.7.1 完整环境搭建脚本</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-meta">#!/bin/bash</span><br><span class="hljs-comment"># setup_rag_env.sh</span><br><br><span class="hljs-built_in">set</span> -e<br><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;🚀 开始搭建 RAG 开发环境...&quot;</span><br><br><span class="hljs-comment"># 1. 检查 Python 版本</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;📋 检查 Python 版本...&quot;</span><br>python --version<br><br><span class="hljs-comment"># 2. 创建项目目录</span><br>PROJECT_NAME=<span class="hljs-string">&quot;rag-demo&quot;</span><br><span class="hljs-built_in">mkdir</span> -p <span class="hljs-variable">$PROJECT_NAME</span><br><span class="hljs-built_in">cd</span> <span class="hljs-variable">$PROJECT_NAME</span><br><br><span class="hljs-comment"># 3. 初始化 Poetry</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;📦 初始化 Poetry 项目...&quot;</span><br>poetry init -n<br><br><span class="hljs-comment"># 4. 添加核心依赖</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;📥 安装核心依赖...&quot;</span><br>poetry add langchain langchain-openai langchain-community chromadb<br>poetry add python-dotenv httpx<br><br><span class="hljs-comment"># 5. 添加开发依赖</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;🔧 安装开发工具...&quot;</span><br>poetry add --group dev pytest black ruff mypy<br><br><span class="hljs-comment"># 6. 创建项目结构</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;📁 创建项目结构...&quot;</span><br><span class="hljs-built_in">mkdir</span> -p src/rag_demo/&#123;ingestion,retrieval,generation&#125;<br><span class="hljs-built_in">mkdir</span> -p tests<br><span class="hljs-built_in">mkdir</span> -p data/&#123;raw,processed,vectors&#125;<br><span class="hljs-built_in">mkdir</span> -p docs<br><br><span class="hljs-comment"># 7. 创建必要文件</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;📝 创建配置文件...&quot;</span><br><br><span class="hljs-comment"># .env.example</span><br><span class="hljs-built_in">cat</span> &gt; .env.example &lt;&lt; <span class="hljs-string">&#x27;EOF&#x27;</span><br>OPENAI_API_KEY=your_api_key_here<br>EOF<br><br><span class="hljs-comment"># .gitignore</span><br><span class="hljs-built_in">cat</span> &gt; .gitignore &lt;&lt; <span class="hljs-string">&#x27;EOF&#x27;</span><br>.<span class="hljs-built_in">env</span><br>__pycache__/<br>*.pyc<br>.venv/<br>data/processed/*<br>data/vectors/*<br>!.gitkeep<br>EOF<br><br><span class="hljs-comment"># 添加.gitkeep</span><br><span class="hljs-built_in">touch</span> data/processed/.gitkeep<br><span class="hljs-built_in">touch</span> data/vectors/.gitkeep<br><br><span class="hljs-comment"># 8. 配置 Poetry</span><br><span class="hljs-built_in">cat</span> &gt; pyproject.toml &lt;&lt; <span class="hljs-string">&#x27;EOF&#x27;</span><br>[tool.poetry]<br>name = <span class="hljs-string">&quot;rag-demo&quot;</span><br>version = <span class="hljs-string">&quot;0.1.0&quot;</span><br>description = <span class="hljs-string">&quot;RAG Demo Project&quot;</span><br>authors = [<span class="hljs-string">&quot;Your Name &lt;you@example.com&gt;&quot;</span>]<br>readme = <span class="hljs-string">&quot;README.md&quot;</span><br>packages = [&#123;include = <span class="hljs-string">&quot;rag_demo&quot;</span>, from = <span class="hljs-string">&quot;src&quot;</span>&#125;]<br><br>[tool.poetry.dependencies]<br>python = <span class="hljs-string">&quot;^3.10&quot;</span><br>langchain = <span class="hljs-string">&quot;^0.3.0&quot;</span><br>langchain-openai = <span class="hljs-string">&quot;^0.2.0&quot;</span><br>langchain-community = <span class="hljs-string">&quot;^0.3.0&quot;</span><br>chromadb = <span class="hljs-string">&quot;^0.5.0&quot;</span><br>python-dotenv = <span class="hljs-string">&quot;^1.0.0&quot;</span><br>httpx = <span class="hljs-string">&quot;^0.27.0&quot;</span><br><br>[tool.poetry.group.dev.dependencies]<br>pytest = <span class="hljs-string">&quot;^8.0.0&quot;</span><br>black = <span class="hljs-string">&quot;^24.0.0&quot;</span><br>ruff = <span class="hljs-string">&quot;^0.3.0&quot;</span><br>mypy = <span class="hljs-string">&quot;^1.8.0&quot;</span><br><br>[build-system]<br>requires = [<span class="hljs-string">&quot;poetry-core&quot;</span>]<br>build-backend = <span class="hljs-string">&quot;poetry.core.masonry.api&quot;</span><br><br>[tool.black]<br>line-length = 88<br><br>[tool.ruff]<br>line-length = 88<br><span class="hljs-keyword">select</span> = [<span class="hljs-string">&quot;E&quot;</span>, <span class="hljs-string">&quot;F&quot;</span>, <span class="hljs-string">&quot;I&quot;</span>]<br>EOF<br><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;✅ 环境搭建完成！&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;下一步：&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;1. cd <span class="hljs-variable">$PROJECT_NAME</span>&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;2. 复制 .env.example 为 .env 并填入 API Key&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;3. poetry install&quot;</span><br><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;4. poetry shell&quot;</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="2-7-2-运行搭建脚本"><a href="#2-7-2-运行搭建脚本" class="headerlink" title="2.7.2 运行搭建脚本"></a>2.7.2 运行搭建脚本</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-built_in">chmod</span> +x setup_rag_env.sh<br>./setup_rag_env.sh<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-7-3-验证安装"><a href="#2-7-3-验证安装" class="headerlink" title="2.7.3 验证安装"></a>2.7.3 验证安装</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># verify_installation.py</span><br><span class="hljs-keyword">import</span> sys<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">check_package</span>(<span class="hljs-params">package_name</span>):<br>    <span class="hljs-keyword">try</span>:<br>        <span class="hljs-built_in">__import__</span>(package_name)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;✅ <span class="hljs-subst">&#123;package_name&#125;</span>&quot;</span>)<br>        <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span><br>    <span class="hljs-keyword">except</span> ImportError:<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;❌ <span class="hljs-subst">&#123;package_name&#125;</span>&quot;</span>)<br>        <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span><br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;检查已安装的包...&quot;</span>)<br>packages = [<span class="hljs-string">&#x27;langchain&#x27;</span>, <span class="hljs-string">&#x27;chromadb&#x27;</span>, <span class="hljs-string">&#x27;dotenv&#x27;</span>]<br>results = [check_package(pkg) <span class="hljs-keyword">for</span> pkg <span class="hljs-keyword">in</span> packages]<br><br><span class="hljs-keyword">if</span> <span class="hljs-built_in">all</span>(results):<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n🎉 所有包安装成功！&quot;</span>)<br>    sys.exit(<span class="hljs-number">0</span>)<br><span class="hljs-keyword">else</span>:<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n⚠️ 有包安装失败！&quot;</span>)<br>    sys.exit(<span class="hljs-number">1</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-7-4-快速测试"><a href="#2-7-4-快速测试" class="headerlink" title="2.7.4 快速测试"></a>2.7.4 快速测试</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># test_rag.py</span><br><span class="hljs-keyword">from</span> langchain_openai <span class="hljs-keyword">import</span> OpenAIEmbeddings<br><span class="hljs-keyword">from</span> langchain.text_splitter <span class="hljs-keyword">import</span> CharacterTextSplitter<br><span class="hljs-keyword">from</span> langchain.vectorstores <span class="hljs-keyword">import</span> Chroma<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_embeddings</span>():<br>    embeddings = OpenAIEmbeddings(model=<span class="hljs-string">&quot;text-embedding-3-small&quot;</span>)<br>    result = embeddings.embed_query(<span class="hljs-string">&quot;Hello world&quot;</span>)<br>    <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(result) == <span class="hljs-number">1536</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;✅ Embedding 测试通过&quot;</span>)<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">test_chroma</span>():<br>    <span class="hljs-keyword">from</span> langchain.docstore.document <span class="hljs-keyword">import</span> Document<br>    docs = [Document(page_content=<span class="hljs-string">&quot;test&quot;</span>)]<br>    embeddings = OpenAIEmbeddings(model=<span class="hljs-string">&quot;text-embedding-3-small&quot;</span>)<br>    store = Chroma.from_documents(docs, embeddings, persist_directory=<span class="hljs-string">&quot;./test_chroma&quot;</span>)<br>    results = store.similarity_search(<span class="hljs-string">&quot;test&quot;</span>, k=<span class="hljs-number">1</span>)<br>    <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(results) == <span class="hljs-number">1</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;✅ Chroma 测试通过&quot;</span>)<br><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    test_embeddings()<br>    test_chroma()<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n🎉 所有测试通过！&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-8-成本估算"><a href="#2-8-成本估算" class="headerlink" title="2.8 成本估算"></a>2.8 成本估算</h2><h3 id="2-8-0-成本是按-token-算的，不是按月"><a href="#2-8-0-成本是按-token-算的，不是按月" class="headerlink" title="2.8.0 成本是按 token 算的，不是按月"></a>2.8.0 成本是按 token 算的，不是按月</h3><p>表格里的月成本只是某一组假设下的结果，换个用法就完全不对。要把成本控住，得先写出结构：</p>
+<p>$$<br>\text{月成本} &#x3D; \underbrace{\frac{T_{\text{入库}}}{10^6} \cdot p_{\text{embed}}}<em>{\text{建库（一次性&#x2F;增量）}} + \underbrace{Q \cdot \left(\frac{T</em>{\text{in}}}{10^6}\cdot p_{\text{in}} + \frac{T_{\text{out}}}{10^6}\cdot p_{\text{out}}\right)}_{\text{查询（随 QPS 线性增长）}} + \text{基础设施}<br>$$</p>
+<ul>
+<li>$T_{\text{入库}}$：全量文档 token 数，只在新文档或模型更换时产生</li>
+<li>$Q$：月查询量；$T_{\text{in}}$ 包含<strong>检索到的上下文</strong>，往往比问题本身大 10~50 倍</li>
+<li>$p_{\text{in}} &#x2F; p_{\text{out}}$：输入&#x2F;输出单价；输出一般贵 3~4 倍</li>
+</ul>
+<p>这个式子立刻给出三条优化方向，且优先级明确：<strong>① 压缩 $T_{\text{in}}$（精排、去重、裁剪块长）通常最省钱</strong>，因为它同时降低延迟；② 缓存高频问答对，直接消掉整项；③ 把简单问题路由给小模型（第 22 章）。反过来，”换更便宜的 Embedding”往往只影响建库那一项，省不了多少。</p>
+<h3 id="2-8-1-开发环境成本"><a href="#2-8-1-开发环境成本" class="headerlink" title="2.8.1 开发环境成本"></a>2.8.1 开发环境成本</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>免费方案</th>
+<th>付费方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LLM</strong></td>
+<td>Ollama 本地模型</td>
+<td>OpenAI ~$10&#x2F;月</td>
+</tr>
+<tr>
+<td><strong>Embedding</strong></td>
+<td>BGE&#x2F;M3E 本地</td>
+<td>OpenAI ~$5&#x2F;月</td>
+</tr>
+<tr>
+<td><strong>向量库</strong></td>
+<td>Chroma&#x2F;FAISS 本地</td>
+<td>Pinecone ~$25&#x2F;月</td>
+</tr>
+<tr>
+<td><strong>总计</strong></td>
+<td>$0</td>
+<td>~$40&#x2F;月</td>
+</tr>
+</tbody></table>
+<h3 id="2-8-2-生产环境成本（小型）"><a href="#2-8-2-生产环境成本（小型）" class="headerlink" title="2.8.2 生产环境成本（小型）"></a>2.8.2 生产环境成本（小型）</h3><p>假设：1000 文档，10000 查询&#x2F;月</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>月成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenAI Embedding（1000 文档）</td>
+<td>~$0.02</td>
+</tr>
+<tr>
+<td>OpenAI LLM（10k 查询）</td>
+<td>~$1.5</td>
+</tr>
+<tr>
+<td>Pinecone（Starter）</td>
+<td>$25</td>
+</tr>
+<tr>
+<td><strong>总计</strong></td>
+<td>~$26.5&#x2F;月</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="2-9-本章小结"><a href="#2-9-本章小结" class="headerlink" title="2.9 本章小结"></a>2.9 本章小结</h2><h3 id="工具选型速查表"><a href="#工具选型速查表" class="headerlink" title="工具选型速查表"></a>工具选型速查表</h3><table>
+<thead>
+<tr>
+<th>需求</th>
+<th>推荐方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>快速原型</strong></td>
+<td>LangChain + Chroma + OpenAI</td>
+</tr>
+<tr>
+<td><strong>中文场景</strong></td>
+<td>LangChain + Chroma + BGE</td>
+</tr>
+<tr>
+<td><strong>生产部署</strong></td>
+<td>LlamaIndex + Qdrant + OpenAI</td>
+</tr>
+<tr>
+<td><strong>大规模</strong></td>
+<td>LlamaIndex + Milvus + 本地模型</td>
+</tr>
+<tr>
+<td><strong>零成本</strong></td>
+<td>LangChain + FAISS + Ollama</td>
+</tr>
+</tbody></table>
+<h3 id="关键要点"><a href="#关键要点" class="headerlink" title="关键要点"></a>关键要点</h3><ul>
+<li>✅ Python 3.10+ 是必要条件</li>
+<li>✅ Poetry 是更好的依赖管理工具</li>
+<li>✅ Chroma 最适合开发和原型</li>
+<li>✅ OpenAI Embedding 性价比最高</li>
+<li>✅ 根据场景选择合适的 LLM</li>
+</ul>
+<h3 id="下一章预告"><a href="#下一章预告" class="headerlink" title="下一章预告"></a>下一章预告</h3><p>下一章我们将深入数据工程，学习：</p>
+<ul>
+<li>各种数据源的收集方法</li>
+<li>数据清洗和预处理策略</li>
+<li>构建企业文档处理管道</li>
+</ul>
+<hr>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://python.langchain.com/docs/tutorials/installation/">LangChain 安装指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.trychroma.com/">Chroma 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://huggingface.co/spaces/mteb/leaderboard">MTEB 排行榜</a></li>
+<li><a target="_blank" rel="noopener" href="https://ollama.ai/library">Ollama 模型库</a></li>
+</ul>
+<hr>
+<p><strong>下一章</strong>: 03-数据收集与预处理.md</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/RAG/" class="category-chain-item">RAG</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/" class="print-no-link">#向量数据库</a>
+      
+        <a href="/tags/LangChain/" class="print-no-link">#LangChain</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>环境搭建与工具选型</div>
+      <div>https://c-onstantine.github.io/2025/09/05/环境搭建与工具选型/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年9月5日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>5 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/09/04/RAG-基础概念/">RAG 基础概念</a></li><li class="is-current"><span class="kk-series-index">02</span><span class="kk-series-current">环境搭建与工具选型</span></li><li class=""><span class="kk-series-index">03</span><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/09/07/文本分块策略详解/">文本分块策略详解</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/09/08/向量化与-Embedding-技术/">向量化与 Embedding 技术</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a><time>09-06</time></li><li><a href="/2025/09/04/RAG-基础概念/">RAG 基础概念</a><time>09-04</time></li><li><a href="/2025/09/07/文本分块策略详解/">文本分块策略详解</a><time>09-07</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/09/06/%E6%95%B0%E6%8D%AE%E6%94%B6%E9%9B%86%E4%B8%8E%E9%A2%84%E5%A4%84%E7%90%86/" title="数据收集与预处理">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">数据收集与预处理</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/09/04/RAG-%E5%9F%BA%E7%A1%80%E6%A6%82%E5%BF%B5/" title="RAG 基础概念">
+                        <span class="hidden-mobile">RAG 基础概念</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,1251 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="所有 Embedding 模型和 LLM 都有 token 限制：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="文本分块策略详解">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/09/07/%E6%96%87%E6%9C%AC%E5%88%86%E5%9D%97%E7%AD%96%E7%95%A5%E8%AF%A6%E8%A7%A3/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="所有 Embedding 模型和 LLM 都有 token 限制：">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-09-07T14:43:00.000Z">
+<meta property="article:modified_time" content="2026-12-30T02:23:16.346Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="LangChain">
+<meta property="article:tag" content="RAG">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>文本分块策略详解 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/09/07/文本分块策略详解/"><meta property="og:type" content="article"><meta property="og:title" content="文本分块策略详解 - 康康的博客"><meta property="og:description" content="所有 Embedding 模型和 LLM 都有 token 限制："><meta property="og:url" content="https://c-onstantine.github.io/2025/09/07/文本分块策略详解/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="文本分块策略详解 - 康康的博客"><meta name="twitter:description" content="所有 Embedding 模型和 LLM 都有 token 限制："><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">文本分块策略详解</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-09-07 22:43" pubdate>
+          2025年9月7日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          31k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          79 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">文本分块策略详解</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/RAG/">RAG</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">文本分块策略详解</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/RAG/">系列 · RAG</a><span class="kk-series-meta">共 5 篇 · 第 4 篇</span></div><div class="markdown-body">
+                
+                <blockquote>
+<p>文本分块（Chunking）是 RAG 系统中的核心环节，直接影响检索质量和生成效果。本章将深入探讨各种分块策略的原理、实现和效果对比。</p>
+</blockquote>
+<h2 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h2><ol>
+<li><a href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%96%87%E6%9C%AC%E5%88%86%E5%9D%97">为什么需要文本分块</a></li>
+<li><a href="#2-%E5%B8%B8%E8%A7%81%E5%88%86%E5%9D%97%E6%96%B9%E6%B3%95%E8%AF%A6%E8%A7%A3">常见分块方法详解</a></li>
+<li><a href="#3-%E5%88%86%E5%9D%97%E5%A4%A7%E5%B0%8F%E5%AF%B9%E6%A3%80%E7%B4%A2%E6%95%88%E6%9E%9C%E7%9A%84%E5%BD%B1%E5%93%8D%E5%88%86%E6%9E%90">分块大小对检索效果的影响</a></li>
+<li><a href="#4-%E9%87%8D%E5%8F%A0%E7%AD%96%E7%95%A5%E8%AE%BE%E8%AE%A1">重叠策略设计</a></li>
+<li><a href="#5-%E5%AE%9E%E6%93%8D%E6%A1%88%E4%BE%8B%E4%B8%8D%E5%90%8C%E5%88%86%E5%9D%97%E7%AD%96%E7%95%A5%E7%9A%84%E6%95%88%E6%9E%9C%E5%AF%B9%E6%AF%94%E5%AE%9E%E9%AA%8C">实操案例：分块策略效果对比</a></li>
+</ol>
+<hr>
+<h2 id="1-为什么需要文本分块"><a href="#1-为什么需要文本分块" class="headerlink" title="1. 为什么需要文本分块"></a>1. 为什么需要文本分块</h2><h3 id="1-1-Token-限制问题"><a href="#1-1-Token-限制问题" class="headerlink" title="1.1 Token 限制问题"></a>1.1 Token 限制问题</h3><p>所有 Embedding 模型和 LLM 都有 token 限制：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>最大输入 Token</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>text-embedding-ada-002</td>
+<td>8191</td>
+</tr>
+<tr>
+<td>text-embedding-3-large</td>
+<td>8191</td>
+</tr>
+<tr>
+<td>BGE-Large</td>
+<td>512</td>
+</tr>
+<tr>
+<td>M3E</td>
+<td>512</td>
+</tr>
+<tr>
+<td>GPT-3.5</td>
+<td>16385</td>
+</tr>
+<tr>
+<td>GPT-4</td>
+<td>128000</td>
+</tr>
+</tbody></table>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># Token 计算示例</span><br><span class="hljs-keyword">import</span> tiktoken<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">count_tokens</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, model: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;gpt-3.5-turbo&quot;</span></span>) -&gt; <span class="hljs-built_in">int</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;计算文本的 token 数量&quot;&quot;&quot;</span><br>    encoder = tiktoken.encoding_for_model(model)<br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(encoder.encode(text))<br><br><span class="hljs-comment"># 示例</span><br>long_text = <span class="hljs-string">&quot;这是一段很长的文本...&quot;</span> * <span class="hljs-number">1000</span><br>token_count = count_tokens(long_text)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Token 数量：<span class="hljs-subst">&#123;token_count&#125;</span>&quot;</span>)<br><br><span class="hljs-comment"># 如果超过限制，需要分块</span><br>MAX_TOKENS = <span class="hljs-number">512</span><br><span class="hljs-keyword">if</span> token_count &gt; MAX_TOKENS:<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;超出限制！需要分块处理&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-2-检索精度问题"><a href="#1-2-检索精度问题" class="headerlink" title="1.2 检索精度问题"></a>1.2 检索精度问题</h3><p><strong>问题：为什么不能直接用整个文档进行检索？</strong></p>
+<pre class="mermaid">graph TD
+    A["场景：用户询问如何重置密码？"]
+    subgraph sg1["文档A_整个用户手册_50000字"]
+        A1[产品介绍]
+        A2[安装指南]
+        A3[账号管理]
+        A4[功能说明]
+        A5[常见问题]
+    end
+    A3 --&gt; A3a["密码重置步骤 ← 相关信息只占200字"]
+    subgraph sg2["文档B_分块后_每块500字"]
+        B1[块1 产品介绍]
+        B2[块2 安装指南]
+        B3["块3 账号管理-密码重置 ← 精确匹配"]
+        B4[块4 功能说明]
+        B5[块5 常见问题]
+    end</pre>
+
+<p><strong>分析：</strong></p>
+<ul>
+<li>文档 A： Embedding 会稀释关键信息，检索精度低</li>
+<li>文档 B：每个块语义集中，检索更精确</li>
+</ul>
+<h4 id="1-2-1-机制：为什么长文档的向量会”不聚焦”"><a href="#1-2-1-机制：为什么长文档的向量会”不聚焦”" class="headerlink" title="1.2.1 机制：为什么长文档的向量会”不聚焦”"></a>1.2.1 机制：为什么长文档的向量会”不聚焦”</h4><p>“稀释”这个词太笼统，拆开看其实是一个很具体的数学现象。</p>
+<p>Embedding 模型的结构决定了它<strong>必须把任意长度的文本压成一个固定维度的向量</strong>。以最常见的 mean pooling 为例：</p>
+<p>$$<br>\mathbf{v} &#x3D; \frac{1}{n}\sum_{i&#x3D;1}^{n}\mathbf{h}_i<br>$$</p>
+<p>其中 $\mathbf{h}_i$ 是第 $i$ 个 token 经 Transformer 编码后的隐状态，$n$ 是 token 数。也就是说，<strong>最终向量是全文所有 token 表示的算术平均</strong>。</p>
+<p>现在把 5 万字的手册（约 3 万个 token）压成一个向量。密码重置那段只有 200 字（约 130 个 token），它在总和里的权重是</p>
+<p>$$<br>\frac{130}{30000} \approx 0.43%<br>$$</p>
+<p>剩下 99.57% 来自产品介绍、安装指南、功能说明。结果是：<strong>这个向量指向的是”整本手册的平均语义”——大致落在”产品文档”这个通用区域的中心，而不是任何具体主题上</strong>。它和”如何重置密码”的查询向量之间，余弦相似度可能只有 0.3；而一个专门讲密码重置的 500 字片段，能达到 0.7 以上。所以检索时，整本文档根本排不进前列。</p>
+<p>这解释了一个常见困惑：<strong>“我把整个文档都入库了，为什么反而搜不到？”</strong>——不是没入库，是入库的粒度错了。向量是一份”语义摘要”，摘要里每句话都被稀释成 1&#x2F;300，等于什么都没说。</p>
+<p>反过来，块也不能无限小。若把 200 字切成 20 个 10 字的块，”点击设置页右上角的齿轮图标”会被切成”点击设置页”、”右上角的”、”齿轮图标”，每一块单独看都不构成一个可回答问题的语义单元，检索到了也无法直接支撑答案。<strong>分块的本质是在”语义纯度”和”语义自包含”之间找平衡点</strong>——这是后面所有策略（固定长度、递归、语义、结构感知）共同面对的同一个矛盾。</p>
+<h3 id="1-3-上下文相关性"><a href="#1-3-上下文相关性" class="headerlink" title="1.3 上下文相关性"></a>1.3 上下文相关性</h3><p>LLM 生成答案时，需要从检索结果中提取信息。过长的上下文会：</p>
+<ol>
+<li><strong>稀释关键信息</strong>：模型难以定位重点</li>
+<li><strong>增加幻觉风险</strong>：模型可能”脑补”不相关内容</li>
+<li><strong>浪费 token</strong>：增加调用成本</li>
+</ol>
+<p>这三条里，第 1 条最容易被误解为”模型不够聪明”。实际上它有明确的机制解释：Transformer 的注意力在长上下文里会被大量无关 token 分散，且位置编码使<strong>位于上下文中部的信息被利用的概率显著低于开头和结尾</strong>——这就是 “Lost in the Middle” 现象。对 RAG 的直接启示是：<strong>把最相关的片段放在上下文的开头或结尾</strong>，而不是简单按相似度顺序堆砌。</p>
+<p>第 2 条的机制在于：上下文越长，模型越容易把”附近但不相关”的句子当作依据做跨段推理，产生看似有据、实则拼接错误的结论。所以”多召回一些总没坏处”是错的——<strong>噪声片段本身就是幻觉的来源</strong>。</p>
+<figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs mipsasm">用户问题：<span class="hljs-string">&quot;产品的保修期是多久？&quot;</span><br><br>❌ 糟糕的检索结果（<span class="hljs-number">10000</span> 字）：<br>[整个产品手册，包含产品介绍、规格、使用指南、维护...]<br>→ <span class="hljs-keyword">LLM </span>可能找不到保修信息，或给出错误答案<br><br>✅ 理想的检索结果（<span class="hljs-number">500</span> 字）：<br>[<span class="hljs-string">&quot;保修政策：本产品提供 12 个月质保，自购买之日起计算...&quot;</span>]<br>→ <span class="hljs-keyword">LLM </span>可以直接提取准确答案<br></code></pre></td></tr></table></figure>
+
+<h3 id="1-4-分块的核心目标"><a href="#1-4-分块的核心目标" class="headerlink" title="1.4 分块的核心目标"></a>1.4 分块的核心目标</h3><pre class="mermaid">graph TD
+    A[文本分块的核心目标] --&gt; B["语义完整性&lt;br/&gt;每个块表达完整的意思"]
+    A --&gt; C["适当粒度&lt;br/&gt;大小适中，不过大过小"]
+    A --&gt; D["检索效率&lt;br/&gt;快速定位，减少计算"]</pre>
+
+<hr>
+<h2 id="2-常见分块方法详解"><a href="#2-常见分块方法详解" class="headerlink" title="2. 常见分块方法详解"></a>2. 常见分块方法详解</h2><h3 id="2-1-固定长度分块"><a href="#2-1-固定长度分块" class="headerlink" title="2.1 固定长度分块"></a>2.1 固定长度分块</h3><p>最简单直接的分块方法。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span><br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">fixed_length_chunk</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, chunk_size: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    固定长度分块</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        text: 输入文本</span><br><span class="hljs-string">        chunk_size: 每块字符数</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        分块后的文本列表</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    chunks = []<br>    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(text), chunk_size):<br>        chunk = text[i:i + chunk_size]<br>        <span class="hljs-keyword">if</span> chunk.strip():  <span class="hljs-comment"># 跳过空块</span><br>            chunks.append(chunk)<br>    <span class="hljs-keyword">return</span> chunks<br><br><span class="hljs-comment"># 使用示例</span><br>text = <span class="hljs-string">&quot;这是第一段。&quot;</span> + <span class="hljs-string">&quot;这是第二段。&quot;</span> + <span class="hljs-string">&quot;这是第三段。&quot;</span> * <span class="hljs-number">100</span><br>chunks = fixed_length_chunk(text, chunk_size=<span class="hljs-number">100</span>)<br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(chunks)&#125;</span>&quot;</span>)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;第一块：<span class="hljs-subst">&#123;chunks[<span class="hljs-number">0</span>]&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p><strong>优缺点分析：</strong></p>
+<table>
+<thead>
+<tr>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实现简单</td>
+<td>可能切断句子</td>
+</tr>
+<tr>
+<td>计算快速</td>
+<td>破坏语义完整性</td>
+</tr>
+<tr>
+<td>块大小均匀</td>
+<td>不考虑文档结构</td>
+</tr>
+</tbody></table>
+<p><strong>适用场景：</strong></p>
+<ul>
+<li>快速原型验证</li>
+<li>对精度要求不高的场景</li>
+<li>没有明显结构的纯文本</li>
+</ul>
+<h3 id="2-2-递归字符分块（推荐）"><a href="#2-2-递归字符分块（推荐）" class="headerlink" title="2.2 递归字符分块（推荐）"></a>2.2 递归字符分块（推荐）</h3><p>LangChain 的默认分块方法，按优先级尝试不同的分隔符。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> RecursiveCharacterTextSplitter<br><br><span class="hljs-comment"># 基础使用</span><br>text_splitter = RecursiveCharacterTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,        <span class="hljs-comment"># 每块最大字符数</span><br>    chunk_overlap=<span class="hljs-number">50</span>,      <span class="hljs-comment"># 块间重叠字符数</span><br>    length_function=<span class="hljs-built_in">len</span>,   <span class="hljs-comment"># 长度计算函数</span><br>    separators=<span class="hljs-literal">None</span>,       <span class="hljs-comment"># 使用默认分隔符</span><br>)<br><br><span class="hljs-comment"># 查看默认分隔符</span><br><span class="hljs-built_in">print</span>(text_splitter._separators)<br><span class="hljs-comment"># 输出：[&#x27;\n\n&#x27;, &#x27;\n&#x27;, &#x27;。&#x27;, &#x27;！&#x27;, &#x27;？&#x27;, &#x27;；&#x27;, &#x27; &#x27;, &#x27;&#x27;]</span><br><br><span class="hljs-comment"># 分块示例</span><br>texts = text_splitter.split_text(long_document)<br></code></pre></td></tr></table></figure>
+
+<p><strong>自定义分隔符：</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 针对中文优化的分隔符</span><br>chinese_splitter = RecursiveCharacterTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,<br>    chunk_overlap=<span class="hljs-number">50</span>,<br>    separators=[<br>        <span class="hljs-string">&quot;\n\n&quot;</span>,      <span class="hljs-comment"># 段落</span><br>        <span class="hljs-string">&quot;\n&quot;</span>,        <span class="hljs-comment"># 换行</span><br>        <span class="hljs-string">&quot;。&quot;</span>,        <span class="hljs-comment"># 句号</span><br>        <span class="hljs-string">&quot;！&quot;</span>,        <span class="hljs-comment"># 感叹号</span><br>        <span class="hljs-string">&quot;？&quot;</span>,        <span class="hljs-comment"># 问号</span><br>        <span class="hljs-string">&quot;；&quot;</span>,        <span class="hljs-comment"># 分号</span><br>        <span class="hljs-string">&quot;，&quot;</span>,        <span class="hljs-comment"># 逗号</span><br>        <span class="hljs-string">&quot; &quot;</span>,         <span class="hljs-comment"># 空格</span><br>        <span class="hljs-string">&quot;&quot;</span>,          <span class="hljs-comment"># 任意字符</span><br>    ],<br>)<br><br><span class="hljs-comment"># 针对技术文档</span><br>tech_splitter = RecursiveCharacterTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,<br>    chunk_overlap=<span class="hljs-number">50</span>,<br>    separators=[<br>        <span class="hljs-string">&quot;\n## &quot;</span>,     <span class="hljs-comment"># 二级标题</span><br>        <span class="hljs-string">&quot;\n### &quot;</span>,    <span class="hljs-comment"># 三级标题</span><br>        <span class="hljs-string">&quot;\n\n&quot;</span>,      <span class="hljs-comment"># 段落</span><br>        <span class="hljs-string">&quot;\n&quot;</span>,        <span class="hljs-comment"># 换行</span><br>        <span class="hljs-string">&quot;. &quot;</span>,        <span class="hljs-comment"># 英文句子</span><br>        <span class="hljs-string">&quot;。&quot;</span>,        <span class="hljs-comment"># 中文句子</span><br>        <span class="hljs-string">&quot; &quot;</span>,<br>        <span class="hljs-string">&quot;&quot;</span>,<br>    ],<br>)<br></code></pre></td></tr></table></figure>
+
+<p><strong>递归分块原理：</strong></p>
+<p>上面 <code>RecursiveCharacterTextSplitter</code> 的行为可以用一句话概括：<strong>按”语义边界强度”从强到弱依次尝试，直到每块都不超过上限</strong>。分隔符列表就是这个强度排序：<code>\n## </code>（章节）比 <code>\n\n</code>（段落）强，段落比句号强，句号比逗号强，最后才是”任意字符”兜底。</p>
+<p>这个顺序为什么重要？因为切分点落在哪里，决定了<strong>语义会不会被切断</strong>：</p>
+<ul>
+<li>在 <code>\n## </code> 处切：两边是完整章节，各自自洽；</li>
+<li>在 <code>\n\n</code> 处切：两边是完整段落，仍然可读；</li>
+<li>在 <code>。</code> 处切：句子完整，但可能丢掉下文的主语指代；</li>
+<li>在 <code>，</code> 处切：半句话，语义已经残缺；</li>
+<li>按字符数硬切：随机位置，可能把”不得晚于 30 日”切成”不得晚于”和”30 日”，检索到前半句的模型会得出相反结论。</li>
+</ul>
+<p>所以递归分块的价值不在”能切开”，而在<strong>尽最大努力在可读的边界上切开</strong>。代价是：它完全不理解内容，只认符号。遇到”整篇没有标点的流水账”或”用空格排版的表格”，它会一路降级到硬切。</p>
+<p>下面的手写实现把这一过程展开，便于看清”贪心装箱”的逻辑；注意它省略了重叠（<code>chunk_overlap</code>），因此相邻块之间可能出现指代断裂——这正是真实实现需要 overlap 的原因。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">recursive_split</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span>, separators: <span class="hljs-built_in">list</span>, max_length: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">list</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    递归分块算法原理</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 1. 如果文本长度合适，直接返回</span><br>    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(text) &lt;= max_length:<br>        <span class="hljs-keyword">return</span> [text]<br><br>    <span class="hljs-comment"># 2. 尝试用每个分隔符分割</span><br>    <span class="hljs-keyword">for</span> separator <span class="hljs-keyword">in</span> separators:<br>        parts = text.split(separator)<br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(parts) &gt; <span class="hljs-number">1</span>:<br>            <span class="hljs-comment"># 3. 递归处理每个部分</span><br>            result = []<br>            current_chunk = <span class="hljs-string">&quot;&quot;</span><br><br>            <span class="hljs-keyword">for</span> part <span class="hljs-keyword">in</span> parts:<br>                <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(current_chunk) + <span class="hljs-built_in">len</span>(part) + <span class="hljs-built_in">len</span>(separator) &lt;= max_length:<br>                    current_chunk += separator + part <span class="hljs-keyword">if</span> current_chunk <span class="hljs-keyword">else</span> part<br>                <span class="hljs-keyword">else</span>:<br>                    <span class="hljs-keyword">if</span> current_chunk:<br>                        result.append(current_chunk)<br>                    current_chunk = part<br><br>            <span class="hljs-keyword">if</span> current_chunk:<br>                result.append(current_chunk)<br><br>            <span class="hljs-keyword">return</span> result<br><br>    <span class="hljs-comment"># 4. 如果所有分隔符都无效，强制切割</span><br>    <span class="hljs-keyword">return</span> [text[i:i+max_length] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(text), max_length)]<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-3-语义分块"><a href="#2-3-语义分块" class="headerlink" title="2.3 语义分块"></a>2.3 语义分块</h3><p>基于语义相似度的智能分块，保持语义完整性。</p>
+<p><strong>它想解决的问题：</strong> 递归分块认的是”标点”，而话题的转折不一定伴随标点。一段连续文字里可能从”安装步骤”平滑过渡到”故障排查”，中间全是句号，按标点切就会把两个话题塞进同一块。语义分块换了个判据：<strong>相邻句子的向量相似度</strong>。同一个话题内，相邻句的向量方向接近；话题切换时，相似度会出现一个”断崖”。</p>
+<p><strong>机制拆成三步：</strong></p>
+<ol>
+<li>把文本切成句子（这一步决定了上限：句子切错，后面全错）；</li>
+<li>对每句单独算 Embedding（注意：这里是 $N$ 次编码，成本远高于递归分块）；</li>
+<li>逐对计算 $\cos(\mathbf{e}_{i-1}, \mathbf{e}_i)$，低于阈值就在 $i$ 处断开。</li>
+</ol>
+<p><strong>阈值是这套方法最脆弱的地方。</strong> 代码里写死 <code>threshold=0.8</code>，但这个值高度依赖模型与语料：BGE 在中文新闻上相邻句相似度普遍在 0.7~0.9，而换成 MiniLM 可能整体下移 0.1。写死阈值的后果是”要么全切成一堆碎块，要么一块都切不开”。工程上更稳的做法是<strong>用分位数自适应</strong>：</p>
+<p>$$<br>\tau &#x3D; \text{Percentile}({s_1, s_2, \dots, s_{n-1}},\ p)<br>$$</p>
+<p>即取所有相邻相似度的第 $p$ 百分位（常用 5%~15%）作为断点阈值——含义是”只把最不像的地方当作边界”。这样无论模型整体分数偏高还是偏低，切出的块数都稳定在”文档长度 × p”量级。</p>
+<p><strong>它的失效场景也要知道：</strong> 列表、对话、法条这类”相邻句天然低相似”的文本，会被切得过碎；反过来，通篇同义反复的文本（如政策宣传稿）相似度一直很高，会切出一个超长块，仍要靠 <code>max_chunk_size</code> 兜底。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span><br><span class="hljs-keyword">from</span> sentence_transformers <span class="hljs-keyword">import</span> SentenceTransformer<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">SemanticChunker</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;语义分块器&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        model_name: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;paraphrase-multilingual-MiniLM-L12-v2&quot;</span>,</span><br><span class="hljs-params">        threshold: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.8</span>,</span><br><span class="hljs-params">        max_chunk_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span>,</span><br><span class="hljs-params">    </span>):<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            model_name: Embedding 模型</span><br><span class="hljs-string">            threshold: 语义相似度阈值，低于此值则分块</span><br><span class="hljs-string">            max_chunk_size: 最大块大小</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-variable language_">self</span>.model = SentenceTransformer(model_name)<br>        <span class="hljs-variable language_">self</span>.threshold = threshold<br>        <span class="hljs-variable language_">self</span>.max_chunk_size = max_chunk_size<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk</span>(<span class="hljs-params">self, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]:<br>        <span class="hljs-string">&quot;&quot;&quot;执行语义分块&quot;&quot;&quot;</span><br>        <span class="hljs-comment"># 1. 先按句子分割</span><br>        sentences = <span class="hljs-variable language_">self</span>._split_into_sentences(text)<br><br>        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(sentences) == <span class="hljs-number">0</span>:<br>            <span class="hljs-keyword">return</span> []<br><br>        <span class="hljs-comment"># 2. 计算句子 Embedding</span><br>        embeddings = <span class="hljs-variable language_">self</span>.model.encode(sentences)<br><br>        <span class="hljs-comment"># 3. 计算相邻句子相似度</span><br>        chunks = []<br>        current_chunk = [sentences[<span class="hljs-number">0</span>]]<br><br>        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-built_in">len</span>(sentences)):<br>            similarity = <span class="hljs-variable language_">self</span>._cosine_similarity(<br>                embeddings[i-<span class="hljs-number">1</span>],<br>                embeddings[i],<br>            )<br><br>            <span class="hljs-comment"># 4. 如果相似度低于阈值，开始新块</span><br>            <span class="hljs-keyword">if</span> similarity &lt; <span class="hljs-variable language_">self</span>.threshold:<br>                chunks.append(<span class="hljs-string">&quot;&quot;</span>.join(current_chunk))<br>                current_chunk = [sentences[i]]<br>            <span class="hljs-keyword">else</span>:<br>                current_chunk.append(sentences[i])<br><br>            <span class="hljs-comment"># 5. 检查块大小</span><br>            current_length = <span class="hljs-built_in">sum</span>(<span class="hljs-built_in">len</span>(s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> current_chunk)<br>            <span class="hljs-keyword">if</span> current_length &gt; <span class="hljs-variable language_">self</span>.max_chunk_size:<br>                chunks.append(<span class="hljs-string">&quot;&quot;</span>.join(current_chunk[:-<span class="hljs-number">1</span>]))<br>                current_chunk = [sentences[i]]<br><br>        <span class="hljs-comment"># 添加最后一块</span><br>        <span class="hljs-keyword">if</span> current_chunk:<br>            chunks.append(<span class="hljs-string">&quot;&quot;</span>.join(current_chunk))<br><br>        <span class="hljs-keyword">return</span> chunks<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_split_into_sentences</span>(<span class="hljs-params">self, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]:<br>        <span class="hljs-string">&quot;&quot;&quot;按句子分割&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">import</span> re<br>        <span class="hljs-comment"># 中文句子分割</span><br>        sentences = re.split(<span class="hljs-string">r&#x27;(?&lt;=[。！？])\s*&#x27;</span>, text)<br>        <span class="hljs-keyword">return</span> [s.strip() <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> sentences <span class="hljs-keyword">if</span> s.strip()]<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_cosine_similarity</span>(<span class="hljs-params">self, a: np.ndarray, b: np.ndarray</span>) -&gt; <span class="hljs-built_in">float</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;计算余弦相似度&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">return</span> np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))<br><br><span class="hljs-comment"># 使用示例</span><br>chunker = SemanticChunker(<br>    threshold=<span class="hljs-number">0.7</span>,  <span class="hljs-comment"># 相似度低于 0.7 时分块</span><br>    max_chunk_size=<span class="hljs-number">500</span>,<br>)<br><br>chunks = chunker.chunk(long_text)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(chunks)&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p><strong>语义分块可视化：</strong></p>
+<pre class="mermaid">graph LR
+    S1[sentence1] --&gt; S2[sentence2]
+    S2 --&gt; S3[sentence3]
+    S3 --&gt;|相似度骤降| S4[sentence4]
+    S4 --&gt; S5[sentence5]
+
+    S1 -.- |0.92| S2
+    S2 -.- |0.85| S3
+    S3 -.- |0.65| S4
+    S4 -.- |0.88| S5</pre>
+
+<p><strong>结果：</strong></p>
+<ul>
+<li>块 1: [sentence1, sentence2, sentence3] ← 语义相关</li>
+<li>块 2: [sentence4, sentence5] ← 新话题</li>
+</ul>
+<h3 id="2-4-特定格式分块"><a href="#2-4-特定格式分块" class="headerlink" title="2.4 特定格式分块"></a>2.4 特定格式分块</h3><h4 id="Markdown-分块"><a href="#Markdown-分块" class="headerlink" title="Markdown 分块"></a>Markdown 分块</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> MarkdownTextSplitter<br><span class="hljs-keyword">import</span> re<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">MarkdownChunker</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;Markdown 专用分块器，保留标题层级&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, chunk_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span>, chunk_overlap: <span class="hljs-built_in">int</span> = <span class="hljs-number">50</span></span>):<br>        <span class="hljs-variable language_">self</span>.chunk_size = chunk_size<br>        <span class="hljs-variable language_">self</span>.chunk_overlap = chunk_overlap<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk</span>(<span class="hljs-params">self, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        按 Markdown 结构分块</span><br><span class="hljs-string">        每个标题及其内容作为一个块（如果不超过大小限制）</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        chunks = []<br><br>        <span class="hljs-comment"># 按标题分割</span><br>        sections = re.split(<span class="hljs-string">r&#x27;^(#&#123;1,6&#125;)\s+(.+)$&#x27;</span>, text, flags=re.MULTILINE)<br><br>        current_section = &#123;<span class="hljs-string">&quot;header&quot;</span>: <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;&quot;</span>&#125;<br>        i = <span class="hljs-number">0</span><br><br>        <span class="hljs-keyword">while</span> i &lt; <span class="hljs-built_in">len</span>(sections):<br>            <span class="hljs-keyword">if</span> sections[i].startswith(<span class="hljs-string">&#x27;#&#x27;</span>):<br>                <span class="hljs-comment"># 保存上一个章节</span><br>                <span class="hljs-keyword">if</span> current_section[<span class="hljs-string">&quot;content&quot;</span>]:<br>                    chunk_text = <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;current_section[<span class="hljs-string">&#x27;header&#x27;</span>]&#125;</span>\n<span class="hljs-subst">&#123;current_section[<span class="hljs-string">&#x27;content&#x27;</span>]&#125;</span>&quot;</span><br>                    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(chunk_text) &gt; <span class="hljs-variable language_">self</span>.chunk_size:<br>                        <span class="hljs-comment"># 如果太大，进一步分割</span><br>                        sub_chunks = <span class="hljs-variable language_">self</span>._split_content(current_section[<span class="hljs-string">&quot;content&quot;</span>])<br>                        <span class="hljs-keyword">for</span> sub <span class="hljs-keyword">in</span> sub_chunks:<br>                            chunks.append(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;current_section[<span class="hljs-string">&#x27;header&#x27;</span>]&#125;</span>\n<span class="hljs-subst">&#123;sub&#125;</span>&quot;</span>)<br>                    <span class="hljs-keyword">else</span>:<br>                        chunks.append(chunk_text)<br><br>                <span class="hljs-comment"># 开始新章节</span><br>                level = <span class="hljs-built_in">len</span>(sections[i])<br>                title = sections[i + <span class="hljs-number">1</span>]<br>                current_section = &#123;<br>                    <span class="hljs-string">&quot;header&quot;</span>: <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;<span class="hljs-string">&#x27;#&#x27;</span> * level&#125;</span> <span class="hljs-subst">&#123;title&#125;</span>&quot;</span>,<br>                    <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-string">&quot;&quot;</span>,<br>                &#125;<br>                i += <span class="hljs-number">2</span><br>            <span class="hljs-keyword">else</span>:<br>                current_section[<span class="hljs-string">&quot;content&quot;</span>] += sections[i]<br>                i += <span class="hljs-number">1</span><br><br>        <span class="hljs-comment"># 保存最后一个章节</span><br>        <span class="hljs-keyword">if</span> current_section[<span class="hljs-string">&quot;content&quot;</span>]:<br>            chunks.append(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;current_section[<span class="hljs-string">&#x27;header&#x27;</span>]&#125;</span>\n<span class="hljs-subst">&#123;current_section[<span class="hljs-string">&#x27;content&#x27;</span>]&#125;</span>&quot;</span>)<br><br>        <span class="hljs-keyword">return</span> chunks<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_split_content</span>(<span class="hljs-params">self, content: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;分割过大的内容块&quot;&quot;&quot;</span><br>        paragraphs = content.split(<span class="hljs-string">&#x27;\n\n&#x27;</span>)<br>        chunks = []<br>        current_chunk = <span class="hljs-string">&quot;&quot;</span><br><br>        <span class="hljs-keyword">for</span> para <span class="hljs-keyword">in</span> paragraphs:<br>            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(current_chunk) + <span class="hljs-built_in">len</span>(para) &lt; <span class="hljs-variable language_">self</span>.chunk_size:<br>                current_chunk += para + <span class="hljs-string">&quot;\n\n&quot;</span><br>            <span class="hljs-keyword">else</span>:<br>                chunks.append(current_chunk.strip())<br>                current_chunk = para + <span class="hljs-string">&quot;\n\n&quot;</span><br><br>        <span class="hljs-keyword">if</span> current_chunk:<br>            chunks.append(current_chunk.strip())<br><br>        <span class="hljs-keyword">return</span> chunks<br><br><span class="hljs-comment"># 使用示例</span><br>md_text = <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string"># 第一章：引言</span><br><span class="hljs-string"></span><br><span class="hljs-string">这是引言内容...</span><br><span class="hljs-string"></span><br><span class="hljs-string">## 1.1 背景</span><br><span class="hljs-string"></span><br><span class="hljs-string">背景介绍...</span><br><span class="hljs-string"></span><br><span class="hljs-string">### 1.1.1 技术背景</span><br><span class="hljs-string"></span><br><span class="hljs-string">技术背景详情...</span><br><span class="hljs-string"></span><br><span class="hljs-string">## 1.2 目标</span><br><span class="hljs-string"></span><br><span class="hljs-string">目标说明...</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><br>chunker = MarkdownChunker(chunk_size=<span class="hljs-number">500</span>)<br>chunks = chunker.chunk(md_text)<br><br><span class="hljs-keyword">for</span> i, chunk <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(chunks):<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;=== 块 <span class="hljs-subst">&#123;i+<span class="hljs-number">1</span>&#125;</span> ===&quot;</span>)<br>    <span class="hljs-built_in">print</span>(chunk[:<span class="hljs-number">100</span>])<br></code></pre></td></tr></table></figure>
+
+<h4 id="代码分块"><a href="#代码分块" class="headerlink" title="代码分块"></a>代码分块</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> (<br>    PythonCodeTextSplitter,<br>    RecursiveCharacterTextSplitter,<br>)<br><br><span class="hljs-comment"># 方法 1: Python 专用分块器</span><br>python_splitter = PythonCodeTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,<br>    chunk_overlap=<span class="hljs-number">50</span>,<br>)<br><br>code = <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">def function_1():</span><br><span class="hljs-string">    &#x27;&#x27;&#x27;函数 1 的文档&#x27;&#x27;&#x27;</span><br><span class="hljs-string">    pass</span><br><span class="hljs-string"></span><br><span class="hljs-string">def function_2():</span><br><span class="hljs-string">    &#x27;&#x27;&#x27;函数 2 的文档&#x27;&#x27;&#x27;</span><br><span class="hljs-string">    pass</span><br><span class="hljs-string"></span><br><span class="hljs-string">class MyClass:</span><br><span class="hljs-string">    &#x27;&#x27;&#x27;类的文档&#x27;&#x27;&#x27;</span><br><span class="hljs-string">    def method_1(self):</span><br><span class="hljs-string">        pass</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><br>chunks = python_splitter.split_text(code)<br><br><span class="hljs-comment"># 方法 2: 通用代码分块器（支持多语言）</span><br>code_splitter = RecursiveCharacterTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,<br>    chunk_overlap=<span class="hljs-number">50</span>,<br>    separators=[<br>        <span class="hljs-string">&quot;\n\nclass &quot;</span>,    <span class="hljs-comment"># 类定义</span><br>        <span class="hljs-string">&quot;\n\ndef &quot;</span>,      <span class="hljs-comment"># 函数定义</span><br>        <span class="hljs-string">&quot;\n\nasync def &quot;</span>, <span class="hljs-comment"># 异步函数</span><br>        <span class="hljs-string">&quot;\n\n&quot;</span>,          <span class="hljs-comment"># 空行</span><br>        <span class="hljs-string">&quot;\n&quot;</span>,            <span class="hljs-comment"># 换行</span><br>        <span class="hljs-string">&quot;&quot;</span>,              <span class="hljs-comment"># 任意字符</span><br>    ],<br>)<br><br><span class="hljs-comment"># Java 代码分块</span><br>java_splitter = RecursiveCharacterTextSplitter(<br>    chunk_size=<span class="hljs-number">500</span>,<br>    chunk_overlap=<span class="hljs-number">50</span>,<br>    separators=[<br>        <span class="hljs-string">&quot;\n\nclass &quot;</span>,<br>        <span class="hljs-string">&quot;\n\n    public &quot;</span>,<br>        <span class="hljs-string">&quot;\n\n    private &quot;</span>,<br>        <span class="hljs-string">&quot;\n\n    protected &quot;</span>,<br>        <span class="hljs-string">&quot;\n\n&quot;</span>,<br>        <span class="hljs-string">&quot;\n&quot;</span>,<br>        <span class="hljs-string">&quot;&quot;</span>,<br>    ],<br>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-5-按文档结构分块"><a href="#2-5-按文档结构分块" class="headerlink" title="2.5 按文档结构分块"></a>2.5 按文档结构分块</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Dict</span><br><span class="hljs-keyword">from</span> langchain.schema <span class="hljs-keyword">import</span> Document<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">StructureAwareChunker</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;感知文档结构的分块器&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, chunk_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span></span>):<br>        <span class="hljs-variable language_">self</span>.chunk_size = chunk_size<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk_document</span>(<span class="hljs-params">self, document: Document</span>) -&gt; <span class="hljs-type">List</span>[Document]:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        分块 Document，保留元数据和结构信息</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        content = document.page_content<br>        metadata = document.metadata.copy()<br><br>        chunks = []<br><br>        <span class="hljs-comment"># 1. 尝试按段落分割</span><br>        paragraphs = content.split(<span class="hljs-string">&#x27;\n\n&#x27;</span>)<br><br>        current_chunk = <span class="hljs-string">&quot;&quot;</span><br>        current_metadata = metadata.copy()<br><br>        <span class="hljs-keyword">for</span> i, para <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(paragraphs):<br>            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(current_chunk) + <span class="hljs-built_in">len</span>(para) &lt; <span class="hljs-variable language_">self</span>.chunk_size:<br>                current_chunk += para + <span class="hljs-string">&quot;\n\n&quot;</span><br>            <span class="hljs-keyword">else</span>:<br>                <span class="hljs-keyword">if</span> current_chunk.strip():<br>                    chunk_metadata = current_metadata.copy()<br>                    chunk_metadata[<span class="hljs-string">&quot;chunk_index&quot;</span>] = <span class="hljs-built_in">len</span>(chunks)<br>                    chunk_metadata[<span class="hljs-string">&quot;paragraph_count&quot;</span>] = current_chunk.count(<span class="hljs-string">&#x27;\n\n&#x27;</span>)<br>                    chunks.append(Document(<br>                        page_content=current_chunk.strip(),<br>                        metadata=chunk_metadata,<br>                    ))<br>                current_chunk = para + <span class="hljs-string">&quot;\n\n&quot;</span><br><br>        <span class="hljs-comment"># 添加最后一块</span><br>        <span class="hljs-keyword">if</span> current_chunk.strip():<br>            chunk_metadata = current_metadata.copy()<br>            chunk_metadata[<span class="hljs-string">&quot;chunk_index&quot;</span>] = <span class="hljs-built_in">len</span>(chunks)<br>            chunks.append(Document(<br>                page_content=current_chunk.strip(),<br>                metadata=chunk_metadata,<br>            ))<br><br>        <span class="hljs-keyword">return</span> chunks<br><br><span class="hljs-comment"># 使用示例</span><br><span class="hljs-keyword">from</span> langchain.schema <span class="hljs-keyword">import</span> Document<br><br>doc = Document(<br>    page_content=long_text,<br>    metadata=&#123;<span class="hljs-string">&quot;source&quot;</span>: <span class="hljs-string">&quot;document.pdf&quot;</span>, <span class="hljs-string">&quot;title&quot;</span>: <span class="hljs-string">&quot;示例文档&quot;</span>&#125;,<br>)<br><br>chunker = StructureAwareChunker(chunk_size=<span class="hljs-number">500</span>)<br>chunks = chunker.chunk_document(doc)<br><br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(chunks)&#125;</span>&quot;</span>)<br><span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;第一块元数据：<span class="hljs-subst">&#123;chunks[<span class="hljs-number">0</span>].metadata&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="3-分块大小对检索效果的影响分析"><a href="#3-分块大小对检索效果的影响分析" class="headerlink" title="3. 分块大小对检索效果的影响分析"></a>3. 分块大小对检索效果的影响分析</h2><h3 id="3-1-理论分析"><a href="#3-1-理论分析" class="headerlink" title="3.1 理论分析"></a>3.1 理论分析</h3><pre class="mermaid">graph LR
+    subgraph sg3["太小_100字"]
+        S1[语义不完整]
+        S2[上下文不足]
+        S3[检索精度高]
+        S4[生成质量低]
+    end
+    subgraph sg4["适中_500字"]
+        M1[语义完整]
+        M2[上下文适度]
+        M3[检索精度高]
+        M4[生成质量高]
+    end
+    subgraph sg5["太大_2000字"]
+        L1[语义冗余]
+        L2[噪声增加]
+        L3[检索精度低]
+        L4[生成质量中]
+    end</pre>
+
+<p><strong>这张图最该被读出来的，是两个目标在打架。</strong> 注意”检索精度”和”生成质量”随块长变化的方向并不一致：</p>
+<ul>
+<li>块小 → 向量聚焦，<strong>检索更容易命中</strong>；但命中之后，块里缺少前提、指代、限定条件，<strong>生成容易答偏</strong>。</li>
+<li>块大 → 上下文完整，<strong>生成更容易答全</strong>；但向量被平均，<strong>检索可能根本命中不了</strong>。</li>
+</ul>
+<p>所以”500 字最佳”不是普适真理，而是多数文档类型下两个目标的折中点。真正的解法不是找一个完美块长，而是<strong>把”检索单元”和”生成单元”解耦</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>做法</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small-to-Big</td>
+<td>用小块（200 字）建索引做检索，命中后按 <code>parent_id</code> 取回它所属的大块（1500 字）喂给模型</td>
+<td>需维护块之间的父子关系</td>
+</tr>
+<tr>
+<td>Sentence-window</td>
+<td>索引单句，命中后取前后各 $w$ 句作为上下文</td>
+<td>窗口大小需调</td>
+</tr>
+<tr>
+<td>Contextual Retrieval</td>
+<td>给每个小块加一句由大模型生成的”它在全文中的位置说明”，再建索引</td>
+<td>建库时多一轮 LLM 调用</td>
+</tr>
+</tbody></table>
+<p>这三种做法的共同点值得记住：<strong>它们都在回答同一个问题——“检索要准”和”读得要全”必须由两套粒度分别满足，而不是用一个数字同时满足两者。</strong></p>
+<h3 id="3-2-不同场景的推荐分块大小"><a href="#3-2-不同场景的推荐分块大小" class="headerlink" title="3.2 不同场景的推荐分块大小"></a>3.2 不同场景的推荐分块大小</h3><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐大小</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FAQ 问答</td>
+<td>200-300 字</td>
+<td>问题答案通常简短</td>
+</tr>
+<tr>
+<td>技术文档</td>
+<td>500-800 字</td>
+<td>需要完整的技术说明</td>
+</tr>
+<tr>
+<td>产品手册</td>
+<td>400-600 字</td>
+<td>平衡细节和上下文</td>
+</tr>
+<tr>
+<td>研究论文</td>
+<td>800-1000 字</td>
+<td>需要完整的论证过程</td>
+</tr>
+<tr>
+<td>法律合同</td>
+<td>600-800 字</td>
+<td>条款需要完整上下文</td>
+</tr>
+<tr>
+<td>新闻报道</td>
+<td>300-500 字</td>
+<td>段落通常较短</td>
+</tr>
+</tbody></table>
+<h3 id="3-3-实验对比代码"><a href="#3-3-实验对比代码" class="headerlink" title="3.3 实验对比代码"></a>3.3 实验对比代码</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> time<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Dict</span><br><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> RecursiveCharacterTextSplitter<br><span class="hljs-keyword">from</span> sentence_transformers <span class="hljs-keyword">import</span> SentenceTransformer, util<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">ChunkSizeExperiment</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;分块大小对比实验&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, model_name: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;paraphrase-multilingual-MiniLM-L12-v2&quot;</span></span>):<br>        <span class="hljs-variable language_">self</span>.model = SentenceTransformer(model_name)<br>        <span class="hljs-variable language_">self</span>.results = []<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">run_experiment</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        documents: <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>],</span><br><span class="hljs-params">        queries: <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>],</span><br><span class="hljs-params">        chunk_sizes: <span class="hljs-type">List</span>[<span class="hljs-built_in">int</span>] = [<span class="hljs-number">100</span>, <span class="hljs-number">300</span>, <span class="hljs-number">500</span>, <span class="hljs-number">800</span>, <span class="hljs-number">1000</span>],</span><br><span class="hljs-params">    </span>) -&gt; <span class="hljs-type">Dict</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        运行分块大小对比实验</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            documents: 文档列表</span><br><span class="hljs-string">            queries: 查询列表</span><br><span class="hljs-string">            chunk_sizes: 要测试的分块大小列表</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            实验结果字典</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        all_results = &#123;&#125;<br><br>        <span class="hljs-keyword">for</span> size <span class="hljs-keyword">in</span> chunk_sizes:<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n测试分块大小：<span class="hljs-subst">&#123;size&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 1. 分块</span><br>            splitter = RecursiveCharacterTextSplitter(<br>                chunk_size=size,<br>                chunk_overlap=size // <span class="hljs-number">10</span>,  <span class="hljs-comment"># 10% 重叠</span><br>            )<br><br>            chunks = []<br>            <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents:<br>                chunks.extend(splitter.split_text(doc))<br><br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(chunks)&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 2. 计算 Embedding</span><br>            chunk_embeddings = <span class="hljs-variable language_">self</span>.model.encode(chunks)<br><br>            <span class="hljs-comment"># 3. 对每个查询计算检索效果</span><br>            query_results = &#123;&#125;<br>            <span class="hljs-keyword">for</span> query <span class="hljs-keyword">in</span> queries:<br>                query_embedding = <span class="hljs-variable language_">self</span>.model.encode(query)<br><br>                <span class="hljs-comment"># 计算相似度</span><br>                similarities = util.cos_sim(<br>                    query_embedding.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>),<br>                    chunk_embeddings,<br>                )[<span class="hljs-number">0</span>]<br><br>                <span class="hljs-comment"># 获取 top-3 结果</span><br>                top_indices = np.argsort(similarities.cpu().numpy())[-<span class="hljs-number">3</span>:][::-<span class="hljs-number">1</span>]<br><br>                query_results[query] = &#123;<br>                    <span class="hljs-string">&quot;top_chunks&quot;</span>: [chunks[i] <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> top_indices],<br>                    <span class="hljs-string">&quot;top_scores&quot;</span>: [similarities[i].item() <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> top_indices],<br>                &#125;<br><br>            all_results[size] = &#123;<br>                <span class="hljs-string">&quot;chunk_count&quot;</span>: <span class="hljs-built_in">len</span>(chunks),<br>                <span class="hljs-string">&quot;query_results&quot;</span>: query_results,<br>            &#125;<br><br>        <span class="hljs-variable language_">self</span>.results = all_results<br>        <span class="hljs-keyword">return</span> all_results<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">analyze_results</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-literal">None</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;分析并打印实验结果&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-variable language_">self</span>.results:<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;请先运行实验&quot;</span>)<br>            <span class="hljs-keyword">return</span><br><br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n&quot;</span> + <span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;实验结果分析&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br><br>        <span class="hljs-keyword">for</span> size, result <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.results.items():<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n分块大小：<span class="hljs-subst">&#123;size&#125;</span>&quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  分块数量：<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;chunk_count&#x27;</span>]&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 计算平均相似度</span><br>            all_scores = []<br>            <span class="hljs-keyword">for</span> query_data <span class="hljs-keyword">in</span> result[<span class="hljs-string">&quot;query_results&quot;</span>].values():<br>                all_scores.extend(query_data[<span class="hljs-string">&quot;top_scores&quot;</span>][:<span class="hljs-number">1</span>])  <span class="hljs-comment"># 只看 top-1</span><br><br>            avg_score = np.mean(all_scores)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  平均检索相似度：<span class="hljs-subst">&#123;avg_score:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br><br><span class="hljs-comment"># 使用示例</span><br>experiment = ChunkSizeExperiment()<br><br><span class="hljs-comment"># 准备测试数据</span><br>test_documents = [<br>    <span class="hljs-string">&quot;这是测试文档 1...&quot;</span> * <span class="hljs-number">50</span>,<br>    <span class="hljs-string">&quot;这是测试文档 2...&quot;</span> * <span class="hljs-number">50</span>,<br>]<br>test_queries = [<span class="hljs-string">&quot;测试查询 1&quot;</span>, <span class="hljs-string">&quot;测试查询 2&quot;</span>]<br><br><span class="hljs-comment"># 运行实验</span><br>results = experiment.run_experiment(<br>    documents=test_documents,<br>    queries=test_queries,<br>    chunk_sizes=[<span class="hljs-number">200</span>, <span class="hljs-number">500</span>, <span class="hljs-number">800</span>],<br>)<br><br><span class="hljs-comment"># 分析结果</span><br>experiment.analyze_results()<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="4-重叠策略设计"><a href="#4-重叠策略设计" class="headerlink" title="4. 重叠策略设计"></a>4. 重叠策略设计</h2><h3 id="4-1-为什么需要重叠？"><a href="#4-1-为什么需要重叠？" class="headerlink" title="4.1 为什么需要重叠？"></a>4.1 为什么需要重叠？</h3><figure class="highlight inform7"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs inform7">无重叠分块：<br>块 1: <span class="hljs-comment">[句子 1。句子 2。句子 3。]</span><br>块 2: <span class="hljs-comment">[句子 4。句子 5。句子 6。]</span><br>                ↑<br>           语义断裂点<br><br>有重叠分块：<br>块 1: <span class="hljs-comment">[句子 1。句子 2。句子 3。句子 4。]</span><br>块 2:              <span class="hljs-comment">[句子 3。句子 4。句子 5。句子 6。]</span><br>                          ↑<br>                    重叠区域，保持上下文连贯<br></code></pre></td></tr></table></figure>
+
+<p><strong>重叠补的是”边界信息”，不是”长度”。</strong> 需要想清楚被切断的到底是什么：</p>
+<ul>
+<li><strong>指代</strong>：块 2 开头写”该参数默认为 30”，”该参数”在块 1 里；块 2 单独被检索到，模型无从知道是什么参数。</li>
+<li><strong>条件与结论</strong>：块 1 结尾”在以下情况下可免除责任：”，块 2 才是那几种情况。命中块 2 得到的是无条件的结论，属于<strong>危险的错误</strong>（法律、医疗场景尤其如此）。</li>
+<li><strong>定义与使用</strong>：术语定义在上一块的末尾，使用在下一块开头。</li>
+</ul>
+<p>重叠的作用是让这些跨边界结构在至少一个块里保持完整。它不增加信息，只是<strong>把同一条信息复制到两个块里，换取”总有一块看得全”</strong>。</p>
+<p><strong>重叠的代价也必须算清楚。</strong> 设块长 $c$、重叠 $o$，同一份文本会被索引</p>
+<p>$$<br>\frac{c}{c-o}<br>$$</p>
+<p>倍的内容。$c&#x3D;500,o&#x3D;50$ 时是 1.11 倍，影响不大；$c&#x3D;500,o&#x3D;250$ 时是 2 倍——存储、Embedding 费用翻倍，更糟的是<strong>相邻块高度相似，会同时挤进 Top-K</strong>，把真正有用的其他片段挤出去（”重复召回”问题）。这也解释了为什么重叠比例通常控制在 10%~20%：它足以覆盖一到两句话的跨边界结构，又不至于制造大量近重复块。</p>
+<p>一个实用判据：<strong>如果你的评估里出现”Top-5 里有 3 条内容几乎一样”，先查重叠是不是设大了，而不是先怪检索算法。</strong></p>
+<h3 id="4-2-重叠大小选择"><a href="#4-2-重叠大小选择" class="headerlink" title="4.2 重叠大小选择"></a>4.2 重叠大小选择</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">calculate_overlap</span>(<span class="hljs-params">chunk_size: <span class="hljs-built_in">int</span>, overlap_ratio: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.1</span></span>) -&gt; <span class="hljs-built_in">int</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    计算重叠大小</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        chunk_size: 块大小</span><br><span class="hljs-string">        overlap_ratio: 重叠比例（默认 10%）</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        重叠字符数</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">int</span>(chunk_size * overlap_ratio)<br><br><span class="hljs-comment"># 推荐的重叠比例</span><br>overlap_recommendations = &#123;<br>    <span class="hljs-string">&quot;FAQ&quot;</span>: <span class="hljs-number">0.05</span>,      <span class="hljs-comment"># 5% - 问答通常独立</span><br>    <span class="hljs-string">&quot;技术文档&quot;</span>: <span class="hljs-number">0.1</span>,   <span class="hljs-comment"># 10% - 标准推荐</span><br>    <span class="hljs-string">&quot;论文&quot;</span>: <span class="hljs-number">0.15</span>,     <span class="hljs-comment"># 15% - 论证需要上下文</span><br>    <span class="hljs-string">&quot;小说&quot;</span>: <span class="hljs-number">0.2</span>,      <span class="hljs-comment"># 20% - 情节连续性强</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="4-3-智能重叠策略"><a href="#4-3-智能重叠策略" class="headerlink" title="4.3 智能重叠策略"></a>4.3 智能重叠策略</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span><br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">SmartOverlapChunker</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;智能重叠分块器&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        chunk_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span>,</span><br><span class="hljs-params">        min_overlap: <span class="hljs-built_in">int</span> = <span class="hljs-number">50</span>,</span><br><span class="hljs-params">        max_overlap: <span class="hljs-built_in">int</span> = <span class="hljs-number">200</span>,</span><br><span class="hljs-params">    </span>):<br>        <span class="hljs-variable language_">self</span>.chunk_size = chunk_size<br>        <span class="hljs-variable language_">self</span>.min_overlap = min_overlap<br>        <span class="hljs-variable language_">self</span>.max_overlap = max_overlap<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">chunk</span>(<span class="hljs-params">self, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        根据内容智能决定重叠大小</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        chunks = []<br>        start = <span class="hljs-number">0</span><br><br>        <span class="hljs-keyword">while</span> start &lt; <span class="hljs-built_in">len</span>(text):<br>            <span class="hljs-comment"># 计算结束位置</span><br>            end = <span class="hljs-built_in">min</span>(start + <span class="hljs-variable language_">self</span>.chunk_size, <span class="hljs-built_in">len</span>(text))<br><br>            <span class="hljs-comment"># 如果不是最后一块</span><br>            <span class="hljs-keyword">if</span> end &lt; <span class="hljs-built_in">len</span>(text):<br>                <span class="hljs-comment"># 智能计算重叠</span><br>                overlap = <span class="hljs-variable language_">self</span>._calculate_smart_overlap(<br>                    text[start:end],<br>                    text[end:<span class="hljs-built_in">min</span>(end + <span class="hljs-number">200</span>, <span class="hljs-built_in">len</span>(text))],<br>                )<br><br>                <span class="hljs-comment"># 应用重叠限制</span><br>                overlap = <span class="hljs-built_in">max</span>(<span class="hljs-variable language_">self</span>.min_overlap, <span class="hljs-built_in">min</span>(overlap, <span class="hljs-variable language_">self</span>.max_overlap))<br>                end += overlap<br><br>            chunk = text[start:end]<br>            <span class="hljs-keyword">if</span> chunk.strip():<br>                chunks.append(chunk)<br><br>            start = end<br><br>        <span class="hljs-keyword">return</span> chunks<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_calculate_smart_overlap</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        current_chunk: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">        next_content: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">    </span>) -&gt; <span class="hljs-built_in">int</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        根据内容计算智能重叠</span><br><span class="hljs-string"></span><br><span class="hljs-string">        策略：</span><br><span class="hljs-string">        1. 如果当前块以不完整句子结束，增加重叠</span><br><span class="hljs-string">        2. 如果下一块以新话题开始，减少重叠</span><br><span class="hljs-string">        3. 查找合适的断点（段落、句子）</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-comment"># 查找最近的段落结束</span><br>        para_match = <span class="hljs-literal">None</span><br>        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-built_in">len</span>(current_chunk) - <span class="hljs-number">1</span>, -<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>):<br>            <span class="hljs-keyword">if</span> current_chunk[i:i+<span class="hljs-number">2</span>] == <span class="hljs-string">&#x27;\n\n&#x27;</span>:<br>                para_match = i<br>                <span class="hljs-keyword">break</span><br><br>        <span class="hljs-keyword">if</span> para_match:<br>            <span class="hljs-comment"># 使用段落边界</span><br>            overlap = <span class="hljs-built_in">len</span>(current_chunk) - para_match<br>            <span class="hljs-keyword">return</span> overlap<br><br>        <span class="hljs-comment"># 查找最近的句子结束</span><br>        <span class="hljs-keyword">for</span> punct <span class="hljs-keyword">in</span> [<span class="hljs-string">&#x27;。&#x27;</span>, <span class="hljs-string">&#x27;！&#x27;</span>, <span class="hljs-string">&#x27;？&#x27;</span>, <span class="hljs-string">&#x27;.&#x27;</span>, <span class="hljs-string">&#x27;!&#x27;</span>, <span class="hljs-string">&#x27;?&#x27;</span>]:<br>            idx = current_chunk.rfind(punct)<br>            <span class="hljs-keyword">if</span> idx &gt; <span class="hljs-built_in">len</span>(current_chunk) * <span class="hljs-number">0.5</span>:  <span class="hljs-comment"># 至少在后半段</span><br>                <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(current_chunk) - idx<br><br>        <span class="hljs-comment"># 默认重叠</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.min_overlap<br></code></pre></td></tr></table></figure>
+
+<h3 id="4-4-滑动窗口分块"><a href="#4-4-滑动窗口分块" class="headerlink" title="4.4 滑动窗口分块"></a>4.4 滑动窗口分块</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">sliding_window_chunk</span>(<span class="hljs-params"></span><br><span class="hljs-params">    text: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">    window_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">500</span>,</span><br><span class="hljs-params">    step_size: <span class="hljs-built_in">int</span> = <span class="hljs-number">400</span>,</span><br><span class="hljs-params"></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    滑动窗口分块</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        text: 输入文本</span><br><span class="hljs-string">        window_size: 窗口大小（块大小）</span><br><span class="hljs-string">        step_size: 步长（决定重叠）</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        分块列表</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    chunks = []<br><br>    <span class="hljs-keyword">for</span> start <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(text), step_size):<br>        end = start + window_size<br>        <span class="hljs-keyword">if</span> end &gt; <span class="hljs-built_in">len</span>(text):<br>            end = <span class="hljs-built_in">len</span>(text)<br><br>        chunk = text[start:end]<br>        <span class="hljs-keyword">if</span> chunk.strip():<br>            chunks.append(chunk)<br><br>        <span class="hljs-comment"># 如果已经到达末尾，退出</span><br>        <span class="hljs-keyword">if</span> end &gt;= <span class="hljs-built_in">len</span>(text):<br>            <span class="hljs-keyword">break</span><br><br>    <span class="hljs-keyword">return</span> chunks<br><br><span class="hljs-comment"># 使用示例</span><br><span class="hljs-comment"># window_size=500, step_size=400 → 重叠 100 字符</span><br>chunks = sliding_window_chunk(text, window_size=<span class="hljs-number">500</span>, step_size=<span class="hljs-number">400</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-实操案例：不同分块策略的效果对比实验"><a href="#5-实操案例：不同分块策略的效果对比实验" class="headerlink" title="5. 实操案例：不同分块策略的效果对比实验"></a>5. 实操案例：不同分块策略的效果对比实验</h2><h3 id="5-1-实验设计"><a href="#5-1-实验设计" class="headerlink" title="5.1 实验设计"></a>5.1 实验设计</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> json<br><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">from</span> datetime <span class="hljs-keyword">import</span> datetime<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Dict</span>, <span class="hljs-type">Tuple</span><br><span class="hljs-keyword">from</span> langchain.schema <span class="hljs-keyword">import</span> Document<br><span class="hljs-keyword">from</span> langchain_text_splitters <span class="hljs-keyword">import</span> (<br>    RecursiveCharacterTextSplitter,<br>    MarkdownTextSplitter,<br>)<br><span class="hljs-keyword">from</span> sentence_transformers <span class="hljs-keyword">import</span> SentenceTransformer, util<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-comment"># 定义要比较的分块策略</span><br>CHUNKING_STRATEGIES = &#123;<br>    <span class="hljs-string">&quot;fixed_200&quot;</span>: &#123;<br>        <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;固定 200 字&quot;</span>,<br>        <span class="hljs-string">&quot;splitter&quot;</span>: <span class="hljs-keyword">lambda</span>: RecursiveCharacterTextSplitter(<br>            chunk_size=<span class="hljs-number">200</span>,<br>            chunk_overlap=<span class="hljs-number">0</span>,<br>        ),<br>    &#125;,<br>    <span class="hljs-string">&quot;recursive_500&quot;</span>: &#123;<br>        <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;递归 500 字&quot;</span>,<br>        <span class="hljs-string">&quot;splitter&quot;</span>: <span class="hljs-keyword">lambda</span>: RecursiveCharacterTextSplitter(<br>            chunk_size=<span class="hljs-number">500</span>,<br>            chunk_overlap=<span class="hljs-number">50</span>,<br>        ),<br>    &#125;,<br>    <span class="hljs-string">&quot;recursive_800&quot;</span>: &#123;<br>        <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;递归 800 字&quot;</span>,<br>        <span class="hljs-string">&quot;splitter&quot;</span>: <span class="hljs-keyword">lambda</span>: RecursiveCharacterTextSplitter(<br>            chunk_size=<span class="hljs-number">800</span>,<br>            chunk_overlap=<span class="hljs-number">80</span>,<br>        ),<br>    &#125;,<br>    <span class="hljs-string">&quot;semantic&quot;</span>: &#123;<br>        <span class="hljs-string">&quot;name&quot;</span>: <span class="hljs-string">&quot;语义分块&quot;</span>,<br>        <span class="hljs-string">&quot;splitter&quot;</span>: <span class="hljs-keyword">lambda</span>: SemanticChunker(threshold=<span class="hljs-number">0.7</span>),<br>    &#125;,<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-2-评估指标"><a href="#5-2-评估指标" class="headerlink" title="5.2 评估指标"></a>5.2 评估指标</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">EvaluationMetrics</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;评估指标计算&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, model_name: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;paraphrase-multilingual-MiniLM-L12-v2&quot;</span></span>):<br>        <span class="hljs-variable language_">self</span>.model = SentenceTransformer(model_name)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">calculate_relevance</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        query: <span class="hljs-built_in">str</span>,</span><br><span class="hljs-params">        chunks: <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>],</span><br><span class="hljs-params">        top_k: <span class="hljs-built_in">int</span> = <span class="hljs-number">3</span>,</span><br><span class="hljs-params">    </span>) -&gt; <span class="hljs-type">Dict</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        计算检索相关性指标</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;top_1_similarity&quot;: float,</span><br><span class="hljs-string">                &quot;top_3_avg_similarity&quot;: float,</span><br><span class="hljs-string">                &quot;top_3_std&quot;: float,</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-comment"># 计算 Embedding</span><br>        query_emb = <span class="hljs-variable language_">self</span>.model.encode(query)<br>        chunk_embs = <span class="hljs-variable language_">self</span>.model.encode(chunks)<br><br>        <span class="hljs-comment"># 计算相似度</span><br>        similarities = util.cos_sim(<br>            query_emb.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>),<br>            chunk_embs,<br>        )[<span class="hljs-number">0</span>].cpu().numpy()<br><br>        <span class="hljs-comment"># Top-k 指标</span><br>        top_indices = np.argsort(similarities)[-top_k:][::-<span class="hljs-number">1</span>]<br>        top_scores = similarities[top_indices]<br><br>        <span class="hljs-keyword">return</span> &#123;<br>            <span class="hljs-string">&quot;top_1_similarity&quot;</span>: <span class="hljs-built_in">float</span>(top_scores[<span class="hljs-number">0</span>]),<br>            <span class="hljs-string">&quot;top_3_avg_similarity&quot;</span>: <span class="hljs-built_in">float</span>(np.mean(top_scores)),<br>            <span class="hljs-string">&quot;top_3_std&quot;</span>: <span class="hljs-built_in">float</span>(np.std(top_scores)),<br>        &#125;<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">calculate_chunk_quality</span>(<span class="hljs-params">self, chunks: <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>]</span>) -&gt; <span class="hljs-type">Dict</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        计算分块质量指标</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            &#123;</span><br><span class="hljs-string">                &quot;avg_length&quot;: float,</span><br><span class="hljs-string">                &quot;length_std&quot;: float,</span><br><span class="hljs-string">                &quot;completeness_score&quot;: float,</span><br><span class="hljs-string">            &#125;</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        lengths = [<span class="hljs-built_in">len</span>(c) <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunks]<br><br>        <span class="hljs-comment"># 完整性评分：检查块是否以完整句子结束</span><br>        completeness_scores = []<br>        <span class="hljs-keyword">for</span> chunk <span class="hljs-keyword">in</span> chunks:<br>            <span class="hljs-keyword">if</span> chunk <span class="hljs-keyword">and</span> chunk[-<span class="hljs-number">1</span>] <span class="hljs-keyword">in</span> <span class="hljs-string">&#x27;。！？.!?&#x27;</span>:<br>                completeness_scores.append(<span class="hljs-number">1.0</span>)<br>            <span class="hljs-keyword">elif</span> chunk <span class="hljs-keyword">and</span> chunk[-<span class="hljs-number">1</span>] <span class="hljs-keyword">in</span> <span class="hljs-string">&#x27;；;&#x27;</span>:<br>                completeness_scores.append(<span class="hljs-number">0.7</span>)<br>            <span class="hljs-keyword">else</span>:<br>                completeness_scores.append(<span class="hljs-number">0.3</span>)<br><br>        <span class="hljs-keyword">return</span> &#123;<br>            <span class="hljs-string">&quot;avg_length&quot;</span>: <span class="hljs-built_in">float</span>(np.mean(lengths)),<br>            <span class="hljs-string">&quot;length_std&quot;</span>: <span class="hljs-built_in">float</span>(np.std(lengths)),<br>            <span class="hljs-string">&quot;completeness_score&quot;</span>: <span class="hljs-built_in">float</span>(np.mean(completeness_scores)),<br>        &#125;<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-3-完整实验代码"><a href="#5-3-完整实验代码" class="headerlink" title="5.3 完整实验代码"></a>5.3 完整实验代码</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ChunkingBenchmark</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;分块策略 Benchmark&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, output_dir: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;benchmark_results&quot;</span></span>):<br>        <span class="hljs-variable language_">self</span>.metrics = EvaluationMetrics()<br>        <span class="hljs-variable language_">self</span>.output_dir = Path(output_dir)<br>        <span class="hljs-variable language_">self</span>.output_dir.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)<br>        <span class="hljs-variable language_">self</span>.results = &#123;&#125;<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">run_benchmark</span>(<span class="hljs-params"></span><br><span class="hljs-params">        self,</span><br><span class="hljs-params">        documents: <span class="hljs-type">List</span>[Document],</span><br><span class="hljs-params">        test_queries: <span class="hljs-type">List</span>[<span class="hljs-built_in">str</span>],</span><br><span class="hljs-params">    </span>) -&gt; <span class="hljs-type">Dict</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        运行完整 Benchmark</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            documents: 测试文档列表</span><br><span class="hljs-string">            test_queries: 测试查询列表</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            完整结果</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;分块策略 Benchmark 实验&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;文档数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(documents)&#125;</span>&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;查询数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(test_queries)&#125;</span>&quot;</span>)<br><br>        all_results = &#123;&#125;<br><br>        <span class="hljs-keyword">for</span> strategy_name, strategy_config <span class="hljs-keyword">in</span> CHUNKING_STRATEGIES.items():<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n<span class="hljs-subst">&#123;<span class="hljs-string">&#x27;=&#x27;</span>*<span class="hljs-number">40</span>&#125;</span>&quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;测试策略：<span class="hljs-subst">&#123;strategy_config[<span class="hljs-string">&#x27;name&#x27;</span>]&#125;</span>&quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;<span class="hljs-string">&#x27;=&#x27;</span>*<span class="hljs-number">40</span>&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 1. 执行分块</span><br>            splitter = strategy_config[<span class="hljs-string">&quot;splitter&quot;</span>]()<br>            all_chunks = []<br><br>            <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents:<br>                <span class="hljs-keyword">if</span> <span class="hljs-built_in">hasattr</span>(splitter, <span class="hljs-string">&#x27;chunk&#x27;</span>):<br>                    <span class="hljs-comment"># 语义分块器</span><br>                    chunks = splitter.chunk(doc.page_content)<br>                <span class="hljs-keyword">else</span>:<br>                    <span class="hljs-comment"># LangChain 分块器</span><br>                    chunks = splitter.split_documents([doc])<br>                    chunks = [c.page_content <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> chunks]<br><br>                all_chunks.extend(chunks)<br><br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;分块数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(all_chunks)&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 2. 计算分块质量</span><br>            quality_metrics = <span class="hljs-variable language_">self</span>.metrics.calculate_chunk_quality(all_chunks)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;平均块长度：<span class="hljs-subst">&#123;quality_metrics[<span class="hljs-string">&#x27;avg_length&#x27;</span>]:<span class="hljs-number">.1</span>f&#125;</span>&quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;完整性评分：<span class="hljs-subst">&#123;quality_metrics[<span class="hljs-string">&#x27;completeness_score&#x27;</span>]:<span class="hljs-number">.2</span>f&#125;</span>&quot;</span>)<br><br>            <span class="hljs-comment"># 3. 对每个查询计算检索指标</span><br>            query_results = &#123;&#125;<br>            <span class="hljs-keyword">for</span> query <span class="hljs-keyword">in</span> test_queries:<br>                relevance = <span class="hljs-variable language_">self</span>.metrics.calculate_relevance(query, all_chunks)<br>                query_results[query] = relevance<br><br>            <span class="hljs-comment"># 4. 计算平均检索指标</span><br>            avg_top1 = np.mean([r[<span class="hljs-string">&quot;top_1_similarity&quot;</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> query_results.values()])<br>            avg_top3 = np.mean([r[<span class="hljs-string">&quot;top_3_avg_similarity&quot;</span>] <span class="hljs-keyword">for</span> r <span class="hljs-keyword">in</span> query_results.values()])<br><br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;平均 Top-1 相似度：<span class="hljs-subst">&#123;avg_top1:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;平均 Top-3 相似度：<span class="hljs-subst">&#123;avg_top3:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br><br>            all_results[strategy_name] = &#123;<br>                <span class="hljs-string">&quot;strategy_name&quot;</span>: strategy_config[<span class="hljs-string">&quot;name&quot;</span>],<br>                <span class="hljs-string">&quot;chunk_count&quot;</span>: <span class="hljs-built_in">len</span>(all_chunks),<br>                <span class="hljs-string">&quot;quality_metrics&quot;</span>: quality_metrics,<br>                <span class="hljs-string">&quot;query_results&quot;</span>: query_results,<br>                <span class="hljs-string">&quot;avg_top_1&quot;</span>: avg_top1,<br>                <span class="hljs-string">&quot;avg_top_3&quot;</span>: avg_top3,<br>            &#125;<br><br>        <span class="hljs-variable language_">self</span>.results = all_results<br>        <span class="hljs-keyword">return</span> all_results<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">save_results</span>(<span class="hljs-params">self, filename: <span class="hljs-built_in">str</span> = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-built_in">str</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;保存结果到文件&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> filename:<br>            timestamp = datetime.now().strftime(<span class="hljs-string">&quot;%Y%m%d_%H%M%S&quot;</span>)<br>            filename = <span class="hljs-string">f&quot;benchmark_<span class="hljs-subst">&#123;timestamp&#125;</span>.json&quot;</span><br><br>        output_path = <span class="hljs-variable language_">self</span>.output_dir / filename<br><br>        <span class="hljs-comment"># 序列化结果</span><br>        serializable_results = &#123;&#125;<br>        <span class="hljs-keyword">for</span> strategy, result <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>.results.items():<br>            serializable_results[strategy] = &#123;<br>                <span class="hljs-string">&quot;strategy_name&quot;</span>: result[<span class="hljs-string">&quot;strategy_name&quot;</span>],<br>                <span class="hljs-string">&quot;chunk_count&quot;</span>: result[<span class="hljs-string">&quot;chunk_count&quot;</span>],<br>                <span class="hljs-string">&quot;quality_metrics&quot;</span>: result[<span class="hljs-string">&quot;quality_metrics&quot;</span>],<br>                <span class="hljs-string">&quot;avg_top_1&quot;</span>: result[<span class="hljs-string">&quot;avg_top_1&quot;</span>],<br>                <span class="hljs-string">&quot;avg_top_3&quot;</span>: result[<span class="hljs-string">&quot;avg_top_3&quot;</span>],<br>            &#125;<br><br>        <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(output_path, <span class="hljs-string">&quot;w&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> f:<br>            json.dump(serializable_results, f, ensure_ascii=<span class="hljs-literal">False</span>, indent=<span class="hljs-number">2</span>)<br><br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n结果已保存：<span class="hljs-subst">&#123;output_path&#125;</span>&quot;</span>)<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">str</span>(output_path)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">generate_report</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">str</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;生成对比报告&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-variable language_">self</span>.results:<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;请先运行实验&quot;</span><br><br>        report = []<br>        report.append(<span class="hljs-string">&quot;# 分块策略对比报告&quot;</span>)<br>        report.append(<span class="hljs-string">f&quot;生成时间：<span class="hljs-subst">&#123;datetime.now().strftime(<span class="hljs-string">&#x27;%Y-%m-%d %H:%M:%S&#x27;</span>)&#125;</span>&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;&quot;</span>)<br><br>        report.append(<span class="hljs-string">&quot;## 结果汇总&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;| 策略 | 分块数 | 平均长度 | 完整性 | Top-1 | Top-3 |&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;|------|--------|----------|--------|-------|-------|&quot;</span>)<br><br>        <span class="hljs-keyword">for</span> strategy, result <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(<br>            <span class="hljs-variable language_">self</span>.results.items(),<br>            key=<span class="hljs-keyword">lambda</span> x: x[<span class="hljs-number">1</span>][<span class="hljs-string">&quot;avg_top_1&quot;</span>],<br>            reverse=<span class="hljs-literal">True</span>,<br>        ):<br>            report.append(<br>                <span class="hljs-string">f&quot;| <span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;strategy_name&#x27;</span>]&#125;</span> | <span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;chunk_count&#x27;</span>]&#125;</span> | &quot;</span><br>                <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;quality_metrics&#x27;</span>][<span class="hljs-string">&#x27;avg_length&#x27;</span>]:<span class="hljs-number">.0</span>f&#125;</span> | &quot;</span><br>                <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;quality_metrics&#x27;</span>][<span class="hljs-string">&#x27;completeness_score&#x27;</span>]:<span class="hljs-number">.2</span>f&#125;</span> | &quot;</span><br>                <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;avg_top_1&#x27;</span>]:<span class="hljs-number">.4</span>f&#125;</span> | &quot;</span><br>                <span class="hljs-string">f&quot;<span class="hljs-subst">&#123;result[<span class="hljs-string">&#x27;avg_top_3&#x27;</span>]:<span class="hljs-number">.4</span>f&#125;</span> |&quot;</span><br>            )<br><br>        report.append(<span class="hljs-string">&quot;&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;## 推荐&quot;</span>)<br>        report.append(<span class="hljs-string">&quot;&quot;</span>)<br><br>        <span class="hljs-comment"># 找出最佳策略</span><br>        best_strategy = <span class="hljs-built_in">max</span>(<span class="hljs-variable language_">self</span>.results.items(), key=<span class="hljs-keyword">lambda</span> x: x[<span class="hljs-number">1</span>][<span class="hljs-string">&quot;avg_top_1&quot;</span>])<br>        report.append(<span class="hljs-string">f&quot;**最佳检索效果**: <span class="hljs-subst">&#123;best_strategy[<span class="hljs-number">1</span>][<span class="hljs-string">&#x27;strategy_name&#x27;</span>]&#125;</span>&quot;</span>)<br>        report.append(<span class="hljs-string">f&quot;Top-1 相似度：<span class="hljs-subst">&#123;best_strategy[<span class="hljs-number">1</span>][<span class="hljs-string">&#x27;avg_top_1&#x27;</span>]:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br><br>        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;\n&quot;</span>.join(report)<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-4-运行实验"><a href="#5-4-运行实验" class="headerlink" title="5.4 运行实验"></a>5.4 运行实验</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># 完整的可运行示例</span><br><span class="hljs-keyword">from</span> langchain_community.document_loaders <span class="hljs-keyword">import</span> TextLoader<br><span class="hljs-keyword">from</span> langchain.schema <span class="hljs-keyword">import</span> Document<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():<br>    <span class="hljs-string">&quot;&quot;&quot;主函数&quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 1. 准备测试数据</span><br>    <span class="hljs-comment"># 可以用真实文档替换</span><br>    test_documents = [<br>        Document(<br>            page_content=<span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">第一章：人工智能概述</span><br><span class="hljs-string"></span><br><span class="hljs-string">人工智能（Artificial Intelligence，简称 AI）是计算机科学的一个重要分支，</span><br><span class="hljs-string">致力于研究如何使计算机能够模拟、延伸和扩展人类的智能行为。</span><br><span class="hljs-string"></span><br><span class="hljs-string">1.1 发展历程</span><br><span class="hljs-string"></span><br><span class="hljs-string">人工智能的发展可以追溯到 20 世纪 50 年代。1956 年，在达特茅斯会议上，</span><br><span class="hljs-string">&quot;人工智能&quot;这一术语首次被提出。此后，AI 经历了多次起伏：</span><br><span class="hljs-string"></span><br><span class="hljs-string">- 1950s-1970s: 符号主义 AI 的黄金时期</span><br><span class="hljs-string">- 1980s: 专家系统的兴起</span><br><span class="hljs-string">- 1990s-2000s: 统计学习方法的崛起</span><br><span class="hljs-string">- 2010s 至今：深度学习革命</span><br><span class="hljs-string"></span><br><span class="hljs-string">1.2 主要领域</span><br><span class="hljs-string"></span><br><span class="hljs-string">人工智能涵盖多个子领域：</span><br><span class="hljs-string"></span><br><span class="hljs-string">• 机器学习：让计算机从数据中学习</span><br><span class="hljs-string">• 自然语言处理：使计算机理解和生成人类语言</span><br><span class="hljs-string">• 计算机视觉：让计算机&quot;看懂&quot;图像</span><br><span class="hljs-string">• 机器人技术：构建能够感知和行动的智能体</span><br><span class="hljs-string"></span><br><span class="hljs-string">第二章：机器学习基础</span><br><span class="hljs-string"></span><br><span class="hljs-string">机器学习是人工智能的核心技术之一，它通过算法让计算机从数据中学习</span><br><span class="hljs-string">规律，而无需显式编程。</span><br><span class="hljs-string"></span><br><span class="hljs-string">2.1 学习类型</span><br><span class="hljs-string"></span><br><span class="hljs-string">根据学习方式，机器学习可分为：</span><br><span class="hljs-string"></span><br><span class="hljs-string">1. 监督学习：从标注数据中学习映射函数</span><br><span class="hljs-string">   - 分类：预测离散类别</span><br><span class="hljs-string">   - 回归：预测连续值</span><br><span class="hljs-string"></span><br><span class="hljs-string">2. 无监督学习：从未标注数据中发现模式</span><br><span class="hljs-string">   - 聚类：将数据分组</span><br><span class="hljs-string">   - 降维：减少特征维度</span><br><span class="hljs-string"></span><br><span class="hljs-string">3. 强化学习：通过与环境交互学习最优策略</span><br><span class="hljs-string"></span><br><span class="hljs-string">2.2 常见算法</span><br><span class="hljs-string"></span><br><span class="hljs-string">以下是几种经典的机器学习算法：</span><br><span class="hljs-string"></span><br><span class="hljs-string">决策树：通过一系列判断规则进行分类或回归</span><br><span class="hljs-string">支持向量机：寻找最优超平面分隔不同类别</span><br><span class="hljs-string">神经网络：模拟生物神经元的网络结构</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>,<br>            metadata=&#123;<span class="hljs-string">&quot;source&quot;</span>: <span class="hljs-string">&quot;ai_intro.txt&quot;</span>&#125;,<br>        ),<br>        Document(<br>            page_content=<span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">第三章：深度学习</span><br><span class="hljs-string"></span><br><span class="hljs-string">深度学习是机器学习的一个子领域，它使用多层神经网络来学习数据的</span><br><span class="hljs-string">层次化表示。</span><br><span class="hljs-string"></span><br><span class="hljs-string">3.1 神经网络基础</span><br><span class="hljs-string"></span><br><span class="hljs-string">神经网络由大量相互连接的节点（神经元）组成：</span><br><span class="hljs-string"></span><br><span class="hljs-string">• 输入层：接收原始数据</span><br><span class="hljs-string">• 隐藏层：进行特征变换</span><br><span class="hljs-string">• 输出层：产生最终结果</span><br><span class="hljs-string"></span><br><span class="hljs-string">3.2 常见网络结构</span><br><span class="hljs-string"></span><br><span class="hljs-string">卷积神经网络（CNN）：</span><br><span class="hljs-string">- 主要用于图像处理</span><br><span class="hljs-string">- 通过卷积核提取局部特征</span><br><span class="hljs-string">- 具有平移不变性</span><br><span class="hljs-string"></span><br><span class="hljs-string">循环神经网络（RNN）：</span><br><span class="hljs-string">- 适合处理序列数据</span><br><span class="hljs-string">- 具有记忆能力</span><br><span class="hljs-string">- 应用于语言模型、翻译</span><br><span class="hljs-string"></span><br><span class="hljs-string">Transformer：</span><br><span class="hljs-string">- 基于自注意力机制</span><br><span class="hljs-string">- 支持并行计算</span><br><span class="hljs-string">- 当前最主流的架构</span><br><span class="hljs-string"></span><br><span class="hljs-string">3.3 训练技术</span><br><span class="hljs-string"></span><br><span class="hljs-string">深度神经网络的训练需要特殊技术：</span><br><span class="hljs-string"></span><br><span class="hljs-string">反向传播：计算梯度并更新参数</span><br><span class="hljs-string">批量归一化：加速训练并提高稳定性</span><br><span class="hljs-string">Dropout：防止过拟合</span><br><span class="hljs-string">学习率调度：动态调整学习率</span><br><span class="hljs-string"></span><br><span class="hljs-string">第四章：自然语言处理</span><br><span class="hljs-string"></span><br><span class="hljs-string">自然语言处理（NLP）研究如何让计算机理解、生成人类语言。</span><br><span class="hljs-string"></span><br><span class="hljs-string">4.1 核心任务</span><br><span class="hljs-string"></span><br><span class="hljs-string">• 文本分类：判断文本类别</span><br><span class="hljs-string">• 情感分析：识别情感倾向</span><br><span class="hljs-string">• 命名实体识别：识别人名、地名等</span><br><span class="hljs-string">• 机器翻译：自动翻译语言</span><br><span class="hljs-string">• 问答系统：回答问题</span><br><span class="hljs-string"></span><br><span class="hljs-string">4.2 语言模型</span><br><span class="hljs-string"></span><br><span class="hljs-string">语言模型是 NLP 的基础，它预测下一个词的概率：</span><br><span class="hljs-string"></span><br><span class="hljs-string">传统方法：N-gram 模型</span><br><span class="hljs-string">深度学习：RNN-LM、Transformer-LM</span><br><span class="hljs-string">预训练模型：BERT、GPT 系列</span><br><span class="hljs-string"></span><br><span class="hljs-string">4.3 大语言模型</span><br><span class="hljs-string"></span><br><span class="hljs-string">近年来，大规模预训练语言模型取得突破性进展：</span><br><span class="hljs-string"></span><br><span class="hljs-string">GPT 系列：OpenAI 开发的生成式模型</span><br><span class="hljs-string">BERT: Google 开发的双向编码模型</span><br><span class="hljs-string">LLaMA: Meta 开发的开源模型</span><br><span class="hljs-string">ChatGLM: 清华开发的中文模型</span><br><span class="hljs-string">            &quot;&quot;&quot;</span>,<br>            metadata=&#123;<span class="hljs-string">&quot;source&quot;</span>: <span class="hljs-string">&quot;nlp_basics.txt&quot;</span>&#125;,<br>        ),<br>    ]<br><br>    <span class="hljs-comment"># 2. 定义测试查询</span><br>    test_queries = [<br>        <span class="hljs-string">&quot;什么是深度学习？&quot;</span>,<br>        <span class="hljs-string">&quot;机器学习有哪些类型？&quot;</span>,<br>        <span class="hljs-string">&quot;神经网络的结构是怎样的？&quot;</span>,<br>        <span class="hljs-string">&quot;自然语言处理的应用有哪些？&quot;</span>,<br>        <span class="hljs-string">&quot;人工智能的发展历程&quot;</span>,<br>    ]<br><br>    <span class="hljs-comment"># 3. 创建并运行 Benchmark</span><br>    benchmark = ChunkingBenchmark(output_dir=<span class="hljs-string">&quot;benchmark_results&quot;</span>)<br>    results = benchmark.run_benchmark(<br>        documents=test_documents,<br>        test_queries=test_queries,<br>    )<br><br>    <span class="hljs-comment"># 4. 保存结果</span><br>    benchmark.save_results()<br><br>    <span class="hljs-comment"># 5. 生成报告</span><br>    report = benchmark.generate_report()<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n&quot;</span> + report)<br><br>    <span class="hljs-comment"># 6. 保存报告</span><br>    report_path = benchmark.output_dir / <span class="hljs-string">&quot;chunking_report.md&quot;</span><br>    <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(report_path, <span class="hljs-string">&quot;w&quot;</span>, encoding=<span class="hljs-string">&quot;utf-8&quot;</span>) <span class="hljs-keyword">as</span> f:<br>        f.write(report)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n报告已保存：<span class="hljs-subst">&#123;report_path&#125;</span>&quot;</span>)<br><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    main()<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-5-预期输出示例"><a href="#5-5-预期输出示例" class="headerlink" title="5.5 预期输出示例"></a>5.5 预期输出示例</h3><figure class="highlight asciidoc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><code class="hljs asciidoc">============================================================<br>分块策略 Benchmark 实验<br>============================================================<br>文档数量：2<br>查询数量：5<br><br>========================================<br>测试策略：固定 200 字<br>========================================<br>分块数量：28<br>平均块长度：195.3<br>完整性评分：0.65<br>平均 Top-1 相似度：0.7234<br>平均 Top-3 相似度：0.6891<br><br>========================================<br>测试策略：递归 500 字<br>========================================<br>分块数量：12<br>平均块长度：485.2<br>完整性评分：0.89<br>平均 Top-1 相似度：0.7856<br>平均 Top-3 相似度：0.7423<br><br>========================================<br>测试策略：递归 800 字<br>========================================<br>分块数量：8<br>平均块长度：752.1<br>完整性评分：0.92<br>平均 Top-1 相似度：0.7612<br>平均 Top-3 相似度：0.7198<br><br># 分块策略对比报告<br><br>## 结果汇总<br><br>| 策略 | 分块数 | 平均长度 | 完整性 | Top-1 | Top-3 |<br>|------|--------|----------|--------|-------|-------|<br>| 递归 500 字 | 12 | 485 | 0.89 | 0.7856 | 0.7423 |<br>| 递归 800 字 | 8 | 752 | 0.92 | 0.7612 | 0.7198 |<br>| 固定 200 字 | 28 | 195 | 0.65 | 0.7234 | 0.6891 |<br><br>## 推荐<br><br><span class="hljs-strong">**最佳检索效果**</span>: 递归 500 字<br>Top-1 相似度：0.7856<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>本章详细介绍了 RAG 系统中的文本分块策略：</p>
+<ol>
+<li><strong>为什么需要分块</strong>：Token 限制、检索精度、上下文相关性</li>
+<li><strong>常见分块方法</strong>：<ul>
+<li>固定长度分块：简单但不推荐</li>
+<li>递归字符分块：通用推荐</li>
+<li>语义分块：效果好但计算成本高</li>
+<li>特定格式分块：针对 Markdown、代码等</li>
+</ul>
+</li>
+<li><strong>分块大小选择</strong>：根据场景选择 200-1000 字</li>
+<li><strong>重叠策略</strong>：推荐 10-20% 重叠</li>
+<li><strong>效果对比</strong>：通过 Benchmark 选择最佳策略</li>
+</ol>
+<p>下一章将介绍向量化与 Embedding 技术。</p>
+<hr>
+<p><strong>参考资源</strong>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://python.langchain.com/docs/modules/data_connection/document_transformers/">LangChain Text Splitters</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.sbert.net/">Sentence Transformers</a></li>
+<li><a target="_blank" rel="noopener" href="https://docs.llamaindex.ai/en/stable/module_guides/loading/node_parsers/modules/">Chunking Strategies for RAG</a></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/RAG/" class="category-chain-item">RAG</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+        <a href="/tags/LangChain/" class="print-no-link">#LangChain</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>文本分块策略详解</div>
+      <div>https://c-onstantine.github.io/2025/09/07/文本分块策略详解/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年9月7日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>5 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/09/04/RAG-基础概念/">RAG 基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/09/05/环境搭建与工具选型/">环境搭建与工具选型</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a></li><li class="is-current"><span class="kk-series-index">04</span><span class="kk-series-current">文本分块策略详解</span></li><li class=""><span class="kk-series-index">05</span><a href="/2025/09/08/向量化与-Embedding-技术/">向量化与 Embedding 技术</a></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a><time>09-06</time></li><li><a href="/2025/09/05/环境搭建与工具选型/">环境搭建与工具选型</a><time>09-05</time></li><li><a href="/2025/09/08/向量化与-Embedding-技术/">向量化与 Embedding 技术</a><time>09-08</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2025/09/08/%E5%90%91%E9%87%8F%E5%8C%96%E4%B8%8E-Embedding-%E6%8A%80%E6%9C%AF/" title="向量化与 Embedding 技术">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">向量化与 Embedding 技术</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/09/06/%E6%95%B0%E6%8D%AE%E6%94%B6%E9%9B%86%E4%B8%8E%E9%A2%84%E5%A4%84%E7%90%86/" title="数据收集与预处理">
+                        <span class="hidden-mobile">数据收集与预处理</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
