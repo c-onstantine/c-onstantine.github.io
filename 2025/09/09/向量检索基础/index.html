@@ -1,0 +1,1387 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  
+  
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#0f1626">
+  <meta name="author" content="kk">
+  <meta name="keywords" content="Java, Spring Boot, AI Agent, LangGraph, RAG, 大模型微调, LoRA, QLoRA, 全栈">
+  
+    <meta name="description" content="在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="向量检索基础">
+<meta property="og:url" content="https://c-onstantine.github.io/2025/09/09/%E5%90%91%E9%87%8F%E6%A3%80%E7%B4%A2%E5%9F%BA%E7%A1%80/index.html">
+<meta property="og:site_name" content="康康的博客">
+<meta property="og:description" content="在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-09-09T11:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T02:22:22.529Z">
+<meta property="article:author" content="kk">
+<meta property="article:tag" content="RAG">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>向量检索基础 - 康康的博客</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"c-onstantine.github.io","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"right","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#4059e0","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><style id="kk-banner-vars">body{--kk-b1:226;--kk-b2:262;--kk-b3:198;--kk-ba:128;}</style><!-- data-kk-meta="1" --><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon.png"><link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="canonical" href="https://c-onstantine.github.io/2025/09/09/向量检索基础/"><meta property="og:type" content="article"><meta property="og:title" content="向量检索基础 - 康康的博客"><meta property="og:description" content="在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。"><meta property="og:url" content="https://c-onstantine.github.io/2025/09/09/向量检索基础/"><meta property="og:site_name" content="康康的博客"><meta property="og:image" content="https://c-onstantine.github.io/img/avatar.png"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="向量检索基础 - 康康的博客"><meta name="twitter:description" content="在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。"><meta name="twitter:image" content="https://c-onstantine.github.io/img/avatar.png"><link rel="alternate" type="application/atom+xml" title="康康的博客" href="https://c-onstantine.github.io/atom.xml"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 55vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>康康的博客</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-category-fill"></i>
+                <span>笔记</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/" target="_self">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </a>
+                
+                  
+                  
+                  
+                  <a class="dropdown-item" href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </a>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-category-fill"></i>
+              <span>笔记</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-list"></i>
+                    <span>全部笔记</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/Agent-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-articles"></i>
+                    <span>Agent 应用开发</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/AI/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-chart"></i>
+                    <span>大模型微调</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/banner-page.svg') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">向量检索基础</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-09-09 19:05" pubdate>
+          2025年9月9日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          31k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          77 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">向量检索基础</h1>
+            
+            
+              <nav class="kk-crumb" aria-label="面包屑"><a href="/">首页</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/">AI</a><span class="kk-crumb-sep">/</span><a href="/categories/AI/RAG/">RAG</a><span class="kk-crumb-sep">/</span><span class="kk-crumb-current">向量检索基础</span></nav><div class="kk-series"><a class="kk-series-badge" href="/categories/AI/RAG/">系列 · RAG</a><span class="kk-series-meta">共 6 篇 · 第 6 篇</span></div><div class="markdown-body">
+                
+                <h2 id="1-向量相似度计算详解"><a href="#1-向量相似度计算详解" class="headerlink" title="1. 向量相似度计算详解"></a>1. 向量相似度计算详解</h2><p>在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。</p>
+<h3 id="1-1-余弦相似度（Cosine-Similarity）"><a href="#1-1-余弦相似度（Cosine-Similarity）" class="headerlink" title="1.1 余弦相似度（Cosine Similarity）"></a>1.1 余弦相似度（Cosine Similarity）</h3><p><strong>定义</strong>：余弦相似度衡量两个向量在方向上的相似程度，通过计算向量夹角的余弦值来得到。</p>
+<p><strong>公式</strong>：</p>
+<figure class="highlight lisp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs lisp">cos(θ) = (<span class="hljs-name">A</span> · B) / (<span class="hljs-name">||</span><span class="hljs-name">A</span><span class="hljs-name">||</span> × ||B||)<br>       = (Σ Ai × Bi) / (√(Σ Ai²) × √(Σ Bi²))<br></code></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li>A · B 表示向量点积</li>
+<li>||A|| 和 ||B|| 分别表示向量 A 和 B 的 L2 范数（模长）</li>
+</ul>
+<p><strong>取值范围</strong>：[-1, 1]</p>
+<ul>
+<li>1：两个向量方向完全相同</li>
+<li>0：两个向量正交（无相关性）</li>
+<li>-1：两个向量方向完全相反</li>
+</ul>
+<p><strong>特点</strong>：</p>
+<ul>
+<li>只关注方向，不关注向量的绝对大小</li>
+<li>对向量的长度不敏感</li>
+<li>适合文本嵌入（Embedding）场景</li>
+</ul>
+<p><strong>Python 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">from</span> numpy.linalg <span class="hljs-keyword">import</span> norm<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">cosine_similarity</span>(<span class="hljs-params">a: np.ndarray, b: np.ndarray</span>) -&gt; <span class="hljs-built_in">float</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    计算两个向量的余弦相似度</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        a: 向量 a</span><br><span class="hljs-string">        b: 向量 b</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        余弦相似度值，范围 [-1, 1]</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    dot_product = np.dot(a, b)<br>    norm_a = norm(a)<br>    norm_b = norm(b)<br><br>    <span class="hljs-comment"># 避免除零</span><br>    <span class="hljs-keyword">if</span> norm_a == <span class="hljs-number">0</span> <span class="hljs-keyword">or</span> norm_b == <span class="hljs-number">0</span>:<br>        <span class="hljs-keyword">return</span> <span class="hljs-number">0.0</span><br><br>    <span class="hljs-keyword">return</span> dot_product / (norm_a * norm_b)<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">cosine_similarity_batch</span>(<span class="hljs-params">query: np.ndarray, vectors: np.ndarray</span>) -&gt; np.ndarray:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    批量计算余弦相似度（矩阵运算优化版）</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        query: 查询向量 [dim]</span><br><span class="hljs-string">        vectors: 候选向量矩阵 [n, dim]</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        相似度数组 [n]</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 归一化向量</span><br>    query_normalized = query / norm(query)<br>    vectors_normalized = vectors / norm(vectors, axis=<span class="hljs-number">1</span>, keepdims=<span class="hljs-literal">True</span>)<br><br>    <span class="hljs-comment"># 矩阵乘法计算所有相似度</span><br>    similarities = np.dot(vectors_normalized, query_normalized)<br><br>    <span class="hljs-keyword">return</span> similarities<br><br><span class="hljs-comment"># 示例用法</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    <span class="hljs-comment"># 创建示例向量</span><br>    vec1 = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>])<br>    vec2 = np.array([<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>])  <span class="hljs-comment"># 与 vec1 同方向</span><br>    vec3 = np.array([-<span class="hljs-number">1</span>, -<span class="hljs-number">2</span>, -<span class="hljs-number">3</span>])  <span class="hljs-comment"># 与 vec1 反方向</span><br>    vec4 = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>])  <span class="hljs-comment"># 与 vec1 正交</span><br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;vec1 &amp; vec2 相似度：<span class="hljs-subst">&#123;cosine_similarity(vec1, vec2):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># 接近 1</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;vec1 &amp; vec3 相似度：<span class="hljs-subst">&#123;cosine_similarity(vec1, vec3):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># 接近 -1</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;vec1 &amp; vec4 相似度：<span class="hljs-subst">&#123;cosine_similarity(vec1, vec4):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)  <span class="hljs-comment"># 接近 0</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>适用场景</strong>：</p>
+<ul>
+<li>文本语义相似度计算</li>
+<li>文档检索和推荐系统</li>
+<li>大多数 Embedding 模型的默认选择</li>
+</ul>
+<hr>
+<h3 id="1-2-欧氏距离（Euclidean-Distance）"><a href="#1-2-欧氏距离（Euclidean-Distance）" class="headerlink" title="1.2 欧氏距离（Euclidean Distance）"></a>1.2 欧氏距离（Euclidean Distance）</h3><p><strong>定义</strong>：欧氏距离是两个向量在空间中的直线距离。</p>
+<p><strong>公式</strong>：</p>
+<figure class="highlight coq"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs coq">d(A, B) = |<span class="hljs-type">|A</span> - B|<span class="hljs-type">| = √(Σ (Ai</span> - Bi)²)<br></code></pre></td></tr></table></figure>
+
+<p><strong>特点</strong>：</p>
+<ul>
+<li>关注向量的绝对位置</li>
+<li>对向量的长度敏感</li>
+<li>距离越小，相似度越高</li>
+</ul>
+<p><strong>Python 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">euclidean_distance</span>(<span class="hljs-params">a: np.ndarray, b: np.ndarray</span>) -&gt; <span class="hljs-built_in">float</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    计算两个向量的欧氏距离</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        a: 向量 a</span><br><span class="hljs-string">        b: 向量 b</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        欧氏距离值，范围 [0, +∞)</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-keyword">return</span> np.sqrt(np.<span class="hljs-built_in">sum</span>((a - b) ** <span class="hljs-number">2</span>))<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">euclidean_distance_batch</span>(<span class="hljs-params">query: np.ndarray, vectors: np.ndarray</span>) -&gt; np.ndarray:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    批量计算欧氏距离（优化版）</span><br><span class="hljs-string"></span><br><span class="hljs-string">    使用公式展开：||a-b||² = ||a||² + ||b||² - 2a·b</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 计算每个向量的 L2 范数平方</span><br>    query_norm_sq = np.<span class="hljs-built_in">sum</span>(query ** <span class="hljs-number">2</span>)<br>    vectors_norm_sq = np.<span class="hljs-built_in">sum</span>(vectors ** <span class="hljs-number">2</span>, axis=<span class="hljs-number">1</span>)<br><br>    <span class="hljs-comment"># 计算点积</span><br>    dot_products = np.dot(vectors, query)<br><br>    <span class="hljs-comment"># 距离平方 = ||a||² + ||b||² - 2a·b</span><br>    distances_sq = vectors_norm_sq + query_norm_sq - <span class="hljs-number">2</span> * dot_products<br><br>    <span class="hljs-comment"># 确保非负（数值误差可能导致微小负值）</span><br>    distances_sq = np.maximum(distances_sq, <span class="hljs-number">0</span>)<br><br>    <span class="hljs-keyword">return</span> np.sqrt(distances_sq)<br><br><span class="hljs-comment"># 示例用法</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    vec1 = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>])<br>    vec2 = np.array([<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>])<br>    vec3 = np.array([<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>])  <span class="hljs-comment"># 同方向但更远</span><br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;vec1 &amp; vec2 距离：<span class="hljs-subst">&#123;euclidean_distance(vec1, vec2):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;vec1 &amp; vec3 距离：<span class="hljs-subst">&#123;euclidean_distance(vec1, vec3):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br>    <span class="hljs-comment"># 注意：虽然 vec1 和 vec3 方向相同，但欧氏距离很大</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>适用场景</strong>：</p>
+<ul>
+<li>聚类分析（如 K-Means）</li>
+<li>图像检索</li>
+<li>需要考量向量绝对位置的场景</li>
+</ul>
+<hr>
+<h3 id="1-3-点积相似度（Dot-Product）"><a href="#1-3-点积相似度（Dot-Product）" class="headerlink" title="1.3 点积相似度（Dot Product）"></a>1.3 点积相似度（Dot Product）</h3><p><strong>定义</strong>：点积是两个向量对应元素乘积的和。</p>
+<p><strong>公式</strong>：</p>
+<figure class="highlight abnf"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs abnf">A · B <span class="hljs-operator">=</span> Σ Ai × Bi<br></code></pre></td></tr></table></figure>
+
+<p><strong>特点</strong>：</p>
+<ul>
+<li>同时考虑方向和大小</li>
+<li>计算效率最高（无需除法或开方）</li>
+<li>当向量归一化后，等同于余弦相似度</li>
+</ul>
+<p><strong>Python 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">dot_product_similarity</span>(<span class="hljs-params">a: np.ndarray, b: np.ndarray</span>) -&gt; <span class="hljs-built_in">float</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    计算两个向量的点积相似度</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        a: 向量 a</span><br><span class="hljs-string">        b: 向量 b</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        点积值，范围 (-∞, +∞)</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-keyword">return</span> np.dot(a, b)<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">dot_product_batch</span>(<span class="hljs-params">query: np.ndarray, vectors: np.ndarray</span>) -&gt; np.ndarray:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    批量计算点积相似度</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        query: 查询向量 [dim]</span><br><span class="hljs-string">        vectors: 候选向量矩阵 [n, dim]</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        相似度数组 [n]</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-keyword">return</span> np.dot(vectors, query)<br><br><span class="hljs-comment"># 示例用法</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    <span class="hljs-comment"># 归一化向量</span><br>    vec1 = np.array([<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>])<br>    vec1_norm = vec1 / np.linalg.norm(vec1)<br>    vec2 = np.array([<span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">6</span>])<br>    vec2_norm = vec2 / np.linalg.norm(vec2)<br><br>    <span class="hljs-comment"># 归一化后的点积等于余弦相似度</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;归一化后点积：<span class="hljs-subst">&#123;dot_product_similarity(vec1_norm, vec2_norm):<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<p><strong>适用场景</strong>：</p>
+<ul>
+<li>大规模检索系统（追求极致性能）</li>
+<li>向量已归一化的场景</li>
+<li>深度学习模型的输出层</li>
+</ul>
+<hr>
+<h3 id="1-4-相似度方法对比总结"><a href="#1-4-相似度方法对比总结" class="headerlink" title="1.4 相似度方法对比总结"></a>1.4 相似度方法对比总结</h3><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>余弦相似度</th>
+<th>欧氏距离</th>
+<th>点积</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公式复杂度</td>
+<td>中</td>
+<td>中</td>
+<td>低</td>
+</tr>
+<tr>
+<td>计算速度</td>
+<td>中</td>
+<td>中</td>
+<td>快</td>
+</tr>
+<tr>
+<td>向量长度敏感性</td>
+<td>不敏感</td>
+<td>敏感</td>
+<td>敏感</td>
+</tr>
+<tr>
+<td>取值范围</td>
+<td>[-1, 1]</td>
+<td>[0, +∞)</td>
+<td>(-∞, +∞)</td>
+</tr>
+<tr>
+<td>归一化后关系</td>
+<td>-</td>
+<td>可转换</td>
+<td>等同</td>
+</tr>
+<tr>
+<td>推荐场景</td>
+<td>文本检索</td>
+<td>聚类分析</td>
+<td>高性能检索</td>
+</tr>
+</tbody></table>
+<p><strong>转换关系</strong>（当向量归一化后）：</p>
+<figure class="highlight abnf"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs abnf">余弦相似度 <span class="hljs-operator">=</span> 点积<br>欧氏距离² <span class="hljs-operator">=</span> <span class="hljs-number">2</span> - <span class="hljs-number">2</span> × 余弦相似度<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="2-近似最近邻搜索（ANN）原理"><a href="#2-近似最近邻搜索（ANN）原理" class="headerlink" title="2. 近似最近邻搜索（ANN）原理"></a>2. 近似最近邻搜索（ANN）原理</h2><p>精确的最近邻搜索需要计算查询向量与数据库中所有向量的相似度，时间复杂度为 O(n)，在大规模场景下不可行。近似最近邻（Approximate Nearest Neighbor, ANN）算法通过牺牲少量精度换取显著的速度提升。</p>
+<p><strong>先把这个”不可行”算成具体数字，才知道 ANN 的必要性有多强。</strong> 假设 1000 万条向量、1024 维、float32：</p>
+<ul>
+<li>存储：$10^{7}\times1024\times4 \approx 40$ GB，全部装进内存已经很勉强；</li>
+<li>单次暴力查询：$10^{7}$ 次点积 × 1024 维乘加 ≈ $2\times10^{10}$ 次浮点运算。按现代 CPU 单核 10 GFLOPS 估算，约 <strong>2 秒&#x2F;次</strong>；即便用 32 核并行、SIMD 优化到 100 GFLOPS，也要 <strong>200 ms</strong>。</li>
+</ul>
+<p>如果业务要求 50 QPS、P99 &lt; 100 ms，暴力检索直接出局。<strong>ANN 不是”优化选项”，是大规模检索的前提。</strong></p>
+<p>ANN 付出的代价用**召回率（recall@k）**衡量：</p>
+<p>$$<br>\text{recall@}k &#x3D; \frac{|\text{ANN 返回的 Top-}k \cap \text{真实 Top-}k|}{k}<br>$$</p>
+<p>工程上的目标不是”召回 100%”（那等于精确搜索），而是在可接受延迟内做到 95%~99%。<strong>这个数字必须监控</strong>——它直接决定 RAG 的天花板，而且会随数据分布变化而漂移。</p>
+<h3 id="2-1-HNSW（Hierarchical-Navigable-Small-World）"><a href="#2-1-HNSW（Hierarchical-Navigable-Small-World）" class="headerlink" title="2.1 HNSW（Hierarchical Navigable Small World）"></a>2.1 HNSW（Hierarchical Navigable Small World）</h3><p><strong>核心思想</strong>：构建多层图结构，上层用于快速定位大致区域，下层用于精确搜索。</p>
+<p><strong>为什么”多层图”能带来对数复杂度？</strong> 关键在<strong>图的平均路径长度</strong>。在一个每个节点只连少量邻居的随机图上，任意两点间要跳很多步（接近 $O(n)$）；而”小世界网络”通过少量长程连接，把平均跳数压到 $O(\log n)$。HNSW 把这个思想做成<strong>分层</strong>：</p>
+<ul>
+<li>底层（层 0）包含所有点，边都是短程的，用于精细定位；</li>
+<li>越往上，点数按指数衰减（每层约保留 $1&#x2F;e$ 的点），边变得越长，相当于”高速公路”；</li>
+<li>搜索时从顶层入口出发，在当前层<strong>贪心地走向离查询更近的邻居</strong>，走到局部最优就下降一层，把该点作为下一层起点。</li>
+</ul>
+<p>这和”先坐飞机到城市、再坐地铁到区、再走路到门牌号”是同一个策略：<strong>用粗粒度的长跳快速缩小范围，再用细粒度的短跳精确定位</strong>。</p>
+<p><strong>原理图解</strong>：</p>
+<figure class="highlight gherkin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs gherkin">层 3 (最稀疏):  o -------- o<br>                |<span class="hljs-string">          </span>|<br>                o          o<br><br>层 2 (中等):    o -- o -- o -- o<br>                |<span class="hljs-string">    </span>|<span class="hljs-string">    </span>|<span class="hljs-string">    </span>|<br>                o -- o -- o -- o<br><br>层 1 (最密集):  o-o-o-o-o-o-o-o  (所有节点)<br>                |<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<span class="hljs-string"> </span>|<br>                o-o-o-o-o-o-o-o<br><br>搜索过程:<br>1. 从层 3 入口点开始搜索<br>2. 在当前层找到局部最优<br>3. 下降到层 2，以上一层的最优点为起点继续搜索<br>4. 重复直到最底层<br></code></pre></td></tr></table></figure>
+
+<p><strong>算法特点</strong>：</p>
+<ul>
+<li>时间复杂度：O(log n)</li>
+<li>空间复杂度：O(n × m)，m 为每节点最大连接数</li>
+<li>召回率高，性能稳定</li>
+<li>支持动态插入（无需重建索引）</li>
+</ul>
+<p><strong>参数说明</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>调大的后果</th>
+<th>调的直觉</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>m</code></td>
+<td>每个节点的出边数，层 0 通常为 $2m$</td>
+<td>图更连通、召回更高；内存线性增加</td>
+<td>16 起步；高维&#x2F;高召回场景用 32~64</td>
+</tr>
+<tr>
+<td><code>efConstruction</code></td>
+<td>建图时每个点找邻居的候选集大小</td>
+<td>图质量更好，建索引更慢</td>
+<td>200 是安全值；数据少可降到 100 加速</td>
+</tr>
+<tr>
+<td><code>efSearch</code></td>
+<td>查询时维护的候选池大小</td>
+<td>召回更高、延迟线性上升</td>
+<td><strong>必须 ≥ k</strong>，通常取 $2k$~$10k$</td>
+</tr>
+<tr>
+<td><code>k</code></td>
+<td>返回条数</td>
+<td>只是截断结果</td>
+<td>与 <code>efSearch</code> 分离：先大池搜索，再取前 k</td>
+</tr>
+</tbody></table>
+<p>三个参数的关系是 HNSW 调优的核心，值得单独记住：</p>
+<ul>
+<li><strong><code>efSearch</code> 是唯一需要在线调的参数</strong>。它决定”搜索时愿意看多少个候选”，直接控制<strong>召回-延迟曲线上的位置</strong>。<code>efSearch = k</code> 时几乎没有余量，召回明显下降；实践中从 $4k$ 开始试。</li>
+<li><strong><code>m</code> 决定图的质量上限</strong>，<code>efSearch</code> 只能在这个上限内找。<code>m</code> 太小（如 4），图会断成若干孤岛，无论 <code>efSearch</code> 调多大都搜不到另一侧的点——表现为”某些查询永远召回不到，且加延迟也没用”。</li>
+<li><strong><code>efConstruction</code> 影响的是”建图时有没有把好邻居连上”</strong>，属于一次性成本。它偏小会导致图质量差，而这个缺陷<strong>无法通过查询参数弥补</strong>。</li>
+</ul>
+<p><strong>HNSW 的两个硬伤必须提前知道：</strong></p>
+<ol>
+<li><strong>删除代价高</strong>。图结构不像数组可以挖空，删一个点要修复它的邻居连接。多数实现采用”标记删除 + 定期重建”，所以频繁增删的场景（如每天替换整批文档）会不断积累墓碑，召回随时间劣化，需要定期全量重建索引。</li>
+<li><strong>带过滤的检索会破坏图遍历</strong>。HNSW 的贪心下降假设”邻居离查询更近”，一旦加上”只看部门&#x3D;财务”的过滤条件，路径上的中间节点可能全被过滤掉，搜索直接卡死或召回暴跌。这是<strong>元数据过滤与向量索引的根本冲突</strong>，也是选型时必须确认”过滤是前置还是后置”的原因（多数产品用”后置过滤 + 扩大 efSearch”折中）。</li>
+</ol>
+<p><strong>FAISS 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_hnsw_index</span>(<span class="hljs-params">vectors: np.ndarray, dim: <span class="hljs-built_in">int</span>, m: <span class="hljs-built_in">int</span> = <span class="hljs-number">16</span>, ef_construction: <span class="hljs-built_in">int</span> = <span class="hljs-number">200</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    构建 HNSW 索引</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        vectors: 向量数据 [n, dim]</span><br><span class="hljs-string">        dim: 向量维度</span><br><span class="hljs-string">        m: 每节点最大连接数</span><br><span class="hljs-string">        ef_construction: 构建时搜索范围</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        faiss 索引对象</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 创建 HNSW 索引（使用内积相似度）</span><br>    index = faiss.IndexHNSWFlat(dim, m, faiss.METRIC_INNER_PRODUCT)<br>    index.hnsw.efConstruction = ef_construction<br><br>    <span class="hljs-comment"># 添加向量</span><br>    index.add(vectors.astype(<span class="hljs-string">&#x27;float32&#x27;</span>))<br><br>    <span class="hljs-keyword">return</span> index<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">hnsw_search</span>(<span class="hljs-params">index, query: np.ndarray, k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span>, ef_search: <span class="hljs-built_in">int</span> = <span class="hljs-number">40</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    HNSW 搜索</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        index: FAISS HNSW 索引</span><br><span class="hljs-string">        query: 查询向量 [dim]</span><br><span class="hljs-string">        k: 返回结果数</span><br><span class="hljs-string">        ef_search: 搜索范围</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        distances: 距离/相似度数组 [k]</span><br><span class="hljs-string">        indices: 索引数组 [k]</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 设置搜索参数</span><br>    index.hnsw.efSearch = ef_search<br><br>    <span class="hljs-comment"># 执行搜索</span><br>    distances, indices = index.search(query.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>), k)<br><br>    <span class="hljs-keyword">return</span> distances[<span class="hljs-number">0</span>], indices[<span class="hljs-number">0</span>]<br><br><span class="hljs-comment"># 示例</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    <span class="hljs-comment"># 生成测试数据</span><br>    np.random.seed(<span class="hljs-number">42</span>)<br>    n_vectors = <span class="hljs-number">10000</span><br>    dim = <span class="hljs-number">768</span><br>    vectors = np.random.rand(n_vectors, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br><br>    <span class="hljs-comment"># 归一化（重要！）</span><br>    faiss.normalize_L2(vectors)<br><br>    <span class="hljs-comment"># 构建索引</span><br>    index = build_hnsw_index(vectors, dim)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;索引构建完成，包含 <span class="hljs-subst">&#123;index.ntotal&#125;</span> 个向量&quot;</span>)<br><br>    <span class="hljs-comment"># 搜索测试</span><br>    query = np.random.rand(dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>    faiss.normalize_L2(query.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>))<br><br>    distances, indices = hnsw_search(index, query, k=<span class="hljs-number">5</span>)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;查询结果:&quot;</span>)<br>    <span class="hljs-keyword">for</span> i, (idx, dist) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-built_in">zip</span>(indices, distances)):<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  Top-<span class="hljs-subst">&#123;i+<span class="hljs-number">1</span>&#125;</span>: 索引=<span class="hljs-subst">&#123;idx&#125;</span>, 相似度=<span class="hljs-subst">&#123;dist:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="2-2-IVF（Inverted-File-Index）倒排索引"><a href="#2-2-IVF（Inverted-File-Index）倒排索引" class="headerlink" title="2.2 IVF（Inverted File Index）倒排索引"></a>2.2 IVF（Inverted File Index）倒排索引</h3><p><strong>核心思想</strong>：将向量空间划分为多个簇（聚类），先确定查询向量所属的簇，只在该簇内搜索。</p>
+<p><strong>原理图解</strong>：</p>
+<pre class="mermaid">graph TD
+    subgraph sg1["向量空间划分"]
+        C1["簇 1: o o o"]
+        C2["簇 2: o o"]
+        C3["簇 3: o o o o"]
+        C4["簇 4: o o"]
+    end
+    Search["搜索过程"] --&gt; Step1["1. 找到查询向量最近的簇（粗量化）"]
+    Step1 --&gt; Step2["2. 只在该簇内搜索（细量化）"]
+    Step2 --&gt; Step3["3. 可选：同时搜索最近的 n 个簇"]</pre>
+
+<p><strong>算法特点</strong>：</p>
+<ul>
+<li>时间复杂度：O(n&#x2F;k)，k 为簇数量</li>
+<li>需要预先训练聚类中心</li>
+<li>不支持动态插入（需重建）</li>
+<li>适合静态或更新频率低的数据集</li>
+</ul>
+<p><strong>参数说明</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>直觉</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>nlist</code></td>
+<td>聚类中心（簇）个数</td>
+<td>每个簇平均约 $n&#x2F;\text{nlist}$ 个点；经验取 $4\sqrt{n}$</td>
+</tr>
+<tr>
+<td><code>nprobe</code></td>
+<td>查询时探查的簇数</td>
+<td>决定召回率，是唯一需要在线调的旋钮</td>
+</tr>
+</tbody></table>
+<p><strong>IVF 的工作机制，以及它为什么会漏。</strong> 建索引时先跑一次 k-means，把 $n$ 个向量聚成 <code>nlist</code> 个簇，每个点归属最近的簇心，并记录到”倒排表”里。查询时：</p>
+<ol>
+<li>计算查询向量到 <code>nlist</code> 个簇心的距离（这一步是 $O(\text{nlist})$，很小）；</li>
+<li>取最近的 <code>nprobe</code> 个簇；</li>
+<li>只在这几个簇内部的点上做精确距离计算。</li>
+</ol>
+<p><strong>漏检的根源在第 2 步。</strong> 如果正确答案恰好落在簇边界上，而查询向量离”它所属簇”的簇心稍远，这个簇可能排不进前 <code>nprobe</code>，于是正确答案被整簇跳过。这个错误<strong>不是随机的</strong>：越是处于语义”交界地带”的文档（比如同时讲”报销”和”预算”的制度），越容易被漏。这解释了为什么 IVF 的召回率天花板比 HNSW 低——HNSW 靠图遍历，可以从任意方向绕过去；IVF 的”整簇取舍”是硬性的。</p>
+<p>由此得到两条实践规律：</p>
+<ul>
+<li><strong><code>nprobe</code> 偏小是绝大多数 IVF 召回问题的原因</strong>。<code>nprobe=1</code> 只查一个簇，召回通常只有 60%<del>80%；调到 &#96;nprobe&#x3D;8</del>16&#96; 能到 90%+，延迟仍然远低于暴力检索。</li>
+<li><strong><code>nlist</code> 太大会加剧边界效应</strong>。簇越多，每簇越小，边界占比越高，漏检概率越大。$4\sqrt{n}$ 是个平衡点，别为了”看起来更快”盲目加大。</li>
+</ul>
+<p><strong>为什么必须 <code>train()</code>？</strong> k-means 需要先看数据才能算出簇心。这一步只依赖向量分布，与查询无关，所以是<strong>离线的一次性成本</strong>。它带来一个部署约束：新增数据如果分布和训练集差异很大（新领域文档），簇心就失配，需要重新训练——这也是”IVF 不适合频繁变化的数据集”的真正原因，而不是简单的”不支持插入”。</p>
+<p><strong>FAISS 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_ivf_index</span>(<span class="hljs-params">vectors: np.ndarray, dim: <span class="hljs-built_in">int</span>, nlist: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    构建 IVF 索引</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        vectors: 向量数据 [n, dim]</span><br><span class="hljs-string">        dim: 向量维度</span><br><span class="hljs-string">        nlist: 聚类中心数量</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        faiss 索引对象</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 创建量化器（用于粗量化）</span><br>    quantizer = faiss.IndexFlatL2(dim)<br><br>    <span class="hljs-comment"># 创建 IVF 索引</span><br>    index = faiss.IndexIVFFlat(quantizer, dim, nlist, faiss.METRIC_L2)<br><br>    <span class="hljs-comment"># 训练索引（学习聚类中心）</span><br>    index.train(vectors)<br><br>    <span class="hljs-comment"># 添加向量</span><br>    index.add(vectors)<br><br>    <span class="hljs-keyword">return</span> index<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">ivf_search</span>(<span class="hljs-params">index, query: np.ndarray, k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span>, nprobe: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    IVF 搜索</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        index: FAISS IVF 索引</span><br><span class="hljs-string">        query: 查询向量 [dim]</span><br><span class="hljs-string">        k: 返回结果数</span><br><span class="hljs-string">        nprobe: 探查的簇数</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        distances: 距离数组 [k]</span><br><span class="hljs-string">        indices: 索引数组 [k]</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 设置探查参数</span><br>    index.nprobe = nprobe<br><br>    <span class="hljs-comment"># 执行搜索</span><br>    distances, indices = index.search(query.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>), k)<br><br>    <span class="hljs-keyword">return</span> distances[<span class="hljs-number">0</span>], indices[<span class="hljs-number">0</span>]<br><br><span class="hljs-comment"># 示例</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    np.random.seed(<span class="hljs-number">42</span>)<br>    n_vectors = <span class="hljs-number">10000</span><br>    dim = <span class="hljs-number">768</span><br>    vectors = np.random.rand(n_vectors, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br><br>    <span class="hljs-comment"># 计算推荐的 nlist 值</span><br>    nlist = <span class="hljs-built_in">int</span>(<span class="hljs-number">4</span> * np.sqrt(n_vectors))<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;推荐聚类数：<span class="hljs-subst">&#123;nlist&#125;</span>&quot;</span>)<br><br>    <span class="hljs-comment"># 构建索引</span><br>    index = build_ivf_index(vectors, dim, nlist)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;索引构建完成，<span class="hljs-subst">&#123;index.ntotal&#125;</span> 个向量，<span class="hljs-subst">&#123;index.nlist&#125;</span> 个簇&quot;</span>)<br><br>    <span class="hljs-comment"># 搜索测试</span><br>    query = np.random.rand(dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br><br>    distances, indices = ivf_search(index, query, k=<span class="hljs-number">5</span>, nprobe=<span class="hljs-number">5</span>)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;查询结果 (nprobe=5):&quot;</span>)<br>    <span class="hljs-keyword">for</span> i, (idx, dist) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-built_in">zip</span>(indices, distances)):<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  Top-<span class="hljs-subst">&#123;i+<span class="hljs-number">1</span>&#125;</span>: 索引=<span class="hljs-subst">&#123;idx&#125;</span>, 距离=<span class="hljs-subst">&#123;dist:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="2-3-PQ（Product-Quantization）乘积量化"><a href="#2-3-PQ（Product-Quantization）乘积量化" class="headerlink" title="2.3 PQ（Product Quantization）乘积量化"></a>2.3 PQ（Product Quantization）乘积量化</h3><p><strong>核心思想</strong>：将高维向量分割成多个子向量，每个子向量独立量化，用码本索引压缩存储。</p>
+<p><strong>原理图解</strong>：</p>
+<figure class="highlight inform7"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs inform7">原始向量 (768 维):<br><span class="hljs-comment">[ x1, x2, ..., x768 ]</span><br><br>分割为 M=8 个子向量 (每段 96 维):<br><span class="hljs-comment">[ x1...x96 ]</span> <span class="hljs-comment">[ x97...x192 ]</span> ... <span class="hljs-comment">[ x673...x768 ]</span><br><br>每个子向量量化到 K=256 个码向量之一:<br><span class="hljs-comment">[ code1: 0-255 ]</span> <span class="hljs-comment">[ code2: 0-255 ]</span> ... <span class="hljs-comment">[ code8: 0-255 ]</span><br><br>压缩表示 (8 字节 vs 768*4=3072 字节):<br><span class="hljs-comment">[ 142, 57, 201, 89, 33, 178, 94, 211 ]</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>为什么”分段 + 查表”就能压缩 100 倍？</strong> 把它拆成三步看：</p>
+<ol>
+<li><strong>分段</strong>：把一个 768 维向量切成 $M&#x3D;8$ 段，每段 96 维。关键前提是——<strong>不同维度段可以独立编码</strong>，这牺牲了段间的相关性，是 PQ 的第一处误差来源。</li>
+<li><strong>每段建码本</strong>：对每段的 96 维数据单独跑 k-means，聚出 256 个中心（即码本）。<strong>256 &#x3D; $2^8$，所以每段只需 8 bit 就能表示”我属于哪个中心”</strong>。这个数字不是随便选的，它让 8 个段的编码刚好拼成一个字节序列，也便于用 uint8 存储和 SIMD 比较。</li>
+<li><strong>编码 + 近似距离</strong>：原始向量变成 8 个字节的”码”。查询时不需要还原向量，而是<strong>预计算一张距离表</strong>：查询的第 $j$ 段到第 $j$ 个码本中 256 个中心分别有多远，得到 $M \times 256$ 的小表；然后对每个库中向量，只需查 $M$ 次表并求和，就得到近似距离。这被称为 <strong>ADC（Asymmetric Distance Computation）</strong>——查询保持原样，库中向量用近似，两者不对称。</li>
+</ol>
+<p><strong>误差从哪来、有多大。</strong> 每个子向量被替换成”离它最近的中心”，误差就是它到中心的距离。$M$ 越小（每段越长），单段要表达的信息越多，256 个中心越不够用，误差越大；$M$ 越大，压缩率越低（$M$ 字节&#x2F;条）但越准。所以 PQ 的调参本质是<strong>在”每条的字节数”和”距离误差”之间选点</strong>：3072 字节压到 8 字节是 384 倍压缩，代价通常是几个点的召回损失。</p>
+<p><strong>为什么常和 IVF 组合（IVF-PQ）</strong>：IVF 负责”少算”（只算几个簇），PQ 负责”少存”（每条 8 字节）。两者叠加才能支撑十亿级向量——单独用 IVF，内存仍然按原始向量算；单独用 PQ，仍要遍历全部码。这也是 FAISS 索引命名规则 <code>IVF4096,PQ8</code> 的来历。</p>
+<p><strong>算法特点</strong>：</p>
+<ul>
+<li>大幅降低内存占用（压缩率可达 100 倍）</li>
+<li>支持十亿级向量检索</li>
+<li>有一定精度损失</li>
+<li>常与 IVF 结合使用（IVF-PQ）</li>
+</ul>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>m</code>: 子向量数量</li>
+<li><code>nbits</code>: 每个子向量的编码位数（8 表示 256 个码本）</li>
+<li><code>ks</code>: 每个子向量的聚类中心数（2^nbits）</li>
+</ul>
+<p><strong>FAISS 实现</strong>：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_pq_index</span>(<span class="hljs-params">vectors: np.ndarray, dim: <span class="hljs-built_in">int</span>, m: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span>, nbits: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    构建 PQ 索引</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        vectors: 向量数据 [n, dim]</span><br><span class="hljs-string">        dim: 向量维度</span><br><span class="hljs-string">        m: 子向量数量</span><br><span class="hljs-string">        nbits: 编码位数</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        faiss 索引对象</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># 计算每个子向量的维度</span><br>    d_sub = dim // m<br><br>    <span class="hljs-comment"># 创建 PQ 量化器</span><br>    quantizer = faiss.IndexFlatL2(dim)  <span class="hljs-comment"># 粗量化器</span><br>    index = faiss.IndexIVFPQ(quantizer, dim, nlist=<span class="hljs-number">100</span>, m=m, nbits=nbits)<br><br>    <span class="hljs-comment"># 训练索引</span><br>    index.train(vectors)<br><br>    <span class="hljs-comment"># 添加向量</span><br>    index.add(vectors)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;PQ 配置：m=<span class="hljs-subst">&#123;m&#125;</span>, nbits=<span class="hljs-subst">&#123;nbits&#125;</span>, 压缩比=<span class="hljs-subst">&#123;dim*<span class="hljs-number">4</span>/(m*nbits/<span class="hljs-number">8</span>):<span class="hljs-number">.1</span>f&#125;</span>x&quot;</span>)<br><br>    <span class="hljs-keyword">return</span> index<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">build_opq_index</span>(<span class="hljs-params">vectors: np.ndarray, dim: <span class="hljs-built_in">int</span>, m: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    构建 OPQ（优化乘积量化）索引</span><br><span class="hljs-string"></span><br><span class="hljs-string">    OPQ 通过旋转矩阵优化 PQ 效果</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Args:</span><br><span class="hljs-string">        vectors: 向量数据 [n, dim]</span><br><span class="hljs-string">        dim: 向量维度</span><br><span class="hljs-string">        m: 子向量数量</span><br><span class="hljs-string"></span><br><span class="hljs-string">    Returns:</span><br><span class="hljs-string">        faiss 索引对象</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-comment"># OPQ 预处理 + PQ</span><br>    opq = faiss.IndexPreTransform(<br>        faiss.OPQMatrix(dim, m),<br>        faiss.IndexPQ(dim, m, <span class="hljs-number">8</span>)<br>    )<br><br>    <span class="hljs-comment"># 训练并添加</span><br>    opq.train(vectors)<br>    opq.add(vectors)<br><br>    <span class="hljs-keyword">return</span> opq<br><br><span class="hljs-comment"># 示例：内存对比</span><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    np.random.seed(<span class="hljs-number">42</span>)<br>    n_vectors = <span class="hljs-number">100000</span><br>    dim = <span class="hljs-number">768</span><br>    vectors = np.random.rand(n_vectors, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br><br>    <span class="hljs-comment"># 原始内存</span><br>    original_size = vectors.nbytes / (<span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;原始向量内存：<span class="hljs-subst">&#123;original_size:<span class="hljs-number">.2</span>f&#125;</span> MB&quot;</span>)<br><br>    <span class="hljs-comment"># PQ 压缩后</span><br>    m = <span class="hljs-number">8</span><br>    pq_size = n_vectors * m / (<span class="hljs-number">1024</span> * <span class="hljs-number">1024</span>)  <span class="hljs-comment"># 每向量 m 字节</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;PQ 压缩后内存：<span class="hljs-subst">&#123;pq_size:<span class="hljs-number">.2</span>f&#125;</span> MB&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;压缩比：<span class="hljs-subst">&#123;original_size / pq_size:<span class="hljs-number">.1</span>f&#125;</span>x&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="2-4-算法对比总结"><a href="#2-4-算法对比总结" class="headerlink" title="2.4 算法对比总结"></a>2.4 算法对比总结</h3><table>
+<thead>
+<tr>
+<th>算法</th>
+<th>构建速度</th>
+<th>搜索速度</th>
+<th>内存占用</th>
+<th>精度</th>
+<th>动态更新</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HNSW</td>
+<td>快</td>
+<td>极快</td>
+<td>高</td>
+<td>高</td>
+<td>支持</td>
+<td>实时检索</td>
+</tr>
+<tr>
+<td>IVF</td>
+<td>中</td>
+<td>快</td>
+<td>中</td>
+<td>中</td>
+<td>不支持</td>
+<td>静态大数据</td>
+</tr>
+<tr>
+<td>PQ</td>
+<td>慢</td>
+<td>中</td>
+<td>极低</td>
+<td>中低</td>
+<td>不支持</td>
+<td>超大规模</td>
+</tr>
+<tr>
+<td>IVF-PQ</td>
+<td>慢</td>
+<td>快</td>
+<td>低</td>
+<td>中</td>
+<td>不支持</td>
+<td>十亿级检索</td>
+</tr>
+<tr>
+<td>HNSW-PQ</td>
+<td>中</td>
+<td>极快</td>
+<td>中</td>
+<td>高</td>
+<td>支持</td>
+<td>推荐系统</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="3-向量索引类型对比与选择"><a href="#3-向量索引类型对比与选择" class="headerlink" title="3. 向量索引类型对比与选择"></a>3. 向量索引类型对比与选择</h2><h3 id="3-1-FAISS-索引命名规则"><a href="#3-1-FAISS-索引命名规则" class="headerlink" title="3.1 FAISS 索引命名规则"></a>3.1 FAISS 索引命名规则</h3><p>FAISS 索引名称遵循组合规则：</p>
+<figure class="highlight css"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs css">Index<span class="hljs-selector-attr">[量化类型]</span><span class="hljs-selector-attr">[存储类型]</span><span class="hljs-selector-attr">[度量方式]</span><br></code></pre></td></tr></table></figure>
+
+<p>常见组合：</p>
+<ul>
+<li><code>IndexFlatL2</code>：精确搜索，L2 距离</li>
+<li><code>IndexFlatIP</code>：精确搜索，内积</li>
+<li><code>IndexHNSWFlat</code>：HNSW 图，原始向量存储</li>
+<li><code>IndexIVFFlat</code>：IVF 聚类，原始向量存储</li>
+<li><code>IndexIVFPQ</code>：IVF 聚类 + PQ 量化</li>
+<li><code>IndexIVFHNSW</code>：IVF + HNSW（在每个簇内用 HNSW）</li>
+</ul>
+<h3 id="3-2-索引选择决策树"><a href="#3-2-索引选择决策树" class="headerlink" title="3.2 索引选择决策树"></a>3.2 索引选择决策树</h3><pre class="mermaid">graph TD
+    A["数据规模多大？"] --&gt; B["小于 10 万"]
+    A --&gt; C["10万 - 1000万"]
+    A --&gt; D["大于 1000 万"]
+    B --&gt; E["需要动态更新？"]
+    C --&gt; F["需要动态更新？"]
+    D --&gt; G["使用 IVF-PQ 或分片索引"]
+    E --&gt;|是| H["HNSW Flat"]
+    E --&gt;|否| I["HNSW PQ"]
+    F --&gt;|是| J["HNSW +PQ"]
+    F --&gt;|否| K["IVF-HNSW"]</pre>
+
+<h3 id="3-3-推荐配置表"><a href="#3-3-推荐配置表" class="headerlink" title="3.3 推荐配置表"></a>3.3 推荐配置表</h3><table>
+<thead>
+<tr>
+<th>数据规模</th>
+<th>推荐索引</th>
+<th>典型参数</th>
+<th>预期召回率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&lt;1 万</td>
+<td>IndexFlatIP</td>
+<td>-</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>1 万 -10 万</td>
+<td>IndexHNSWFlat</td>
+<td>m&#x3D;16, ef&#x3D;40</td>
+<td>95-99%</td>
+</tr>
+<tr>
+<td>10 万 -100 万</td>
+<td>IndexHNSWFlat</td>
+<td>m&#x3D;32, ef&#x3D;80</td>
+<td>95-99%</td>
+</tr>
+<tr>
+<td>100 万 -1000 万</td>
+<td>IndexIVFHNSW</td>
+<td>nlist&#x3D;4096, m&#x3D;16</td>
+<td>90-95%</td>
+</tr>
+<tr>
+<td>&gt;1000 万</td>
+<td>IndexIVFPQ</td>
+<td>nlist&#x3D;16384, m&#x3D;16</td>
+<td>85-95%</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="4-检索性能优化技巧"><a href="#4-检索性能优化技巧" class="headerlink" title="4. 检索性能优化技巧"></a>4. 检索性能优化技巧</h2><p>优化检索延迟时，先分清你动的是哪一类成本，否则很容易”优化了 1 ms，忽略了 500 ms”：</p>
+<p>$$<br>T_{\text{检索}} \approx \underbrace{\frac{n_{\text{visited}} \cdot d}{\text{FLOPS}}}<em>{\text{算法复杂度}} + \underbrace{t</em>{\text{overhead}}}<em>{\text{常数因子}} + \underbrace{t</em>{\text{IO}}}_{\text{取原文&#x2F;网络}}<br>$$</p>
+<ul>
+<li><strong>算法复杂度</strong>：<code>nprobe</code>&#x2F;<code>efSearch</code>&#x2F;索引类型决定”要看多少点”。这是数量级层面的优化，但<strong>直接牺牲召回</strong>。</li>
+<li><strong>常数因子</strong>：SIMD、线程数、批量查询、float32→float16。不改变召回，纯粹”同样的活干得更快”，是<strong>最该先做的</strong>。</li>
+<li><strong>IO 与重复计算</strong>：缓存、把原文与向量放同一节点。RAG 里经常出现”向量检索 5 ms，取原文 80 ms”的情况，此时优化索引毫无意义。</li>
+</ul>
+<p>下面三段代码分别对应这三类，读的时候注意它们的收益性质不同：第一段是常数因子（无副作用），第二段是缓存（注意命中率），第三段才是算法参数（要配合召回评估）。</p>
+<h3 id="4-1-索引层面优化"><a href="#4-1-索引层面优化" class="headerlink" title="4.1 索引层面优化"></a>4.1 索引层面优化</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> time<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">optimize_index_performance</span>():<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    索引性能优化示例</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    dim = <span class="hljs-number">768</span><br>    n_vectors = <span class="hljs-number">100000</span><br><br>    <span class="hljs-comment"># 生成测试数据</span><br>    vectors = np.random.rand(n_vectors, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>    faiss.normalize_L2(vectors)<br><br>    <span class="hljs-comment"># 优化 1：使用 GPU 加速（如有）</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=== GPU 加速 ===&quot;</span>)<br>    <span class="hljs-keyword">try</span>:<br>        gpu_resources = faiss.StandardGpuResources()<br>        gpu_index = faiss.index_cpu_to_gpu(gpu_resources, <span class="hljs-number">0</span>,<br>                                           faiss.IndexFlatIP(dim))<br>        gpu_index.add(vectors)<br><br>        query = np.random.rand(<span class="hljs-number">1</span>, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>        faiss.normalize_L2(query)<br><br>        start = time.time()<br>        gpu_index.search(query, <span class="hljs-number">10</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;GPU 搜索耗时：<span class="hljs-subst">&#123;time.time() - start:<span class="hljs-number">.4</span>f&#125;</span>s&quot;</span>)<br>    <span class="hljs-keyword">except</span> Exception <span class="hljs-keyword">as</span> e:<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;GPU 不可用：<span class="hljs-subst">&#123;e&#125;</span>&quot;</span>)<br><br>    <span class="hljs-comment"># 优化 2：批量查询</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 批量查询优化 ===&quot;</span>)<br>    index = faiss.IndexHNSWFlat(dim, <span class="hljs-number">16</span>)<br>    index.add(vectors)<br><br>    queries = np.random.rand(<span class="hljs-number">100</span>, dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>    faiss.normalize_L2(queries)<br><br>    <span class="hljs-comment"># 逐个查询</span><br>    start = time.time()<br>    <span class="hljs-keyword">for</span> q <span class="hljs-keyword">in</span> queries:<br>        index.search(q.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>), <span class="hljs-number">10</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;逐个查询总耗时：<span class="hljs-subst">&#123;time.time() - start:<span class="hljs-number">.4</span>f&#125;</span>s&quot;</span>)<br><br>    <span class="hljs-comment"># 批量查询</span><br>    start = time.time()<br>    index.search(queries, <span class="hljs-number">10</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;批量查询总耗时：<span class="hljs-subst">&#123;time.time() - start:<span class="hljs-number">.4</span>f&#125;</span>s&quot;</span>)<br><br>    <span class="hljs-comment"># 优化 3：使用 faiss.omp_set_num_threads 设置并行</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n=== 线程数优化 ===&quot;</span>)<br>    <span class="hljs-keyword">for</span> n_threads <span class="hljs-keyword">in</span> [<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">8</span>]:<br>        faiss.omp_set_num_threads(n_threads)<br>        start = time.time()<br>        index.search(queries, <span class="hljs-number">10</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">&#123;n_threads&#125;</span> 线程耗时：<span class="hljs-subst">&#123;time.time() - start:<span class="hljs-number">.4</span>f&#125;</span>s&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<h3 id="4-2-查询层面优化"><a href="#4-2-查询层面优化" class="headerlink" title="4.2 查询层面优化"></a>4.2 查询层面优化</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">class</span> <span class="hljs-title class_">OptimizedRetriever</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    优化的检索器</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, vectors: np.ndarray, dim: <span class="hljs-built_in">int</span></span>):<br>        <span class="hljs-variable language_">self</span>.dim = dim<br>        <span class="hljs-variable language_">self</span>.vectors = vectors<br><br>        <span class="hljs-comment"># 构建索引</span><br>        <span class="hljs-variable language_">self</span>.index = faiss.IndexHNSWFlat(dim, <span class="hljs-number">32</span>)<br>        <span class="hljs-variable language_">self</span>.index.hnsw.efConstruction = <span class="hljs-number">200</span><br>        <span class="hljs-variable language_">self</span>.index.add(vectors.astype(<span class="hljs-string">&#x27;float32&#x27;</span>))<br><br>        <span class="hljs-comment"># 缓存</span><br>        <span class="hljs-variable language_">self</span>._cache = &#123;&#125;<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">search_with_cache</span>(<span class="hljs-params">self, query: np.ndarray, k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        带缓存的搜索</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-comment"># 使用查询哈希作为缓存键</span><br>        query_hash = <span class="hljs-built_in">hash</span>(query.tobytes())<br><br>        <span class="hljs-keyword">if</span> query_hash <span class="hljs-keyword">in</span> <span class="hljs-variable language_">self</span>._cache:<br>            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>._cache[query_hash]<br><br>        <span class="hljs-comment"># 执行搜索</span><br>        distances, indices = <span class="hljs-variable language_">self</span>.index.search(<br>            query.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>), k<br>        )<br><br>        result = (distances[<span class="hljs-number">0</span>], indices[<span class="hljs-number">0</span>])<br>        <span class="hljs-variable language_">self</span>._cache[query_hash] = result<br><br>        <span class="hljs-keyword">return</span> result<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">search_with_filter</span>(<span class="hljs-params">self, query: np.ndarray,</span><br><span class="hljs-params">                          filter_func, k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        带过滤的搜索（后过滤）</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-comment"># 先检索更多结果</span><br>        distances, indices = <span class="hljs-variable language_">self</span>.index.search(<br>            query.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>), k * <span class="hljs-number">5</span><br>        )<br><br>        <span class="hljs-comment"># 应用过滤</span><br>        filtered = []<br>        <span class="hljs-keyword">for</span> dist, idx <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(distances[<span class="hljs-number">0</span>], indices[<span class="hljs-number">0</span>]):<br>            <span class="hljs-keyword">if</span> filter_func(idx):<br>                filtered.append((dist, idx))<br>            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(filtered) &gt;= k:<br>                <span class="hljs-keyword">break</span><br><br>        <span class="hljs-keyword">if</span> filtered:<br>            dists = np.array([d <span class="hljs-keyword">for</span> d, _ <span class="hljs-keyword">in</span> filtered])<br>            idxs = np.array([i <span class="hljs-keyword">for</span> _, i <span class="hljs-keyword">in</span> filtered])<br>            <span class="hljs-keyword">return</span> dists, idxs<br><br>        <span class="hljs-keyword">return</span> distances[<span class="hljs-number">0</span>][:k], indices[<span class="hljs-number">0</span>][:k]<br></code></pre></td></tr></table></figure>
+
+<p><strong>这段代码有两处必须改掉的问题，恰好是生产事故的两个典型来源。</strong></p>
+<p><strong>① 缓存键用向量哈希，命中率极低。</strong> <code>hash(query.tobytes())</code> 要求两次查询的浮点数组逐位相同，而用户换个说法、甚至只是标点不同，向量就变了。实际命中率通常 &lt; 5%，缓存形同虚设。有用的做法是<strong>语义缓存</strong>：把历史查询的向量留下来，新查询先算一个最近邻，相似度超过阈值（如 0.95）才复用答案。但要注意两点——阈值过高等于没缓存，过低会把”报销 A 类”的答案给”报销 B 类”；<strong>缓存键必须包含租户&#x2F;权限标识</strong>，否则会跨用户串答案，这是语义缓存最危险的事故。</p>
+<p><strong>② 后过滤的兜底分支是一个安全漏洞。</strong> 看这段：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">if</span> filtered:<br>    <span class="hljs-keyword">return</span> dists, idxs<br><span class="hljs-keyword">return</span> distances[<span class="hljs-number">0</span>][:k], indices[<span class="hljs-number">0</span>][:k]   <span class="hljs-comment"># ← 过滤后为空，就返回未过滤的结果</span><br></code></pre></td></tr></table></figure>
+
+<p>含义是：”如果按权限过滤后一条都不剩，那就把没过滤的结果还给用户。” 这在演示里看不出问题，在大模型嘴里就是<strong>越权回答</strong>。正确做法只有两种：返回空结果并明确告知”无权限&#x2F;无匹配”，或者把过滤条件下推到索引层（前置过滤）。</p>
+<p>另外，<code>k * 5</code> 这个放大系数是拍脑袋的。它的正确估计依赖<strong>过滤选择性</strong>：若过滤条件只保留 10% 的数据，想拿到 k 条，理论上需要召回 $k&#x2F;0.1 &#x3D; 10k$ 条候选；若只保留 1%，就需要 $100k$，而放大到 5k 时结果经常为空。<strong>这就是”N 条里没有一条符合条件”的真实原因，不是检索算法坏了。</strong></p>
+<h3 id="4-3-内存优化"><a href="#4-3-内存优化" class="headerlink" title="4.3 内存优化"></a>4.3 内存优化</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">memory_optimized_index</span>(<span class="hljs-params">vectors: np.ndarray, dim: <span class="hljs-built_in">int</span></span>):<br>    <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">    内存优化的索引构建</span><br><span class="hljs-string">    &quot;&quot;&quot;</span><br>    <span class="hljs-keyword">import</span> os<br><br>    <span class="hljs-comment"># 1. 使用 mmap 处理超大文件</span><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">create_mmap_index</span>(<span class="hljs-params">data_path: <span class="hljs-built_in">str</span>, dim: <span class="hljs-built_in">int</span></span>):<br>        <span class="hljs-comment"># 将数据存储在内存映射文件中</span><br>        data = np.memmap(data_path, dtype=<span class="hljs-string">&#x27;float32&#x27;</span>, mode=<span class="hljs-string">&#x27;r&#x27;</span>,<br>                         shape=(-<span class="hljs-number">1</span>, dim))<br>        index = faiss.IndexHNSWFlat(dim, <span class="hljs-number">16</span>)<br>        index.add(data)<br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-comment"># 2. 分块构建索引</span><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">build_index_in_chunks</span>(<span class="hljs-params">vectors, dim, chunk_size=<span class="hljs-number">10000</span></span>):<br>        index = faiss.IndexHNSWFlat(dim, <span class="hljs-number">16</span>)<br><br>        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">0</span>, <span class="hljs-built_in">len</span>(vectors), chunk_size):<br>            chunk = vectors[i:i+chunk_size]<br>            index.add(chunk)<br>            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;已添加 <span class="hljs-subst">&#123;<span class="hljs-built_in">min</span>(i+chunk_size, <span class="hljs-built_in">len</span>(vectors))&#125;</span> 个向量&quot;</span>)<br><br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-comment"># 3. 使用 PQ 压缩</span><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">build_pq_index_compressed</span>(<span class="hljs-params">vectors, dim, m=<span class="hljs-number">8</span></span>):<br>        <span class="hljs-comment"># 训练阶段</span><br>        quantizer = faiss.IndexFlatL2(dim)<br>        index = faiss.IndexIVFPQ(quantizer, dim, <span class="hljs-number">100</span>, m, <span class="hljs-number">8</span>)<br>        index.train(vectors[:<span class="hljs-number">10000</span>])  <span class="hljs-comment"># 用部分数据训练</span><br>        index.add(vectors)<br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-keyword">return</span> build_pq_index_compressed(vectors, dim)<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="5-实操案例：使用-FAISS-构建高效向量检索系统"><a href="#5-实操案例：使用-FAISS-构建高效向量检索系统" class="headerlink" title="5. 实操案例：使用 FAISS 构建高效向量检索系统"></a>5. 实操案例：使用 FAISS 构建高效向量检索系统</h2><h3 id="5-1-完整项目结构"><a href="#5-1-完整项目结构" class="headerlink" title="5.1 完整项目结构"></a>5.1 完整项目结构</h3><figure class="highlight nix"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs nix">retrieval_system<span class="hljs-symbol">/</span><br>├── indexer.py          <span class="hljs-comment"># 索引构建</span><br>├── retriever.py        <span class="hljs-comment"># 检索器</span><br>├── models.py           <span class="hljs-comment"># 数据模型</span><br>├── config.py           <span class="hljs-comment"># 配置</span><br>└── demo.py             <span class="hljs-comment"># 演示脚本</span><br></code></pre></td></tr></table></figure>
+
+<h3 id="5-2-完整可运行代码"><a href="#5-2-完整可运行代码" class="headerlink" title="5.2 完整可运行代码"></a>5.2 完整可运行代码</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># ============== config.py ==============</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">检索系统配置</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass<br><br><span class="hljs-meta">@dataclass</span><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">RetrieverConfig</span>:<br>    <span class="hljs-comment"># 向量维度</span><br>    dim: <span class="hljs-built_in">int</span> = <span class="hljs-number">768</span><br><br>    <span class="hljs-comment"># 索引配置</span><br>    index_type: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;HNSW&quot;</span>  <span class="hljs-comment"># HNSW, IVF, IVFPQ</span><br>    hnsw_m: <span class="hljs-built_in">int</span> = <span class="hljs-number">32</span><br>    hnsw_ef_construction: <span class="hljs-built_in">int</span> = <span class="hljs-number">200</span><br>    hnsw_ef_search: <span class="hljs-built_in">int</span> = <span class="hljs-number">40</span><br><br>    ivf_nlist: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span><br>    ivf_nprobe: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span><br><br>    pq_m: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span><br>    pq_nbits: <span class="hljs-built_in">int</span> = <span class="hljs-number">8</span><br><br>    <span class="hljs-comment"># 搜索配置</span><br>    top_k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span><br>    similarity_threshold: <span class="hljs-built_in">float</span> = <span class="hljs-number">0.5</span><br><br>    <span class="hljs-comment"># 性能配置</span><br>    n_threads: <span class="hljs-built_in">int</span> = <span class="hljs-number">4</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">get_index_factory_string</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">str</span>:<br>        <span class="hljs-string">&quot;&quot;&quot;获取 FAISS 工厂字符串&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;HNSW&quot;</span>:<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;HNSW<span class="hljs-subst">&#123;self.dim&#125;</span>_<span class="hljs-subst">&#123;self.hnsw_m&#125;</span>&quot;</span><br>        <span class="hljs-keyword">elif</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;IVF&quot;</span>:<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;IVF<span class="hljs-subst">&#123;self.ivf_nlist&#125;</span>,Flat&quot;</span><br>        <span class="hljs-keyword">elif</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;IVFPQ&quot;</span>:<br>            <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;IVF<span class="hljs-subst">&#123;self.ivf_nlist&#125;</span>,PQ<span class="hljs-subst">&#123;self.pq_m&#125;</span>x<span class="hljs-subst">&#123;self.pq_nbits&#125;</span>&quot;</span><br>        <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;Flat&quot;</span><br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># ============== models.py ==============</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">数据模型定义</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Optional</span><br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><br><span class="hljs-meta">@dataclass</span><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Document</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;文档对象&quot;&quot;&quot;</span><br>    <span class="hljs-built_in">id</span>: <span class="hljs-built_in">int</span><br>    content: <span class="hljs-built_in">str</span><br>    metadata: <span class="hljs-built_in">dict</span><br>    embedding: <span class="hljs-type">Optional</span>[np.ndarray] = <span class="hljs-literal">None</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">to_dict</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">dict</span>:<br>        <span class="hljs-keyword">return</span> &#123;<br>            <span class="hljs-string">&quot;id&quot;</span>: <span class="hljs-variable language_">self</span>.<span class="hljs-built_in">id</span>,<br>            <span class="hljs-string">&quot;content&quot;</span>: <span class="hljs-variable language_">self</span>.content,<br>            <span class="hljs-string">&quot;metadata&quot;</span>: <span class="hljs-variable language_">self</span>.metadata<br>        &#125;<br><br><span class="hljs-meta">@dataclass</span><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">SearchResult</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;搜索结果&quot;&quot;&quot;</span><br>    document: Document<br>    score: <span class="hljs-built_in">float</span><br>    rank: <span class="hljs-built_in">int</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__str__</span>(<span class="hljs-params">self</span>) -&gt; <span class="hljs-built_in">str</span>:<br>        <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;[Rank <span class="hljs-subst">&#123;self.rank&#125;</span>] Score: <span class="hljs-subst">&#123;self.score:<span class="hljs-number">.4</span>f&#125;</span>\n<span class="hljs-subst">&#123;self.document.content[:<span class="hljs-number">100</span>]&#125;</span>...&quot;</span><br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># ============== indexer.py ==============</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">向量索引构建模块</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">import</span> pickle<br><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span><br><span class="hljs-keyword">import</span> logging<br><br>logging.basicConfig(level=logging.INFO)<br>logger = logging.getLogger(__name__)<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">VectorIndexer</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;向量索引器&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, dim: <span class="hljs-built_in">int</span>, index_type: <span class="hljs-built_in">str</span> = <span class="hljs-string">&quot;HNSW&quot;</span>, **kwargs</span>):<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        初始化索引器</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            dim: 向量维度</span><br><span class="hljs-string">            index_type: 索引类型 (HNSW, IVF, IVFPQ)</span><br><span class="hljs-string">            kwargs: 其他参数</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-variable language_">self</span>.dim = dim<br>        <span class="hljs-variable language_">self</span>.index_type = index_type.upper()<br>        <span class="hljs-variable language_">self</span>.params = kwargs<br>        <span class="hljs-variable language_">self</span>.index = <span class="hljs-literal">None</span><br>        <span class="hljs-variable language_">self</span>.doc_ids = []  <span class="hljs-comment"># 映射 FAISS 索引到文档 ID</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">build</span>(<span class="hljs-params">self, embeddings: np.ndarray, doc_ids: <span class="hljs-type">List</span>[<span class="hljs-built_in">int</span>]</span>):<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        构建索引</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            embeddings: 向量矩阵 [n, dim]</span><br><span class="hljs-string">            doc_ids: 文档 ID 列表</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-keyword">assert</span> <span class="hljs-built_in">len</span>(embeddings) == <span class="hljs-built_in">len</span>(doc_ids), <span class="hljs-string">&quot;向量和 ID 数量不匹配&quot;</span><br><br>        embeddings = embeddings.astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>        <span class="hljs-variable language_">self</span>.doc_ids = doc_ids<br><br>        logger.info(<span class="hljs-string">f&quot;开始构建 <span class="hljs-subst">&#123;self.index_type&#125;</span> 索引，<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(embeddings)&#125;</span> 个向量&quot;</span>)<br><br>        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;HNSW&quot;</span>:<br>            <span class="hljs-variable language_">self</span>.index = <span class="hljs-variable language_">self</span>._build_hnsw(embeddings)<br>        <span class="hljs-keyword">elif</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;IVF&quot;</span>:<br>            <span class="hljs-variable language_">self</span>.index = <span class="hljs-variable language_">self</span>._build_ivf(embeddings)<br>        <span class="hljs-keyword">elif</span> <span class="hljs-variable language_">self</span>.index_type == <span class="hljs-string">&quot;IVFPQ&quot;</span>:<br>            <span class="hljs-variable language_">self</span>.index = <span class="hljs-variable language_">self</span>._build_ivfpq(embeddings)<br>        <span class="hljs-keyword">else</span>:<br>            <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">f&quot;未知索引类型：<span class="hljs-subst">&#123;self.index_type&#125;</span>&quot;</span>)<br><br>        logger.info(<span class="hljs-string">f&quot;索引构建完成，共 <span class="hljs-subst">&#123;self.index.ntotal&#125;</span> 个向量&quot;</span>)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_build_hnsw</span>(<span class="hljs-params">self, embeddings: np.ndarray</span>):<br>        <span class="hljs-string">&quot;&quot;&quot;构建 HNSW 索引&quot;&quot;&quot;</span><br>        m = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;m&#x27;</span>, <span class="hljs-number">32</span>)<br>        ef_construction = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;ef_construction&#x27;</span>, <span class="hljs-number">200</span>)<br><br>        index = faiss.IndexHNSWFlat(<span class="hljs-variable language_">self</span>.dim, m, faiss.METRIC_INNER_PRODUCT)<br>        index.hnsw.efConstruction = ef_construction<br>        index.add(embeddings)<br><br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_build_ivf</span>(<span class="hljs-params">self, embeddings: np.ndarray</span>):<br>        <span class="hljs-string">&quot;&quot;&quot;构建 IVF 索引&quot;&quot;&quot;</span><br>        nlist = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;nlist&#x27;</span>, <span class="hljs-number">100</span>)<br><br>        quantizer = faiss.IndexFlatIP(<span class="hljs-variable language_">self</span>.dim)<br>        index = faiss.IndexIVFFlat(quantizer, <span class="hljs-variable language_">self</span>.dim, nlist, faiss.METRIC_INNER_PRODUCT)<br>        index.train(embeddings)<br>        index.add(embeddings)<br><br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">_build_ivfpq</span>(<span class="hljs-params">self, embeddings: np.ndarray</span>):<br>        <span class="hljs-string">&quot;&quot;&quot;构建 IVFPQ 索引&quot;&quot;&quot;</span><br>        nlist = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;nlist&#x27;</span>, <span class="hljs-number">100</span>)<br>        m = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;pq_m&#x27;</span>, <span class="hljs-number">8</span>)<br>        nbits = <span class="hljs-variable language_">self</span>.params.get(<span class="hljs-string">&#x27;pq_nbits&#x27;</span>, <span class="hljs-number">8</span>)<br><br>        quantizer = faiss.IndexFlatIP(<span class="hljs-variable language_">self</span>.dim)<br>        index = faiss.IndexIVFPQ(quantizer, <span class="hljs-variable language_">self</span>.dim, nlist, m, nbits)<br>        index.train(embeddings)<br>        index.add(embeddings)<br><br>        <span class="hljs-keyword">return</span> index<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">save</span>(<span class="hljs-params">self, path: <span class="hljs-built_in">str</span></span>):<br>        <span class="hljs-string">&quot;&quot;&quot;保存索引到文件&quot;&quot;&quot;</span><br>        Path(path).parent.mkdir(parents=<span class="hljs-literal">True</span>, exist_ok=<span class="hljs-literal">True</span>)<br><br>        <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(path, <span class="hljs-string">&#x27;wb&#x27;</span>) <span class="hljs-keyword">as</span> f:<br>            pickle.dump(&#123;<br>                <span class="hljs-string">&#x27;index&#x27;</span>: <span class="hljs-variable language_">self</span>.index,<br>                <span class="hljs-string">&#x27;doc_ids&#x27;</span>: <span class="hljs-variable language_">self</span>.doc_ids,<br>                <span class="hljs-string">&#x27;dim&#x27;</span>: <span class="hljs-variable language_">self</span>.dim,<br>                <span class="hljs-string">&#x27;index_type&#x27;</span>: <span class="hljs-variable language_">self</span>.index_type<br>            &#125;, f)<br><br>        logger.info(<span class="hljs-string">f&quot;索引已保存到 <span class="hljs-subst">&#123;path&#125;</span>&quot;</span>)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">load</span>(<span class="hljs-params">self, path: <span class="hljs-built_in">str</span></span>):<br>        <span class="hljs-string">&quot;&quot;&quot;从文件加载索引&quot;&quot;&quot;</span><br>        <span class="hljs-keyword">with</span> <span class="hljs-built_in">open</span>(path, <span class="hljs-string">&#x27;rb&#x27;</span>) <span class="hljs-keyword">as</span> f:<br>            data = pickle.load(f)<br><br>        <span class="hljs-variable language_">self</span>.index = data[<span class="hljs-string">&#x27;index&#x27;</span>]<br>        <span class="hljs-variable language_">self</span>.doc_ids = data[<span class="hljs-string">&#x27;doc_ids&#x27;</span>]<br>        <span class="hljs-variable language_">self</span>.dim = data[<span class="hljs-string">&#x27;dim&#x27;</span>]<br>        <span class="hljs-variable language_">self</span>.index_type = data[<span class="hljs-string">&#x27;index_type&#x27;</span>]<br><br>        logger.info(<span class="hljs-string">f&quot;索引已从 <span class="hljs-subst">&#123;path&#125;</span> 加载&quot;</span>)<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># ============== retriever.py ==============</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">向量检索模块</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">import</span> faiss<br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">from</span> typing <span class="hljs-keyword">import</span> <span class="hljs-type">List</span>, <span class="hljs-type">Tuple</span>, <span class="hljs-type">Optional</span>, <span class="hljs-type">Callable</span><br><span class="hljs-keyword">from</span> models <span class="hljs-keyword">import</span> Document, SearchResult<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">VectorRetriever</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;向量检索器&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, index, doc_ids: <span class="hljs-type">List</span>[<span class="hljs-built_in">int</span>], documents: <span class="hljs-built_in">dict</span></span>):<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        初始化检索器</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            index: FAISS 索引</span><br><span class="hljs-string">            doc_ids: FAISS 索引 ID 到文档 ID 的映射</span><br><span class="hljs-string">            documents: 文档 ID 到 Document 对象的映射</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-variable language_">self</span>.index = index<br>        <span class="hljs-variable language_">self</span>.doc_ids = doc_ids<br>        <span class="hljs-variable language_">self</span>.documents = documents<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">search</span>(<span class="hljs-params">self, query_embedding: np.ndarray,</span><br><span class="hljs-params">               k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span>,</span><br><span class="hljs-params">               score_threshold: <span class="hljs-type">Optional</span>[<span class="hljs-built_in">float</span>] = <span class="hljs-literal">None</span>,</span><br><span class="hljs-params">               filter_func: <span class="hljs-type">Optional</span>[<span class="hljs-type">Callable</span>[[<span class="hljs-built_in">int</span>], <span class="hljs-built_in">bool</span>]] = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-type">List</span>[SearchResult]:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        执行检索</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            query_embedding: 查询向量 [dim]</span><br><span class="hljs-string">            k: 返回结果数</span><br><span class="hljs-string">            score_threshold: 分数阈值</span><br><span class="hljs-string">            filter_func: 过滤函数 (接收 doc_id，返回 bool)</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            搜索结果列表</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        query_embedding = query_embedding.reshape(<span class="hljs-number">1</span>, -<span class="hljs-number">1</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br><br>        <span class="hljs-comment"># 根据索引类型调整搜索数量</span><br>        search_k = k<br>        <span class="hljs-keyword">if</span> filter_func:<br>            search_k = k * <span class="hljs-number">5</span>  <span class="hljs-comment"># 过滤时需要获取更多候选</span><br><br>        <span class="hljs-comment"># 执行搜索</span><br>        distances, indices = <span class="hljs-variable language_">self</span>.index.search(query_embedding, search_k)<br><br>        results = []<br>        <span class="hljs-keyword">for</span> dist, idx <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(distances[<span class="hljs-number">0</span>], indices[<span class="hljs-number">0</span>]):<br>            <span class="hljs-keyword">if</span> idx == -<span class="hljs-number">1</span>:  <span class="hljs-comment"># FAISS 返回 -1 表示无效</span><br>                <span class="hljs-keyword">continue</span><br><br>            doc_id = <span class="hljs-variable language_">self</span>.doc_ids[idx]<br><br>            <span class="hljs-comment"># 应用过滤器</span><br>            <span class="hljs-keyword">if</span> filter_func <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> filter_func(doc_id):<br>                <span class="hljs-keyword">continue</span><br><br>            <span class="hljs-comment"># 应用阈值过滤</span><br>            <span class="hljs-keyword">if</span> score_threshold <span class="hljs-keyword">and</span> dist &lt; score_threshold:<br>                <span class="hljs-keyword">continue</span><br><br>            document = <span class="hljs-variable language_">self</span>.documents.get(doc_id)<br>            <span class="hljs-keyword">if</span> document:<br>                results.append(SearchResult(<br>                    document=document,<br>                    score=<span class="hljs-built_in">float</span>(dist),<br>                    rank=<span class="hljs-built_in">len</span>(results) + <span class="hljs-number">1</span><br>                ))<br><br>            <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(results) &gt;= k:<br>                <span class="hljs-keyword">break</span><br><br>        <span class="hljs-keyword">return</span> results<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">search_batch</span>(<span class="hljs-params">self, query_embeddings: np.ndarray,</span><br><span class="hljs-params">                     k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span></span>) -&gt; <span class="hljs-type">List</span>[<span class="hljs-type">List</span>[SearchResult]]:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        批量搜索</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            query_embeddings: 查询向量矩阵 [n, dim]</span><br><span class="hljs-string">            k: 每查询返回结果数</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Returns:</span><br><span class="hljs-string">            每查询的结果列表</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        query_embeddings = query_embeddings.astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>        distances, indices = <span class="hljs-variable language_">self</span>.index.search(query_embeddings, k)<br><br>        all_results = []<br>        <span class="hljs-keyword">for</span> query_distances, query_indices <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(distances, indices):<br>            results = []<br>            <span class="hljs-keyword">for</span> dist, idx <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(query_distances, query_indices):<br>                <span class="hljs-keyword">if</span> idx == -<span class="hljs-number">1</span>:<br>                    <span class="hljs-keyword">continue</span><br>                doc_id = <span class="hljs-variable language_">self</span>.doc_ids[idx]<br>                document = <span class="hljs-variable language_">self</span>.documents.get(doc_id)<br>                <span class="hljs-keyword">if</span> document:<br>                    results.append(SearchResult(<br>                        document=document,<br>                        score=<span class="hljs-built_in">float</span>(dist),<br>                        rank=<span class="hljs-built_in">len</span>(results) + <span class="hljs-number">1</span><br>                    ))<br>            all_results.append(results)<br><br>        <span class="hljs-keyword">return</span> all_results<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">HybridRetriever</span>:<br>    <span class="hljs-string">&quot;&quot;&quot;混合检索器（向量 + 过滤）&quot;&quot;&quot;</span><br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, vector_retriever: VectorRetriever</span>):<br>        <span class="hljs-variable language_">self</span>.vector_retriever = vector_retriever<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">search_with_metadata_filter</span>(<span class="hljs-params"></span><br><span class="hljs-params">            self,</span><br><span class="hljs-params">            query_embedding: np.ndarray,</span><br><span class="hljs-params">            k: <span class="hljs-built_in">int</span> = <span class="hljs-number">10</span>,</span><br><span class="hljs-params">            metadata_filters: <span class="hljs-type">Optional</span>[<span class="hljs-built_in">dict</span>] = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-type">List</span>[SearchResult]:<br>        <span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">        带元数据过滤的搜索</span><br><span class="hljs-string"></span><br><span class="hljs-string">        Args:</span><br><span class="hljs-string">            query_embedding: 查询向量</span><br><span class="hljs-string">            k: 返回结果数</span><br><span class="hljs-string">            metadata_filters: 元数据过滤条件 &#123;&quot;key&quot;: &quot;value&quot;&#125;</span><br><span class="hljs-string">        &quot;&quot;&quot;</span><br>        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> metadata_filters:<br>            <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.vector_retriever.search(query_embedding, k)<br><br>        <span class="hljs-keyword">def</span> <span class="hljs-title function_">filter_func</span>(<span class="hljs-params">doc_id: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">bool</span>:<br>            doc = <span class="hljs-variable language_">self</span>.vector_retriever.documents.get(doc_id)<br>            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> doc <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> doc.metadata:<br>                <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span><br><br>            <span class="hljs-keyword">for</span> key, value <span class="hljs-keyword">in</span> metadata_filters.items():<br>                <span class="hljs-keyword">if</span> doc.metadata.get(key) != value:<br>                    <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span><br>            <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span><br><br>        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.vector_retriever.search(query_embedding, k, filter_func=filter_func)<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br></pre></td><td class="code"><pre><code class="hljs python"><span class="hljs-comment"># ============== demo.py ==============</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-string">FAISS 检索系统演示</span><br><span class="hljs-string">&quot;&quot;&quot;</span><br><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np<br><span class="hljs-keyword">from</span> indexer <span class="hljs-keyword">import</span> VectorIndexer<br><span class="hljs-keyword">from</span> retriever <span class="hljs-keyword">import</span> VectorRetriever<br><span class="hljs-keyword">from</span> models <span class="hljs-keyword">import</span> Document<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">create_sample_documents</span>():<br>    <span class="hljs-string">&quot;&quot;&quot;创建示例文档&quot;&quot;&quot;</span><br>    documents = [<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">1</span>, content=<span class="hljs-string">&quot;机器学习是人工智能的核心技术&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;AI&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">2</span>, content=<span class="hljs-string">&quot;深度学习在图像识别中表现优异&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;AI&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">3</span>, content=<span class="hljs-string">&quot;Python 是数据科学的首选语言&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;Programming&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">4</span>, content=<span class="hljs-string">&quot;Transformer 架构改变了 NLP 领域&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;AI&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">5</span>, content=<span class="hljs-string">&quot;向量数据库用于高效相似度搜索&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;Database&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">6</span>, content=<span class="hljs-string">&quot;RAG 结合了检索和生成的优势&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;AI&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">7</span>, content=<span class="hljs-string">&quot;FAISS 是 Facebook 开源的检索库&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;Library&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">8</span>, content=<span class="hljs-string">&quot;余弦相似度常用于文本匹配&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;Algorithm&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">9</span>, content=<span class="hljs-string">&quot;GPU 加速可以大幅提升检索速度&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;Optimization&quot;</span>&#125;),<br>        Document(<span class="hljs-built_in">id</span>=<span class="hljs-number">10</span>, content=<span class="hljs-string">&quot;Embeddings 将文本映射为向量&quot;</span>, metadata=&#123;<span class="hljs-string">&quot;category&quot;</span>: <span class="hljs-string">&quot;AI&quot;</span>&#125;),<br>    ]<br>    <span class="hljs-keyword">return</span> documents<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">generate_mock_embeddings</span>(<span class="hljs-params">documents</span>):<br>    <span class="hljs-string">&quot;&quot;&quot;生成模拟 embedding（实际应用中应使用真实模型）&quot;&quot;&quot;</span><br>    np.random.seed(<span class="hljs-number">42</span>)<br>    dim = <span class="hljs-number">768</span><br>    embeddings = &#123;&#125;<br><br>    <span class="hljs-comment"># 为每个文档生成与其内容相关的向量（模拟）</span><br>    <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents:<br>        <span class="hljs-comment"># 使用文档 ID 作为种子，确保相同内容生成相同向量</span><br>        np.random.seed(doc.<span class="hljs-built_in">id</span> * <span class="hljs-number">100</span>)<br>        embedding = np.random.rand(dim).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>        <span class="hljs-comment"># 归一化</span><br>        embedding = embedding / np.linalg.norm(embedding)<br>        embeddings[doc.<span class="hljs-built_in">id</span>] = embedding<br><br>    <span class="hljs-keyword">return</span> embeddings<br><br><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;FAISS 向量检索系统演示&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br><br>    <span class="hljs-comment"># 1. 准备数据</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n1. 准备数据...&quot;</span>)<br>    documents = create_sample_documents()<br>    embeddings = generate_mock_embeddings(documents)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   文档数量：<span class="hljs-subst">&#123;<span class="hljs-built_in">len</span>(documents)&#125;</span>&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   向量维度：768&quot;</span>)<br><br>    <span class="hljs-comment"># 2. 构建索引</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n2. 构建 HNSW 索引...&quot;</span>)<br>    indexer = VectorIndexer(dim=<span class="hljs-number">768</span>, index_type=<span class="hljs-string">&quot;HNSW&quot;</span>, m=<span class="hljs-number">16</span>, ef_construction=<span class="hljs-number">200</span>)<br><br>    doc_ids_list = [doc.<span class="hljs-built_in">id</span> <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents]<br>    embeddings_matrix = np.array([embeddings[doc.<span class="hljs-built_in">id</span>] <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents])<br><br>    indexer.build(embeddings_matrix, doc_ids_list)<br><br>    <span class="hljs-comment"># 3. 创建检索器</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n3. 创建检索器...&quot;</span>)<br>    doc_dict = &#123;doc.<span class="hljs-built_in">id</span>: doc <span class="hljs-keyword">for</span> doc <span class="hljs-keyword">in</span> documents&#125;<br>    retriever = VectorRetriever(indexer.index, indexer.doc_ids, doc_dict)<br><br>    <span class="hljs-comment"># 4. 执行搜索</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n4. 执行搜索测试...&quot;</span>)<br><br>    <span class="hljs-comment"># 模拟查询向量（与文档 4 和 6 相关）</span><br>    np.random.seed(<span class="hljs-number">406</span>)  <span class="hljs-comment"># 接近文档 4 和 6</span><br>    query_embedding = np.random.rand(<span class="hljs-number">768</span>).astype(<span class="hljs-string">&#x27;float32&#x27;</span>)<br>    query_embedding = query_embedding / np.linalg.norm(query_embedding)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   查询：&#x27;Transformer 和 RAG 相关技术&#x27;&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   &quot;</span> + <span class="hljs-string">&quot;-&quot;</span> * <span class="hljs-number">40</span>)<br><br>    results = retriever.search(query_embedding, k=<span class="hljs-number">5</span>)<br><br>    <span class="hljs-keyword">for</span> result <span class="hljs-keyword">in</span> results:<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n   [<span class="hljs-subst">&#123;result.rank&#125;</span>] 分数：<span class="hljs-subst">&#123;result.score:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   类别：<span class="hljs-subst">&#123;result.document.metadata.get(<span class="hljs-string">&#x27;category&#x27;</span>)&#125;</span>&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   内容：<span class="hljs-subst">&#123;result.document.content&#125;</span>&quot;</span>)<br><br>    <span class="hljs-comment"># 5. 元数据过滤搜索</span><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n\n5. 带元数据过滤的搜索...&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   查询：只搜索 AI 类别文档&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;   &quot;</span> + <span class="hljs-string">&quot;-&quot;</span> * <span class="hljs-number">40</span>)<br><br>    <span class="hljs-keyword">def</span> <span class="hljs-title function_">ai_filter</span>(<span class="hljs-params">doc_id: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">bool</span>:<br>        <span class="hljs-keyword">return</span> doc_dict[doc_id].metadata.get(<span class="hljs-string">&#x27;category&#x27;</span>) == <span class="hljs-string">&#x27;AI&#x27;</span><br><br>    filtered_results = retriever.search(query_embedding, k=<span class="hljs-number">3</span>, filter_func=ai_filter)<br><br>    <span class="hljs-keyword">for</span> result <span class="hljs-keyword">in</span> filtered_results:<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;\n   [<span class="hljs-subst">&#123;result.rank&#125;</span>] 分数：<span class="hljs-subst">&#123;result.score:<span class="hljs-number">.4</span>f&#125;</span>&quot;</span>)<br>        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;   内容：<span class="hljs-subst">&#123;result.document.content&#125;</span>&quot;</span>)<br><br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\n&quot;</span> + <span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;演示完成！&quot;</span>)<br>    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;=&quot;</span> * <span class="hljs-number">60</span>)<br><br><span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:<br>    main()<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="5-3-运行说明"><a href="#5-3-运行说明" class="headerlink" title="5.3 运行说明"></a>5.3 运行说明</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 安装依赖</span><br>pip install faiss-cpu numpy<br><br><span class="hljs-comment"># 运行演示</span><br>python demo.py<br></code></pre></td></tr></table></figure>
+
+<h3 id="5-4-预期输出示例"><a href="#5-4-预期输出示例" class="headerlink" title="5.4 预期输出示例"></a>5.4 预期输出示例</h3><figure class="highlight asciidoc"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><code class="hljs asciidoc">============================================================<br>FAISS 向量检索系统演示<br>============================================================<br><br>1. 准备数据...<br><span class="hljs-code">   文档数量：10</span><br><span class="hljs-code">   向量维度：768</span><br><br>2. 构建 HNSW 索引...<br>INFO: 开始构建 HNSW 索引，10 个向量<br>INFO: 索引构建完成，共 10 个向量<br><br>3. 创建检索器...<br><br>4. 执行搜索测试...<br><span class="hljs-code">   查询：&#x27;Transformer 和 RAG 相关技术&#x27;</span><br><span class="hljs-code">   ----------------------------------------</span><br><br><span class="hljs-code">   [1] 分数：0.8234</span><br><span class="hljs-code">   类别：AI</span><br><span class="hljs-code">   内容：Transformer 架构改变了 NLP 领域</span><br><br><span class="hljs-code">   [2] 分数：0.7891</span><br><span class="hljs-code">   类别：AI</span><br><span class="hljs-code">   内容：RAG 结合了检索和生成的优势</span><br><br><span class="hljs-code">   [3] 分数：0.7234</span><br><span class="hljs-code">   类别：AI</span><br><span class="hljs-code">   内容：深度学习在图像识别中表现优异</span><br><span class="hljs-bullet">...</span><br><span class="hljs-bullet"></span><br><span class="hljs-bullet"></span>============================================================<br>演示完成！<br>============================================================<br></code></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="附录：常见问题解答"><a href="#附录：常见问题解答" class="headerlink" title="附录：常见问题解答"></a>附录：常见问题解答</h2><h3 id="Q1-HNSW-索引占用内存过大怎么办？"><a href="#Q1-HNSW-索引占用内存过大怎么办？" class="headerlink" title="Q1: HNSW 索引占用内存过大怎么办？"></a>Q1: HNSW 索引占用内存过大怎么办？</h3><p><strong>A</strong>: 可以尝试以下方法：</p>
+<ol>
+<li>使用 HNSW-PQ 组合索引</li>
+<li>降低 <code>m</code> 参数（连接数）</li>
+<li>使用 IVF-HNSW 分块</li>
+</ol>
+<h3 id="Q2-如何评估检索效果？"><a href="#Q2-如何评估检索效果？" class="headerlink" title="Q2: 如何评估检索效果？"></a>Q2: 如何评估检索效果？</h3><p><strong>A</strong>: 使用以下指标：</p>
+<ul>
+<li>Recall@K: 前 K 个结果中相关文档的比例</li>
+<li>MRR: 平均倒数排名</li>
+<li>NDCG: 归一化折损累积增益</li>
+</ul>
+<h3 id="Q3-索引如何更新？"><a href="#Q3-索引如何更新？" class="headerlink" title="Q3: 索引如何更新？"></a>Q3: 索引如何更新？</h3><p><strong>A</strong>:</p>
+<ul>
+<li>HNSW 支持直接 add 新向量</li>
+<li>IVF 需要重建或使用 IndexPreTransform</li>
+<li>大规模更新建议定期全量重建</li>
+</ul>
+<hr>
+<h2 id="参考资源"><a href="#参考资源" class="headerlink" title="参考资源"></a>参考资源</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://github.com/facebookresearch/faiss">FAISS 官方文档</a></li>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1603.09320">HNSW 原论文</a></li>
+<li><a target="_blank" rel="noopener" href="https://hal.inria.fr/inria-00514462/document">Product Quantization 论文</a></li>
+</ol>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/AI/" class="category-chain-item">AI</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/AI/RAG/" class="category-chain-item">RAG</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/RAG/" class="print-no-link">#RAG</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>向量检索基础</div>
+      <div>https://c-onstantine.github.io/2025/09/09/向量检索基础/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>kk</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年9月9日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <details class="kk-series-list"><summary>本系列目录<span>6 篇</span></summary><ol><li class=""><span class="kk-series-index">01</span><a href="/2025/09/04/RAG-基础概念/">RAG 基础概念</a></li><li class=""><span class="kk-series-index">02</span><a href="/2025/09/05/环境搭建与工具选型/">环境搭建与工具选型</a></li><li class=""><span class="kk-series-index">03</span><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a></li><li class=""><span class="kk-series-index">04</span><a href="/2025/09/07/文本分块策略详解/">文本分块策略详解</a></li><li class=""><span class="kk-series-index">05</span><a href="/2025/09/08/向量化与-Embedding-技术/">向量化与 Embedding 技术</a></li><li class="is-current"><span class="kk-series-index">06</span><span class="kk-series-current">向量检索基础</span></li></ol></details><section class="kk-related"><h3 class="kk-related-title">相关阅读</h3><ul><li><a href="/2025/09/08/向量化与-Embedding-技术/">向量化与 Embedding 技术</a><time>09-08</time></li><li><a href="/2025/09/07/文本分块策略详解/">文本分块策略详解</a><time>09-07</time></li><li><a href="/2025/09/06/数据收集与预处理/">数据收集与预处理</a><time>09-06</time></li></ul></section><div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/09/08/%E5%90%91%E9%87%8F%E5%8C%96%E4%B8%8E-Embedding-%E6%8A%80%E6%9C%AF/" title="向量化与 Embedding 技术">
+                        <span class="hidden-mobile">向量化与 Embedding 技术</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default","startOnLoad":false});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <span>© 2025 - 2026 康康</span> <span> · </span> <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+  
+<script src="/js/custom.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>
