@@ -5,9 +5,9 @@
 <link href="https://c-onstantine.github.io/atom.xml" rel="self"/>
 <link href="https://c-onstantine.github.io/"/>
 <id>https://c-onstantine.github.io/</id>
-<updated>2026-12-31T02:24:46.074Z</updated>
+<updated>2026-12-31T02:54:56.669Z</updated>
 <author><name>kk</name></author>
-<entry><title>向量检索基础</title><link href="https://c-onstantine.github.io/2025/09/09/向量检索基础/"/><id>https://c-onstantine.github.io/2025/09/09/向量检索基础/</id><published>2025-09-09T11:05:00.000Z</published><updated>2026-12-31T02:24:46.074Z</updated><summary type="html"><![CDATA[在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。]]></summary><content type="html"><![CDATA[<h2 id="1-向量相似度计算详解"><a href="#1-向量相似度计算详解" class="headerlink" title="1. 向量相似度计算详解"></a>1. 向量相似度计算详解</h2><p>在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。</p>
+<entry><title>向量检索基础</title><link href="https://c-onstantine.github.io/2025/09/09/vector-search-basics/"/><id>https://c-onstantine.github.io/2025/09/09/vector-search-basics/</id><published>2025-09-09T11:05:00.000Z</published><updated>2026-12-31T02:54:56.669Z</updated><summary type="html"><![CDATA[在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。]]></summary><content type="html"><![CDATA[<h2 id="1-向量相似度计算详解"><a href="#1-向量相似度计算详解" class="headerlink" title="1. 向量相似度计算详解"></a>1. 向量相似度计算详解</h2><p>在 RAG（Retrieval-Augmented Generation）系统中，向量相似度计算是核心环节。本节详细介绍三种主流的相似度计算方法。</p>
 <h3 id="1-1-余弦相似度（Cosine-Similarity）"><a href="#1-1-余弦相似度（Cosine-Similarity）" class="headerlink" title="1.1 余弦相似度（Cosine Similarity）"></a>1.1 余弦相似度（Cosine Similarity）</h3><p><strong>定义</strong>：余弦相似度衡量两个向量在方向上的相似程度，通过计算向量夹角的余弦值来得到。</p>
 <p><strong>公式</strong>：</p>
 <figure class="highlight lisp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs lisp">cos(θ) = (<span class="hljs-name">A</span> · B) / (<span class="hljs-name">||</span><span class="hljs-name">A</span><span class="hljs-name">||</span> × ||B||)<br>       = (Σ Ai × Bi) / (√(Σ Ai²) × √(Σ Bi²))<br></code></pre></td></tr></table></figure>
