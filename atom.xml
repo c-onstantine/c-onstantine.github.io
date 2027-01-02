@@ -5,9 +5,9 @@
 <link href="https://c-onstantine.github.io/atom.xml" rel="self"/>
 <link href="https://c-onstantine.github.io/"/>
 <id>https://c-onstantine.github.io/</id>
-<updated>2027-01-02T02:23:42.816Z</updated>
+<updated>2027-01-02T02:25:35.902Z</updated>
 <author><name>kk</name></author>
-<entry><title>Graph RAG 与知识图谱融合</title><link href="https://c-onstantine.github.io/2025/09/16/Graph-RAG-与知识图谱融合/"/><id>https://c-onstantine.github.io/2025/09/16/Graph-RAG-与知识图谱融合/</id><published>2025-09-16T12:09:00.000Z</published><updated>2027-01-02T02:23:42.816Z</updated><summary type="html"><![CDATA[知识图谱（Knowledge Graph）是一种结构化的语义知识库，它用图的形式来描述现实世界中的实体、概念及其之间的关系。]]></summary><content type="html"><![CDATA[<h2 id="1-知识图谱基础"><a href="#1-知识图谱基础" class="headerlink" title="1. 知识图谱基础"></a>1. 知识图谱基础</h2><h3 id="1-1-什么是知识图谱"><a href="#1-1-什么是知识图谱" class="headerlink" title="1.1 什么是知识图谱"></a>1.1 什么是知识图谱</h3><p>知识图谱（Knowledge Graph）是一种结构化的语义知识库，它用图的形式来描述现实世界中的实体、概念及其之间的关系。</p>
+<entry><title>Graph RAG 与知识图谱融合</title><link href="https://c-onstantine.github.io/2025/09/16/Graph-RAG-与知识图谱融合/"/><id>https://c-onstantine.github.io/2025/09/16/Graph-RAG-与知识图谱融合/</id><published>2025-09-16T12:09:00.000Z</published><updated>2027-01-02T02:25:35.902Z</updated><summary type="html"><![CDATA[知识图谱（Knowledge Graph）是一种结构化的语义知识库，它用图的形式来描述现实世界中的实体、概念及其之间的关系。]]></summary><content type="html"><![CDATA[<h2 id="1-知识图谱基础"><a href="#1-知识图谱基础" class="headerlink" title="1. 知识图谱基础"></a>1. 知识图谱基础</h2><h3 id="1-1-什么是知识图谱"><a href="#1-1-什么是知识图谱" class="headerlink" title="1.1 什么是知识图谱"></a>1.1 什么是知识图谱</h3><p>知识图谱（Knowledge Graph）是一种结构化的语义知识库，它用图的形式来描述现实世界中的实体、概念及其之间的关系。</p>
 <pre class="mermaid">graph TD
     AI["人工智能"] -->|是| ML["机器学习"]
     AI -->|是| DL["深度学习"]
